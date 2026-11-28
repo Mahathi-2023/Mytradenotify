@@ -162,3 +162,34 @@ def send_stock_report_email(file_paths, receiver_email='umamaheshwar.chevuru@gma
             if attachment_path.exists():
                 attachment_path.unlink()
                 debug_log(f"Deleted temp file after sending: {attachment_path}")
+
+
+def send_feedback_email(feedback_text, user_email, receiver_email='admin.mytradenotify@gmail.com', subject='My Trade Notify - User Feedback'):
+    sender_email, sender_password = get_sender_credentials()
+    recipients = receiver_email if isinstance(receiver_email, list) else [receiver_email]
+
+    visible_from = str(user_email or '').strip() or sender_email
+
+    msg = MIMEMultipart()
+    msg['Subject'] = subject
+    msg['From'] = visible_from
+    msg['To'] = ', '.join(recipients)
+    msg['Reply-To'] = visible_from
+    msg.attach(MIMEText(str(feedback_text or ''), 'plain'))
+
+    server = smtplib.SMTP('smtp.gmail.com', 587)
+    try:
+        server.starttls()
+        server.login(sender_email, sender_password)
+        # SMTP envelope sender stays as authenticated account; From header is set to user email.
+        server.sendmail(sender_email, recipients, msg.as_string())
+        debug_log(f"Feedback email sent successfully to {recipients} with visible from {visible_from}")
+        return True
+    finally:
+        try:
+            server.quit()
+        except smtplib.SMTPResponseException as exc:
+            if exc.smtp_code != 235:
+                raise
+        except (smtplib.SMTPServerDisconnected, OSError):
+            pass

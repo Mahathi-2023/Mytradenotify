@@ -29,6 +29,7 @@ DASHBOARD_TEMPLATE = '''
     button { border:0; border-radius:8px; padding:12px 18px; font-size:15px; font-weight:bold; cursor:pointer; color:white; }
     .daily { background:#2563eb; } .monthly { background:#7c3aed; }
     .alert { background:#dc2626; } .live { background:#ea580c; }
+    .feedback-toggle { background:#0f766e; }
     button:disabled { opacity:.6; cursor:wait; }
     .actions button { position:relative; }
     .actions button::before,
@@ -75,9 +76,12 @@ DASHBOARD_TEMPLATE = '''
     .header-bar { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
     .account-name { font-size:18px; font-weight:bold; }
     .header-actions { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+    .header-buttons { display:flex; align-items:center; gap:8px; }
     .country-row { display:flex; align-items:center; gap:8px; }
     .stock-row { display:flex; align-items:center; justify-content:flex-start; gap:8px; margin:10px 0 8px; flex-wrap:wrap; }
-    .stock-row select { padding:8px; border-radius:6px; min-width:220px; }
+    .stock-row select { padding:8px; border-radius:6px; width:180px; min-width:140px; max-width:100%; }
+    .bse-row { display:flex; align-items:center; gap:8px; }
+    .bse-row.hidden { display:none; }
     .stock-timing { margin-left:8px; grid-template-columns:1fr; }
     .stock-timing .card { min-width:280px; }
     .stock-details {
@@ -91,6 +95,9 @@ DASHBOARD_TEMPLATE = '''
       color:#172033;
     }
     .stock-details.hidden { display:none; }
+    .stock-details table { width:100%; border-collapse:collapse; margin-top:8px; font-size:12px; }
+    .stock-details th, .stock-details td { border:1px solid #d8e1ef; padding:6px; text-align:left; }
+    .stock-details th { background:#f8fbff; }
     .stock-details .title { font-weight:bold; margin-bottom:8px; }
     .stock-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:6px 12px; }
     .stock-item { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -199,6 +206,37 @@ DASHBOARD_TEMPLATE = '''
       opacity:1;
       transform:translateX(-50%) translateY(0);
     }
+    .feedback-box {
+      background:#ffffff;
+      border:1px solid #d8e1ef;
+      border-radius:8px;
+      padding:12px;
+      max-width:760px;
+      margin:0 auto 12px;
+    }
+    .feedback-box.hidden { display:none; }
+    .feedback-box textarea {
+      width:100%;
+      min-height:120px;
+      resize:vertical;
+      border:1px solid #cbd5e1;
+      border-radius:8px;
+      padding:10px;
+      box-sizing:border-box;
+      font-family:Arial,sans-serif;
+      font-size:14px;
+      color:#172033;
+    }
+    .feedback-actions {
+      margin-top:10px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .feedback-meta { font-size:12px; color:#60708a; }
+    .feedback-send { background:#0284c7; }
   </style>
 </head>
 <body>
@@ -220,7 +258,10 @@ DASHBOARD_TEMPLATE = '''
             <option value="IN">India</option>
           </select>
         </div>
-        <button type="button" class="power-button" data-help="Logoff" aria-label="Logoff" onclick="window.location.href='/logout'">⏻</button>
+        <div class="header-buttons">
+          <button class="feedback-toggle" data-help="Share feedback with admin by email." onclick="toggleFeedbackPanel(this)">Feedback</button>
+          <button type="button" class="power-button" data-help="Logoff" aria-label="Logoff" onclick="window.location.href='/logout'">⏻</button>
+        </div>
       </div>
     </div>
     <div class="actions-wrap">
@@ -234,9 +275,21 @@ DASHBOARD_TEMPLATE = '''
       </div>
       <div id="actionResult"></div>
     </div>
+    <div id="feedbackBox" class="feedback-box hidden">
+      <div style="font-weight:700; margin-bottom:8px">Share Feedback</div>
+      <textarea id="feedbackText" placeholder="Write your feedback here..." oninput="updateFeedbackState()"></textarea>
+      <div class="feedback-actions">
+        <div class="feedback-meta" id="feedbackMeta">Type your feedback to enable Send.</div>
+        <button id="feedbackSend" class="feedback-send" type="button" disabled onclick="sendFeedback(this)">Send</button>
+      </div>
+    </div>
     <div class="stock-row">
       <label for="stockSymbol" style="font-weight:bold">Stock:</label>
-      <select id="stockSymbol" onchange="loadSelectedStock()"></select>
+      <select id="stockSymbol" onchange="onPrimaryStockChange()"></select>
+      <div id="bseRow" class="bse-row hidden">
+        <label for="bseCategory" style="font-weight:bold">BSE:</label>
+        <select id="bseCategory" onchange="onBseCategoryChange()"></select>
+      </div>
       <div class="grid hidden stock-timing" id="cards"></div>
     </div>
     <div id="stockDetails" class="stock-details hidden"></div>
@@ -283,6 +336,7 @@ DASHBOARD_TEMPLATE = '''
     let loadedStocksCountry = null;
     let activeTimingLabel = null;
     let chartState = null;
+    let feedbackVisible = false;
 
     function scheduleResultClear(delayMs = 5000) {
       const result = document.getElementById('actionResult');
@@ -731,8 +785,98 @@ DASHBOARD_TEMPLATE = '''
       plot.addEventListener('touchend', hideHover);
     }
 
+    function getSelectedSymbol() {
+      return document.getElementById('stockSymbol').value;
+    }
+
+    function onPrimaryStockChange() {
+      const categorySelect = document.getElementById('bseCategory');
+      if (categorySelect) {
+        categorySelect.value = '';
+      }
+      loadSelectedStock();
+    }
+
+    function onBseCategoryChange() {
+      const categorySelect = document.getElementById('bseCategory');
+      const category = categorySelect ? categorySelect.value : '';
+
+      const primarySelect = document.getElementById('stockSymbol');
+      if (primarySelect) {
+        primarySelect.value = '';
+      }
+      if (!category) {
+        hideStockDetails();
+        hideStockChart();
+        hideCompanyInfo();
+        return;
+      }
+      loadBseCategoryDetails(category);
+    }
+
+    async function loadBseCategoryDetails(category) {
+      setStockDetailsMessage('Loading category stock details...');
+      hideStockChart();
+      hideCompanyInfo();
+      try {
+        const response = await fetch(`/api/bse-category-details?category=${encodeURIComponent(category)}`, {
+          headers: {'Accept': 'application/json'},
+          redirect: 'follow'
+        });
+        if (response.redirected || response.status === 302) {
+          window.location.href = '/login';
+          return;
+        }
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+          setStockDetailsMessage(data.message || 'Unable to load BSE category details.');
+          return;
+        }
+
+        const rows = Array.isArray(data.rows) ? data.rows : [];
+        if (!rows.length) {
+          setStockDetailsMessage(`No recent stock data available for category: ${category}`);
+          return;
+        }
+
+        const tableRows = rows.map((item) => {
+          const hasChange = item.change !== null && item.change !== undefined && !Number.isNaN(Number(item.change));
+          const changeColor = hasChange && Number(item.change) >= 0 ? '#16836b' : '#dc2626';
+          const changePrefix = hasChange && Number(item.change) >= 0 ? '+' : '';
+          const volumeText = item.volume === null || item.volume === undefined ? '-' : Number(item.volume || 0).toLocaleString();
+          const changeText = hasChange
+            ? `${changePrefix}${formatNumber(item.change)} (${changePrefix}${formatNumber(item.change_percent)}%)`
+            : '-';
+          return (
+            `<tr>` +
+            `<td>${item.symbol}</td>` +
+            `<td>${item.name}</td>` +
+            `<td>${item.instrument_type}</td>` +
+            `<td>${item.latest_date}</td>` +
+            `<td>${formatNumber(item.open_price)}</td>` +
+            `<td>${formatNumber(item.close_price)}</td>` +
+            `<td>${formatNumber(item.high_price)}</td>` +
+            `<td>${formatNumber(item.low_price)}</td>` +
+            `<td>${volumeText}</td>` +
+            `<td style="color:${changeColor}">${changeText}</td>` +
+            `</tr>`
+          );
+        }).join('');
+
+        setStockDetailsMessage(
+          `<div class="title">BSE Category: ${category} (${rows.length} stocks)</div>` +
+          `<table>` +
+          `<thead><tr><th>Symbol</th><th>Name</th><th>Type</th><th>Date</th><th>Open</th><th>Close</th><th>High</th><th>Low</th><th>Volume</th><th>Change</th></tr></thead>` +
+          `<tbody>${tableRows}</tbody>` +
+          `</table>`
+        );
+      } catch (error) {
+        setStockDetailsMessage('Unable to load BSE category details right now.');
+      }
+    }
+
     async function loadStockHistory() {
-      const symbol = document.getElementById('stockSymbol').value;
+      const symbol = getSelectedSymbol();
       const period = document.getElementById('chartRange').value;
       const interval = document.getElementById('chartInterval').value;
       const chartBox = document.getElementById('stockChartBox');
@@ -789,12 +933,17 @@ DASHBOARD_TEMPLATE = '''
 
     async function loadStocks(country) {
       const select = document.getElementById('stockSymbol');
+      const categorySelect = document.getElementById('bseCategory');
+      const bseRow = document.getElementById('bseRow');
       const prevValue = select.value;
+      const prevCategoryValue = categorySelect.value;
       const response = await fetch(`/api/stocks?country=${encodeURIComponent(country)}`);
       const data = await response.json();
 
       if (!data.success || !Array.isArray(data.symbols) || data.symbols.length === 0) {
         select.innerHTML = '<option value="">No stocks available</option>';
+        categorySelect.innerHTML = '<option value="">No categories</option>';
+        bseRow.classList.add('hidden');
         hideStockDetails();
         hideStockChart();
         hideCompanyInfo();
@@ -802,15 +951,36 @@ DASHBOARD_TEMPLATE = '''
         return;
       }
 
-      select.innerHTML = '<option value="">Select Stock/ETF</option>' + data.symbols
+      const sortedSymbols = [...data.symbols].sort((a, b) => String(a).localeCompare(String(b)));
+
+      select.innerHTML = '<option value="">Select Stock/ETF</option>' + sortedSymbols
         .map((symbol) => `<option value="${symbol}">${symbol}</option>`)
         .join('');
 
-      if (prevValue && data.symbols.includes(prevValue)) {
+      if (country === 'IN') {
+        const categories = Array.isArray(data.bse_category_options) && data.bse_category_options.length
+          ? data.bse_category_options
+          : Object.keys((data.bse_categories && typeof data.bse_categories === 'object') ? data.bse_categories : {});
+        categorySelect.innerHTML = '<option value="">Select BSE</option>' + categories
+          .map((category) => `<option value="${category}">${category}</option>`)
+          .join('');
+        bseRow.classList.remove('hidden');
+      } else {
+        categorySelect.innerHTML = '<option value="">Select BSE</option>';
+        bseRow.classList.add('hidden');
+      }
+
+      if (country === 'IN' && prevCategoryValue && Array.from(categorySelect.options).some((o) => o.value === prevCategoryValue)) {
+        categorySelect.value = prevCategoryValue;
+        select.value = '';
+        await loadBseCategoryDetails(prevCategoryValue);
+      } else if (prevValue && sortedSymbols.includes(prevValue)) {
         select.value = prevValue;
+        categorySelect.value = '';
         await loadSelectedStock();
       } else {
         select.value = '';
+        categorySelect.value = '';
         hideStockDetails();
         hideStockChart();
         hideCompanyInfo();
@@ -820,8 +990,7 @@ DASHBOARD_TEMPLATE = '''
     }
 
     async function loadSelectedStock() {
-      const select = document.getElementById('stockSymbol');
-      const symbol = select.value;
+      const symbol = getSelectedSymbol();
       const country = document.getElementById('country').value || 'US';
 
       if (!symbol) {
@@ -944,7 +1113,86 @@ DASHBOARD_TEMPLATE = '''
         scheduleResultClear(5000);
       }
     }
+
+    function toggleFeedbackPanel(button) {
+      const box = document.getElementById('feedbackBox');
+      feedbackVisible = !feedbackVisible;
+      box.classList.toggle('hidden', !feedbackVisible);
+      button.textContent = feedbackVisible ? 'Hide Feedback' : 'Feedback';
+      if (feedbackVisible) {
+        document.getElementById('feedbackText').focus();
+      }
+      updateFeedbackState();
+    }
+
+    function updateFeedbackState() {
+      const textarea = document.getElementById('feedbackText');
+      const sendButton = document.getElementById('feedbackSend');
+      const meta = document.getElementById('feedbackMeta');
+      const length = String(textarea.value || '').trim().length;
+      sendButton.disabled = length === 0;
+      if (length === 0) {
+        meta.textContent = 'Type your feedback to enable Send.';
+      } else {
+        meta.textContent = `${length}/2000 characters`;
+      }
+    }
+
+    async function sendFeedback(button) {
+      const textarea = document.getElementById('feedbackText');
+      const text = String(textarea.value || '').trim();
+      const result = document.getElementById('actionResult');
+
+      if (!text) {
+        updateFeedbackState();
+        return;
+      }
+
+      button.disabled = true;
+      result.textContent = 'Sending feedback...';
+      result.style.color = '#2563eb';
+      result.dataset.notice = '0';
+
+      try {
+        const response = await fetch('/api/feedback', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+          body: JSON.stringify({feedback: text}),
+          redirect: 'follow'
+        });
+        if (response.redirected || response.status === 302) {
+          window.location.href = '/login';
+          return;
+        }
+
+        const data = await response.json();
+        result.textContent = data.message || 'Feedback request completed.';
+        result.style.color = data.success ? '#16836b' : '#dc2626';
+        result.dataset.notice = '0';
+
+        if (data.success) {
+          textarea.value = '';
+          feedbackVisible = false;
+          document.getElementById('feedbackBox').classList.add('hidden');
+          const toggleButton = document.querySelector('.feedback-toggle');
+          if (toggleButton) {
+            toggleButton.textContent = 'Feedback';
+          }
+        }
+        updateFeedbackState();
+        scheduleResultClear(data.success ? 5000 : 4500);
+      } catch (error) {
+        result.textContent = 'Unable to send feedback right now. Please try again.';
+        result.style.color = '#dc2626';
+        result.dataset.notice = '0';
+        scheduleResultClear(5000);
+      } finally {
+        button.disabled = String(textarea.value || '').trim().length === 0;
+      }
+    }
+
     bindChartHover();
+    updateFeedbackState();
     refresh(); setInterval(refresh,10000);
   </script>
 </body>

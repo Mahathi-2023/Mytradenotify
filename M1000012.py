@@ -1,9 +1,13 @@
 import contextlib
+import csv
 import importlib
 import io
 import json
 import re
 import threading
+import time
+import urllib.request
+import zipfile
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -11,12 +15,38 @@ from flask import Blueprint, jsonify, render_template_string, request
 import yfinance as yf
 
 import M1000001
+from M1000003 import send_feedback_email
 from M1000002 import get_stock_data
 from M1000011 import current_account, login_required
 from M1000014 import DASHBOARD_TEMPLATE
 
 
 STATE_FILE = Path(__file__).resolve().parent / 'M1000013.json'
+
+BSE_FIXED_CATEGORIES = [
+    'Banking',
+    'Cement',
+    'Military & Aeronautics',
+    'Healthcare & Pharma',
+    'Automobile',
+    'Technology & Telecom',
+    'Energy & Utilities',
+    'Metals & Mining',
+    'Consumer',
+    'Infrastructure & Real Estate',
+    'Financial Services',
+    'Other',
+]
+
+_bse_universe_cache_lock = threading.Lock()
+_bse_universe_cache = {
+    'loaded_at': 0,
+    'records': [],
+    'bse_symbols': [],
+    'bse_categories': {},
+}
+BSE_UNIVERSE_CACHE_TTL_SECONDS = 6 * 60 * 60
+BSE_SECURITY_MASTER_URL = 'https://www.bseindia.com/downloads1/Test_Market_Security_Masters.zip'
 
 
 def _clean_text(value):
@@ -62,6 +92,169 @@ def _confidence_label(sentence_count, keyword_hits):
 
 def _confidence_reason(sentence_count, keyword_hits):
     return f'Matched {sentence_count} summary sentence(s) and {keyword_hits} keyword signal(s).'
+
+
+def _derive_bse_category(info):
+    sector = str(info.get('sector') or '').strip().lower()
+    industry = str(info.get('industry') or '').strip().lower()
+    text = f'{sector} {industry}'
+
+    if 'bank' in text:
+        return 'Banking'
+    if 'cement' in text:
+        return 'Cement'
+    if any(token in text for token in ('aerospace', 'defense', 'defence', 'military', 'aeronaut')):
+        return 'Military & Aeronautics'
+    if any(token in text for token in ('pharma', 'biotech', 'healthcare', 'hospital')):
+        return 'Healthcare & Pharma'
+    if any(token in text for token in ('auto', 'automobile', 'vehicle', 'truck', 'tyre')):
+        return 'Automobile'
+    if any(token in text for token in ('it', 'software', 'technology', 'semiconductor', 'telecom')):
+        return 'Technology & Telecom'
+    if any(token in text for token in ('power', 'utility', 'energy', 'oil', 'gas')):
+        return 'Energy & Utilities'
+    if any(token in text for token in ('metal', 'mining', 'steel')):
+        return 'Metals & Mining'
+    if any(token in text for token in ('consumer', 'fmcg', 'food', 'beverage', 'retail')):
+        return 'Consumer'
+    if any(token in text for token in ('real estate', 'construction', 'infrastructure')):
+        return 'Infrastructure & Real Estate'
+    if any(token in text for token in ('financial', 'insurance', 'nbfc', 'capital market', 'asset management')):
+        return 'Financial Services'
+
+    return 'Other'
+
+
+def _derive_bse_category_from_name(name, ticker):
+    text = f'{name} {ticker}'.lower()
+
+    if 'bank' in text:
+        return 'Banking'
+    if 'cement' in text:
+        return 'Cement'
+    if any(token in text for token in ('aero', 'aeronaut', 'defence', 'defense', 'military', 'shipyard', 'dynamics')):
+        return 'Military & Aeronautics'
+    if any(token in text for token in ('pharma', 'health', 'hospital', 'diagnostic', 'biotech', 'life science')):
+        return 'Healthcare & Pharma'
+    if any(token in text for token in ('motors', 'auto', 'tyre', 'vehicle', 'tractor', 'mobility')):
+        return 'Automobile'
+    if any(token in text for token in ('tech', 'software', 'infotech', 'telecom', 'digital', 'electronics')):
+        return 'Technology & Telecom'
+    if any(token in text for token in ('power', 'energy', 'oil', 'gas', 'petro', 'utility')):
+        return 'Energy & Utilities'
+    if any(token in text for token in ('steel', 'metal', 'mining', 'zinc', 'copper', 'aluminium', 'coal')):
+        return 'Metals & Mining'
+    if any(token in text for token in ('consumer', 'foods', 'food', 'retail', 'beverages', 'textile', 'apparel')):
+        return 'Consumer'
+    if any(token in text for token in ('infra', 'construction', 'realty', 'real estate', 'engineering', 'developers')):
+        return 'Infrastructure & Real Estate'
+    if any(token in text for token in ('finance', 'financial', 'insurance', 'capital', 'invest', 'leasing', 'asset')):
+        return 'Financial Services'
+    return 'Other'
+
+
+def _order_bse_categories(category_map):
+    ordered = {}
+    for category in BSE_FIXED_CATEGORIES:
+        if category in category_map:
+            ordered[category] = category_map[category]
+
+    extras = sorted([name for name in category_map.keys() if name not in ordered])
+    for category in extras:
+        ordered[category] = category_map[category]
+
+    return ordered
+
+
+def _normalize_bse_ticker(raw_ticker):
+    return str(raw_ticker or '').strip().upper().replace('#', '').replace('*', '')
+
+
+def _download_bse_universe_rows():
+    request = urllib.request.Request(
+        BSE_SECURITY_MASTER_URL,
+        headers={
+            'User-Agent': 'Mozilla/5.0',
+            'Accept': 'application/zip,application/octet-stream,*/*',
+        },
+    )
+    with urllib.request.urlopen(request, timeout=30) as response:
+        payload = response.read()
+
+    with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+        target_name = None
+        for name in archive.namelist():
+            upper = name.upper()
+            if upper.startswith('BSE_EQ_SCRIP_') and upper.endswith('.CSV'):
+                target_name = name
+                break
+
+        if target_name is None:
+            raise RuntimeError('Unable to locate BSE equity master CSV in downloaded archive.')
+
+        with archive.open(target_name) as raw_file:
+            text_stream = io.TextIOWrapper(raw_file, encoding='utf-8', errors='ignore')
+            reader = csv.DictReader(text_stream)
+            rows = []
+            for row in reader:
+                if str(row.get('Sts') or '').strip().upper() not in {'A', 'B'}:
+                    continue
+                ticker = _normalize_bse_ticker(row.get('TckrSymb'))
+                if not ticker:
+                    continue
+                rows.append({
+                    'symbol': f'{ticker}.BO',
+                    'ticker': ticker,
+                    'name': str(row.get('FinInstrmNm') or '').strip() or ticker,
+                    'isin': str(row.get('ISIN') or '').strip(),
+                    'listing_date': str(row.get('ListgDt') or '').strip(),
+                })
+            return rows
+
+
+def _build_bse_universe_cache(records):
+    categories = {}
+    symbols = []
+    for record in records:
+        category = _derive_bse_category_from_name(record.get('name'), record.get('ticker'))
+        categories.setdefault(category, []).append(record)
+        symbols.append(record.get('symbol'))
+
+    for category_name, items in categories.items():
+        categories[category_name] = sorted(items, key=lambda item: item.get('symbol', ''))
+
+    return {
+        'loaded_at': time.time(),
+        'records': records,
+        'bse_symbols': sorted(set(symbols)),
+        'bse_categories': _order_bse_categories(categories),
+    }
+
+
+def _get_bse_universe(force_refresh=False):
+    now = time.time()
+    with _bse_universe_cache_lock:
+        has_valid_cache = (
+            _bse_universe_cache.get('records')
+            and (now - float(_bse_universe_cache.get('loaded_at') or 0) < BSE_UNIVERSE_CACHE_TTL_SECONDS)
+        )
+        if has_valid_cache and not force_refresh:
+            return {
+                'records': list(_bse_universe_cache.get('records') or []),
+                'bse_symbols': list(_bse_universe_cache.get('bse_symbols') or []),
+                'bse_categories': dict(_bse_universe_cache.get('bse_categories') or {}),
+            }
+
+    records = _download_bse_universe_rows()
+    cache_payload = _build_bse_universe_cache(records)
+    with _bse_universe_cache_lock:
+        _bse_universe_cache.update(cache_payload)
+
+    return {
+        'records': list(cache_payload.get('records') or []),
+        'bse_symbols': list(cache_payload.get('bse_symbols') or []),
+        'bse_categories': dict(cache_payload.get('bse_categories') or {}),
+    }
 
 
 def _classify_business_model(sector, industry, summary_text):
@@ -254,8 +447,65 @@ def create_dashboard_blueprint(service_status):
         country = str(request.args.get('country') or service_status.get('selected_country') or 'US').upper()
         if country not in {'US', 'IN'}:
             country = 'US'
-        symbols = M1000001.get_stock_symbols(country)
-        return jsonify({'success': True, 'country': country, 'symbols': symbols})
+        raw_symbols = M1000001.get_stock_symbols(country)
+        symbols = sorted(
+            {
+                str(symbol).strip().upper()
+                for symbol in raw_symbols
+                if str(symbol).strip()
+            }
+        )
+        bse_symbols = []
+        bse_categories = {}
+        bse_category_options = []
+        if country == 'IN':
+            bse_category_options = list(BSE_FIXED_CATEGORIES)
+
+        return jsonify({
+            'success': True,
+            'country': country,
+            'symbols': symbols,
+            'bse_symbols': bse_symbols,
+            'bse_categories': bse_categories,
+            'bse_category_options': bse_category_options,
+        })
+
+    @dashboard_bp.route('/api/bse-category-details')
+    @login_required
+    def bse_category_details():
+        category = str(request.args.get('category', '')).strip()
+        if not category:
+            return jsonify({'success': False, 'message': 'Choose a BSE category first.'}), 400
+
+        try:
+            universe = _get_bse_universe()
+        except Exception as exc:
+            return jsonify({'success': False, 'message': f'Unable to load full BSE universe right now: {type(exc).__name__}'}), 500
+
+        category_records = universe.get('bse_categories', {}).get(category, [])
+        if not category_records:
+            return jsonify({'success': False, 'message': f'No BSE stocks found for category: {category}'}), 404
+        rows = []
+
+        for record in category_records:
+            rows.append(
+                {
+                    'symbol': record.get('symbol'),
+                    'name': record.get('name'),
+                    'instrument_type': 'Stock',
+                    'latest_date': record.get('listing_date') or '-',
+                    'open_price': None,
+                    'close_price': None,
+                    'high_price': None,
+                    'low_price': None,
+                    'volume': None,
+                    'change': None,
+                    'change_percent': None,
+                }
+            )
+
+        rows = sorted(rows, key=lambda item: str(item.get('symbol') or ''))
+        return jsonify({'success': True, 'category': category, 'count': len(rows), 'rows': rows})
 
     @dashboard_bp.route('/api/stock-details')
     @login_required
@@ -524,5 +774,43 @@ def create_dashboard_blueprint(service_status):
         }
         action_label = action_labels.get(action, 'Requested action')
         return jsonify({'success':True,'message':f'{action_label} is running now. You will receive an email shortly.'})
+
+    @dashboard_bp.route('/api/feedback', methods=['POST'])
+    @login_required
+    def send_feedback():
+        payload = request.get_json(silent=True) or {}
+        feedback_text = str(payload.get('feedback') or '').strip()
+        if not feedback_text:
+            return jsonify({'success': False, 'message': 'Please enter your feedback before sending.'}), 400
+        if len(feedback_text) > 2000:
+            return jsonify({'success': False, 'message': 'Feedback is too long. Please keep it under 2000 characters.'}), 400
+
+        account = current_account() or {}
+        account_email = str(account.get('email') or 'unknown')
+        account_name = ' '.join([
+            str(account.get('first_name') or '').strip(),
+            str(account.get('last_name') or '').strip(),
+        ]).strip() or 'Unknown User'
+        submitted_at = datetime.now().isoformat(timespec='seconds')
+
+        email_body = (
+            'User submitted feedback from my trade notify dashboard.\n\n'
+            f'User Name: {account_name}\n'
+            f'User Email: {account_email}\n'
+            f'Submitted At: {submitted_at}\n\n'
+            'Feedback:\n'
+            f'{feedback_text}\n'
+        )
+
+        try:
+            send_feedback_email(
+                feedback_text=email_body,
+                user_email=account_email,
+                receiver_email='admin.mytradenotify@gmail.com',
+                subject='My Trade Notify - User Feedback',
+            )
+            return jsonify({'success': True, 'message': 'Thank you. Your feedback has been sent.'})
+        except Exception as exc:
+            return jsonify({'success': False, 'message': f'Unable to send feedback right now: {type(exc).__name__}'}), 500
 
     return dashboard_bp

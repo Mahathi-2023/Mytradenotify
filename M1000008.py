@@ -11,6 +11,8 @@ from zoneinfo import ZoneInfo
 from flask import Flask
 
 import M1000001
+import M1000015
+import M1000017
 from M1000010 import ensure_admin, load_environment_file
 from M1000011 import login_bp
 from M1000012 import create_dashboard_blueprint
@@ -88,71 +90,69 @@ def get_country_schedule(country):
 def run_daily_jobs():
     persisted_state = load_service_state()
 
-    startup_schedule = get_country_schedule(service_status.get('selected_country', 'US'))
-    startup_country = startup_schedule['country']
-    startup_now = datetime.now(startup_schedule['timezone'])
-    startup_is_close_window = (
-        startup_now.hour > startup_schedule['close_hour']
-        or (startup_now.hour == startup_schedule['close_hour'] and startup_now.minute >= startup_schedule['close_minute'])
-    )
-    startup_key = f"{startup_country}:{'close' if startup_is_close_window else 'open'}:{startup_now.date().isoformat()}"
-    startup_session_key = f"{startup_country}:last_daily_close_key" if startup_is_close_window else f"{startup_country}:last_daily_key"
+    # Send one startup report for each market if the laptop starts after/at its close window.
+    for startup_country in ('US', 'IN'):
+        startup_schedule = get_country_schedule(startup_country)
+        startup_now = datetime.now(startup_schedule['timezone'])
+        startup_is_close_window = (
+            startup_now.hour > startup_schedule['close_hour']
+            or (startup_now.hour == startup_schedule['close_hour'] and startup_now.minute >= startup_schedule['close_minute'])
+        )
+        startup_key = f"{startup_country}:{'close' if startup_is_close_window else 'open'}:{startup_now.date().isoformat()}"
+        startup_session_key = f"{startup_country}:last_daily_close_key" if startup_is_close_window else f"{startup_country}:last_daily_key"
 
-    if startup_now.weekday() < 5 and persisted_state.get(startup_session_key) != startup_key:
-        try:
-            M1000001.run_report(
-                report_type='day',
-                stock_symbols=M1000001.get_stock_symbols(startup_country),
-            )
-            persisted_state[startup_session_key] = startup_key
-            save_service_state(persisted_state)
-            service_status['last_daily_report'] = startup_now.isoformat(timespec='seconds')
-            logger.info('Startup daily report triggered for %s market.', startup_country)
-        except Exception as exc:
-            service_status['last_error'] = f'{type(exc).__name__}: {exc}'
+        if startup_now.weekday() < 5 and persisted_state.get(startup_session_key) != startup_key:
+            try:
+                M1000001.run_report(
+                    report_type='day',
+                    stock_symbols=M1000001.get_stock_symbols(startup_country),
+                    market_country=startup_country,
+                )
+                persisted_state[startup_session_key] = startup_key
+                save_service_state(persisted_state)
+                service_status['last_daily_report'] = startup_now.isoformat(timespec='seconds')
+                logger.info('Startup daily report triggered for %s market.', startup_country)
+            except Exception as exc:
+                service_status['last_error'] = f'{type(exc).__name__}: {exc}'
 
     while service_status['running']:
-        schedule = get_country_schedule(service_status.get('selected_country', 'US'))
-        selected_country = schedule['country']
-        now = datetime.now(schedule['timezone'])
-        today_key = now.date().isoformat()
-        month_key = now.strftime('%Y-%m')
-
         try:
-            open_key = f'{selected_country}:open:{today_key}'
-            close_key = f'{selected_country}:close:{today_key}'
-            daily_open_state_key = f'{selected_country}:last_daily_key'
-            daily_close_state_key = f'{selected_country}:last_daily_close_key'
-            monthly_state_key = f'{selected_country}:last_monthly_key'
+            for selected_country in ('US', 'IN'):
+                schedule = get_country_schedule(selected_country)
+                now = datetime.now(schedule['timezone'])
+                today_key = now.date().isoformat()
+                month_key = now.strftime('%Y-%m')
 
-            if (now.weekday() < 5 and now.hour == schedule['open_hour'] and now.minute == schedule['open_minute'] and
-                    persisted_state.get(daily_open_state_key) != open_key):
-                logger.info('Scheduled daily report started (%s market open).', selected_country)
-                M1000001.run_report(report_type='day', stock_symbols=M1000001.get_stock_symbols(selected_country))
-                logger.info('Scheduled daily report completed (%s market open).', selected_country)
-                persisted_state[daily_open_state_key] = open_key
-                save_service_state(persisted_state)
-                service_status['last_daily_report'] = now.isoformat(timespec='seconds')
-                logger.info('Scheduled daily report triggered (%s morning).', selected_country)
+                open_key = f'{selected_country}:open:{today_key}'
+                close_key = f'{selected_country}:close:{today_key}'
+                daily_open_state_key = f'{selected_country}:last_daily_key'
+                daily_close_state_key = f'{selected_country}:last_daily_close_key'
+                monthly_state_key = f'{selected_country}:last_monthly_key'
 
-            if (now.weekday() < 5 and now.hour == schedule['close_hour'] and now.minute == schedule['close_minute'] and
-                    persisted_state.get(daily_close_state_key) != close_key):
-                logger.info('Scheduled daily report started (%s market close).', selected_country)
-                M1000001.run_report(report_type='day', stock_symbols=M1000001.get_stock_symbols(selected_country))
-                logger.info('Scheduled daily report completed (%s market close).', selected_country)
-                persisted_state[daily_close_state_key] = close_key
-                save_service_state(persisted_state)
-                service_status['last_daily_report'] = now.isoformat(timespec='seconds')
-                logger.info('Scheduled daily report triggered (%s afternoon).', selected_country)
+                if (now.weekday() < 5 and now.hour == schedule['open_hour'] and now.minute == schedule['open_minute'] and
+                        persisted_state.get(daily_open_state_key) != open_key):
+                    M1000001.run_report(report_type='day', stock_symbols=M1000001.get_stock_symbols(selected_country), market_country=selected_country)
+                    persisted_state[daily_open_state_key] = open_key
+                    save_service_state(persisted_state)
+                    service_status['last_daily_report'] = now.isoformat(timespec='seconds')
+                    logger.info('Scheduled daily report triggered (%s morning).', selected_country)
 
-            if (now.day == monthrange(now.year, now.month)[1] and
-                    now.hour == schedule['open_hour'] and now.minute == schedule['open_minute'] and
-                    persisted_state.get(monthly_state_key) != f'{selected_country}:{month_key}'):
-                M1000001.run_report(report_type='month', stock_symbols=M1000001.get_stock_symbols(selected_country))
-                persisted_state[monthly_state_key] = f'{selected_country}:{month_key}'
-                save_service_state(persisted_state)
-                service_status['last_monthly_report'] = now.isoformat(timespec='seconds')
-                logger.info('Scheduled monthly report triggered for %s market.', selected_country)
+                if (now.weekday() < 5 and now.hour == schedule['close_hour'] and now.minute == schedule['close_minute'] and
+                        persisted_state.get(daily_close_state_key) != close_key):
+                    M1000001.run_report(report_type='day', stock_symbols=M1000001.get_stock_symbols(selected_country), market_country=selected_country)
+                    persisted_state[daily_close_state_key] = close_key
+                    save_service_state(persisted_state)
+                    service_status['last_daily_report'] = now.isoformat(timespec='seconds')
+                    logger.info('Scheduled daily report triggered (%s afternoon).', selected_country)
+
+                if (now.day == monthrange(now.year, now.month)[1] and
+                        now.hour == schedule['open_hour'] and now.minute == schedule['open_minute'] and
+                        persisted_state.get(monthly_state_key) != f'{selected_country}:{month_key}'):
+                    M1000001.run_report(report_type='month', stock_symbols=M1000001.get_stock_symbols(selected_country), market_country=selected_country)
+                    persisted_state[monthly_state_key] = f'{selected_country}:{month_key}'
+                    save_service_state(persisted_state)
+                    service_status['last_monthly_report'] = now.isoformat(timespec='seconds')
+                    logger.info('Scheduled monthly report triggered for %s market.', selected_country)
         except Exception as exc:
             service_status['last_error'] = f'{type(exc).__name__}: {exc}'
 
@@ -165,38 +165,44 @@ def run_live_alert_jobs():
 
     while service_status['running']:
         if first_run:
-            # Keep startup time separate from the first live-check timestamp.
             time.sleep(300)
             first_run = False
 
         check_time = datetime.now().isoformat(timespec='seconds')
         try:
-            selected_country = str(service_status.get('selected_country', 'US')).upper()
-            stock_symbols = M1000001.get_stock_symbols(selected_country)
-            alerts = []
+            total_symbols = 0
+            total_alerts = 0
 
-            for symbol in stock_symbols:
-                df = M1000001.get_intraday_stock_data(symbol, interval='5m')
-                alert = M1000001.detect_intraday_alert(symbol, df)
-                if alert is None:
-                    continue
+            for selected_country in ('US', 'IN'):
+                market_name = 'India' if selected_country == 'IN' else 'US'
+                stock_symbols = M1000001.get_stock_symbols(selected_country)
+                alerts = []
 
-                key = (selected_country, alert['Symbol'], alert['Movement'], alert['Timestamp'])
-                if key not in sent_alert_keys:
-                    sent_alert_keys.add(key)
-                    alerts.append(alert)
+                for symbol in stock_symbols:
+                    df = M1000001.get_intraday_stock_data(symbol, interval='5m')
+                    alert = M1000001.detect_intraday_alert(symbol, df)
+                    if alert is None:
+                        continue
 
-            if alerts:
-                M1000001.send_alert_email(
-                    html=M1000001.build_intraday_alert_html(alerts),
-                    receiver_email=M1000001.get_receiver_emails(),
-                    subject='URGENT: Live Unusual Stock Movement Alert',
-                )
-                service_status['last_unusual_alert'] = check_time
-                logger.info('Live unusual-movement alert sent.')
+                    key = (selected_country, alert['Symbol'], alert['Movement'], alert['Timestamp'])
+                    if key not in sent_alert_keys:
+                        sent_alert_keys.add(key)
+                        alerts.append(alert)
+
+                if alerts:
+                    M1000001.send_alert_email(
+                        html=M1000001.build_intraday_alert_html(alerts),
+                        receiver_email=M1000001.get_receiver_emails(),
+                        subject=f'URGENT: Live Unusual Stock Movement Alert - {market_name}',
+                    )
+                    service_status['last_unusual_alert'] = check_time
+                    logger.info('Live unusual-movement alert sent for %s market.', selected_country)
+
+                total_symbols += len(stock_symbols)
+                total_alerts += len(alerts)
 
             service_status['last_live_alert_check'] = check_time
-            logger.info('Live alert check completed: %d stock(s), %d unusual alert(s).', len(stock_symbols), len(alerts))
+            logger.info('Live alert check completed: %d stock(s), %d unusual alert(s) across US and India.', total_symbols, total_alerts)
         except Exception as exc:
             service_status['last_error'] = f'{type(exc).__name__}: {exc}'
 
@@ -207,10 +213,14 @@ def start_background_services():
     daily_thread = threading.Thread(target=run_daily_jobs, daemon=True, name='daily-scheduler')
     live_thread = threading.Thread(target=run_live_alert_jobs, daemon=True, name='live-alert-scheduler')
     maintenance_thread = threading.Thread(target=run_log_maintenance, daemon=True, name='log-maintenance')
+    active_thread = threading.Thread(target=M1000015.run_daily_most_active_updates, kwargs={'limit': 100}, daemon=True, name='most-active-daily-updater')
+    universe_thread = threading.Thread(target=M1000017.run_daily_universe_refresh, daemon=True, name='india-universe-workbook-updater')
     daily_thread.start()
     live_thread.start()
     maintenance_thread.start()
-    logger.info('Background schedulers started: daily, live-alert, and log-maintenance.')
+    active_thread.start()
+    universe_thread.start()
+    logger.info('Background schedulers started: daily, live-alert, log-maintenance, most-active-daily-updater, and india-universe-workbook-updater.')
 
 
 LOG_RETENTION_DAYS = 7

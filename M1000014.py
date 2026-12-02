@@ -1,4 +1,5 @@
-DASHBOARD_TEMPLATE = '''
+DASHBOARD_TEMPLATE = r'''
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -254,8 +255,8 @@ DASHBOARD_TEMPLATE = '''
         <div class="country-row">
           <label for="country" style="font-weight:bold">Country:</label>
           <select id="country" onchange="setCountry(this.value)" style="padding:8px;border-radius:6px">
-            <option value="US">United States</option>
             <option value="IN">India</option>
+            <option value="US">United States</option>
           </select>
         </div>
         <div class="header-buttons">
@@ -284,11 +285,16 @@ DASHBOARD_TEMPLATE = '''
       </div>
     </div>
     <div class="stock-row">
-      <label for="stockSymbol" style="font-weight:bold">Stock:</label>
+      <label for="stockSymbol" style="font-weight:bold">Stocks:</label>
       <select id="stockSymbol" onchange="onPrimaryStockChange()"></select>
+      <div id="stockActiveTooltip" class="chart-hover-tooltip hidden"></div>
       <div id="bseRow" class="bse-row hidden">
         <label for="bseCategory" style="font-weight:bold">BSE:</label>
         <select id="bseCategory" onchange="onBseCategoryChange()"></select>
+      </div>
+      <div id="nseRow" class="bse-row hidden">
+        <label for="nseCategory" style="font-weight:bold">NSE:</label>
+        <select id="nseCategory" onchange="onNseCategoryChange()"></select>
       </div>
       <div class="grid hidden stock-timing" id="cards"></div>
     </div>
@@ -791,8 +797,12 @@ DASHBOARD_TEMPLATE = '''
 
     function onPrimaryStockChange() {
       const categorySelect = document.getElementById('bseCategory');
+      const nseCategorySelect = document.getElementById('nseCategory');
       if (categorySelect) {
         categorySelect.value = '';
+      }
+      if (nseCategorySelect) {
+        nseCategorySelect.value = '';
       }
       loadSelectedStock();
     }
@@ -812,6 +822,19 @@ DASHBOARD_TEMPLATE = '''
         return;
       }
       loadBseCategoryDetails(category);
+    }
+
+    function onNseCategoryChange() {
+      const categorySelect = document.getElementById('nseCategory');
+      const category = categorySelect ? categorySelect.value : '';
+      const primarySelect = document.getElementById('stockSymbol');
+      if (primarySelect) primarySelect.value = '';
+      const bseSelect = document.getElementById('bseCategory');
+      if (bseSelect) bseSelect.value = '';
+      if (!category) {
+        hideStockDetails(); hideStockChart(); hideCompanyInfo(); return;
+      }
+      loadNseCategoryDetails(category);
     }
 
     async function loadBseCategoryDetails(category) {
@@ -875,6 +898,24 @@ DASHBOARD_TEMPLATE = '''
       }
     }
 
+    async function loadNseCategoryDetails(category) {
+      setStockDetailsMessage('Loading NSE category stock details...');
+      hideStockChart(); hideCompanyInfo();
+      try {
+        const response = await fetch(`/api/nse-category-details?category=${encodeURIComponent(category)}`, {redirect:'follow'});
+        if (response.redirected || response.status === 302) { window.location.href='/login'; return; }
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+          setStockDetailsMessage(data.message || 'Unable to load NSE category details.'); return;
+        }
+        const rows = Array.isArray(data.rows) ? data.rows : [];
+        const tableRows = rows.map((item) => `<tr><td>${item.symbol}</td><td>${item.name}</td><td>${item.instrument_type}</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>`).join('');
+        setStockDetailsMessage(`<div class="title">NSE Category: ${category} (${rows.length} stocks)</div><table><thead><tr><th>Symbol</th><th>Name</th><th>Type</th><th>Date</th><th>Open</th><th>Close</th><th>High</th><th>Low</th></tr></thead><tbody>${tableRows}</tbody></table>`);
+      } catch (error) {
+        setStockDetailsMessage('Unable to load NSE category details right now.');
+      }
+    }
+
     async function loadStockHistory() {
       const symbol = getSelectedSymbol();
       const period = document.getElementById('chartRange').value;
@@ -934,267 +975,218 @@ DASHBOARD_TEMPLATE = '''
     async function loadStocks(country) {
       const select = document.getElementById('stockSymbol');
       const categorySelect = document.getElementById('bseCategory');
+      const nseCategorySelect = document.getElementById('nseCategory');
       const bseRow = document.getElementById('bseRow');
+      const nseRow = document.getElementById('nseRow');
+      if (!select || !categorySelect || !nseCategorySelect || !bseRow || !nseRow) return;
+
       const prevValue = select.value;
-      const prevCategoryValue = categorySelect.value;
-      const response = await fetch(`/api/stocks?country=${encodeURIComponent(country)}`);
-      const data = await response.json();
-
-      if (!data.success || !Array.isArray(data.symbols) || data.symbols.length === 0) {
-        select.innerHTML = '<option value="">No stocks available</option>';
-        categorySelect.innerHTML = '<option value="">No categories</option>';
-        bseRow.classList.add('hidden');
-        hideStockDetails();
-        hideStockChart();
-        hideCompanyInfo();
-        loadedStocksCountry = country;
-        return;
-      }
-
-      const sortedSymbols = [...data.symbols].sort((a, b) => String(a).localeCompare(String(b)));
-
-      select.innerHTML = '<option value="">Select Stock/ETF</option>' + sortedSymbols
-        .map((symbol) => `<option value="${symbol}">${symbol}</option>`)
-        .join('');
-
-      if (country === 'IN') {
-        const categories = Array.isArray(data.bse_category_options) && data.bse_category_options.length
-          ? data.bse_category_options
-          : Object.keys((data.bse_categories && typeof data.bse_categories === 'object') ? data.bse_categories : {});
-        categorySelect.innerHTML = '<option value="">Select BSE</option>' + categories
-          .map((category) => `<option value="${category}">${category}</option>`)
-          .join('');
-        bseRow.classList.remove('hidden');
-      } else {
-        categorySelect.innerHTML = '<option value="">Select BSE</option>';
-        bseRow.classList.add('hidden');
-      }
-
-      if (country === 'IN' && prevCategoryValue && Array.from(categorySelect.options).some((o) => o.value === prevCategoryValue)) {
-        categorySelect.value = prevCategoryValue;
-        select.value = '';
-        await loadBseCategoryDetails(prevCategoryValue);
-      } else if (prevValue && sortedSymbols.includes(prevValue)) {
-        select.value = prevValue;
-        categorySelect.value = '';
-        await loadSelectedStock();
-      } else {
-        select.value = '';
-        categorySelect.value = '';
-        hideStockDetails();
-        hideStockChart();
-        hideCompanyInfo();
-      }
-
-      loadedStocksCountry = country;
-    }
-
-    async function loadSelectedStock() {
-      const symbol = getSelectedSymbol();
-      const country = document.getElementById('country').value || 'US';
-
-      if (!symbol) {
-        hideStockDetails();
-        hideStockChart();
-        hideCompanyInfo();
-        return;
-      }
-
-      setStockDetailsMessage('Loading stock details...');
       try {
-        const response = await fetch(`/api/stock-details?country=${encodeURIComponent(country)}&symbol=${encodeURIComponent(symbol)}`);
+        const response = await fetch(`/api/stocks?country=${encodeURIComponent(country)}`);
         const data = await response.json();
-        if (!data.success) {
-          setStockDetailsMessage(data.message || 'Unable to load stock details.');
+
+        if (!response.ok || !data.success || !Array.isArray(data.symbols)) {
+          select.innerHTML = '<option value="">No stocks available</option>';
+          bseRow.classList.add('hidden');
+          nseRow.classList.add('hidden');
           return;
         }
 
-        const changeColor = data.change >= 0 ? '#16836b' : '#dc2626';
-        const changePrefix = data.change >= 0 ? '+' : '';
+        const sortedSymbols = data.symbols.map((item) => typeof item === 'string' ? {symbol:item,name:item} : item).sort((a,b) => String(a.name || a.symbol).localeCompare(String(b.name || b.symbol), undefined, {numeric:true,sensitivity:'base'}));
+        select.innerHTML = '<option value="">Select Stock/ETF</option>' + sortedSymbols.map((item) => {
+          const symbol = item.symbol;
+          const name = item.name || item.symbol;
+          return `<option value="${escapeHtml(symbol)}">${escapeHtml(name)} (${escapeHtml(symbol)})</option>`;
+        }).join('');
 
-        setStockDetailsMessage(
-          `<div class="title">${data.name} (${data.symbol})</div>` +
-          `<div class="stock-grid">` +
-          `<div class="stock-item"><strong>Type:</strong> ${data.instrument_type}</div>` +
-          `<div class="stock-item"><strong>Date:</strong> ${data.latest_date}</div>` +
-          `<div class="stock-item"><strong>Open:</strong> ${formatNumber(data.open_price)}</div>` +
-          `<div class="stock-item"><strong>Close:</strong> ${formatNumber(data.close_price)}</div>` +
-          `<div class="stock-item"><strong>High:</strong> ${formatNumber(data.high_price)}</div>` +
-          `<div class="stock-item"><strong>Low:</strong> ${formatNumber(data.low_price)}</div>` +
-          `<div class="stock-item"><strong>Volume:</strong> ${Number(data.volume || 0).toLocaleString()}</div>` +
-          `<div class="stock-item"><strong>Change:</strong> <span style="color:${changeColor}">${changePrefix}${formatNumber(data.change)} (${changePrefix}${formatNumber(data.change_percent)}%)</span></div>` +
-          `</div>`
-        );
-        await loadStockHistory();
-        await loadCompanyInfo(symbol);
-      } catch (error) {
-        setStockDetailsMessage('Unable to load stock details right now.');
-        hideStockChart();
-        hideCompanyInfo();
-      }
-    }
-
-    async function refresh() {
-      const status = await (await fetch('/api/status')).json();
-      const result = document.getElementById('actionResult');
-      const cards = document.getElementById('cards');
-      document.getElementById('serviceStatus').textContent = status.running ? 'Running' : 'Stopped';
-      document.getElementById('startedAt').textContent = formatDateTime12(status.started_at, 'Not available');
-      const items = [
-        ['Last Daily Report',formatTimeOnly(status.last_daily_report)],
-        ['Last Monthly Report',formatTimeOnly(status.last_monthly_report)],
-        ['Last Live Alert Check',formatTimeOnly(status.last_live_alert_check)],
-        ['Last Unusual Alert',formatTimeOnly(status.last_unusual_alert)]
-      ];
-      if (!activeTimingLabel) {
-        cards.classList.add('hidden');
-        cards.innerHTML = '';
-      } else {
-        const selected = items.find(([label]) => label === activeTimingLabel);
-        if (selected) {
-          const [label, value] = selected;
-          cards.classList.remove('hidden');
-          cards.innerHTML = `<div class="card"><div class="label">${label}</div><div class="value">${value}</div></div>`;
+        if (country === 'IN') {
+          const bseCategories = (Array.isArray(data.bse_category_options) ? data.bse_category_options : []).slice().sort((a,b) => String(a).localeCompare(String(b), undefined, {sensitivity:'base'}));
+          const nseCategories = (Array.isArray(data.nse_category_options) ? data.nse_category_options : []).slice().sort((a,b) => String(a).localeCompare(String(b), undefined, {sensitivity:'base'}));
+          categorySelect.innerHTML = '<option value="">Select BSE Category</option>' + bseCategories.map((category) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
+          nseCategorySelect.innerHTML = '<option value="">Select NSE Category</option>' + nseCategories.map((category) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
+          bseRow.classList.remove('hidden');
+          nseRow.classList.remove('hidden');
         } else {
-          cards.classList.add('hidden');
-          cards.innerHTML = '';
+          categorySelect.innerHTML = '<option value="">Select BSE Category</option>';
+          nseCategorySelect.innerHTML = '<option value="">Select NSE Category</option>';
+          bseRow.classList.add('hidden');
+          nseRow.classList.add('hidden');
         }
-      }
-      document.getElementById('country').value=status.selected_country;
-      if (loadedStocksCountry !== status.selected_country) {
-        await loadStocks(status.selected_country);
-      }
-      if (status.dashboard_notice) {
-        result.textContent=status.dashboard_notice;
-        result.style.color=status.dashboard_notice_level==='error'?'#dc2626':'#2563eb';
-        result.dataset.notice='1';
-      } else if (result.dataset.notice === '1') {
-        result.textContent='';
-        result.dataset.notice='0';
-      }
-    }
-    async function triggerAction(action,button){
-      const actionToTimingLabel = {
-        'daily': 'Last Daily Report',
-        'monthly': 'Last Monthly Report',
-        'alert': 'Last Unusual Alert',
-        'live-alert': 'Last Live Alert Check',
-      };
-      activeTimingLabel = actionToTimingLabel[action] || null;
-      button.disabled=true; const result=document.getElementById('actionResult');
-      result.textContent='Processing action...';
-      try {
-        const response=await fetch(`/api/trigger/${action}`,{method:'POST',headers:{'Accept':'application/json'},redirect:'follow'});
-        if (response.redirected || response.status === 302) {
-          window.location.href='/login';
-          return;
+
+        if (prevValue && Array.from(select.options).some((option) => option.value === prevValue)) {
+          select.value = prevValue;
         }
-        const data=await response.json();
-        result.textContent=data.message || 'Action request completed.';
-        result.style.color=data.success?'#16836b':'#dc2626';
-        result.dataset.notice='0';
-        scheduleResultClear(data.success ? 5000 : 4500);
-      } catch(error) {
-        result.textContent='Unable to trigger the action. Please refresh and log in again.';
-        result.style.color='#dc2626';
-        result.dataset.notice='0';
-        scheduleResultClear(5000);
-      }
-      finally { button.disabled=false; refresh(); }
-    }
-    async function setCountry(country){
-      const response=await fetch('/api/country',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country})});
-      const data=await response.json(); const result=document.getElementById('actionResult');
-      result.textContent=data.success?`Country changed to ${data.country_name}.`:data.message;
-      result.style.color=data.success?'#16836b':'#dc2626';
-      result.dataset.notice='0';
-      if (data.success) {
-        await loadStocks(country);
-        scheduleResultClear(5000);
+        loadedStocksCountry = country;
+      } catch (error) {
+        select.innerHTML = '<option value="">Unable to load stocks</option>';
+        bseRow.classList.add('hidden');
+        nseRow.classList.add('hidden');
       }
     }
 
-    function toggleFeedbackPanel(button) {
-      const box = document.getElementById('feedbackBox');
-      feedbackVisible = !feedbackVisible;
-      box.classList.toggle('hidden', !feedbackVisible);
-      button.textContent = feedbackVisible ? 'Hide Feedback' : 'Feedback';
-      if (feedbackVisible) {
-        document.getElementById('feedbackText').focus();
+    function setCountry(country) {
+      const countrySelect = document.getElementById('country');
+      countrySelect.value = country;
+
+      const isIndia = country === 'IN';
+      const stockLabel = document.querySelector('.stock-row label[for="stockSymbol"]');
+      stockLabel.textContent = `Stocks:`;
+
+      const bseRow = document.getElementById('bseRow');
+      const nseRow = document.getElementById('nseRow');
+      const categorySelect = document.getElementById('bseCategory');
+      const nseCategorySelect = document.getElementById('nseCategory');
+
+      if (isIndia) {
+        bseRow.classList.remove('hidden');
+        nseRow.classList.remove('hidden');
+        categorySelect.value = '';
+        nseCategorySelect.value = '';
+      } else {
+        bseRow.classList.add('hidden');
+        nseRow.classList.add('hidden');
+        categorySelect.value = '';
+        nseCategorySelect.value = '';
       }
-      updateFeedbackState();
+
+      hideStockDetails();
+      hideStockChart();
+      hideCompanyInfo();
+      loadStocks(country);
     }
 
     function updateFeedbackState() {
-      const textarea = document.getElementById('feedbackText');
+      const textArea = document.getElementById('feedbackText');
       const sendButton = document.getElementById('feedbackSend');
       const meta = document.getElementById('feedbackMeta');
-      const length = String(textarea.value || '').trim().length;
-      sendButton.disabled = length === 0;
-      if (length === 0) {
-        meta.textContent = 'Type your feedback to enable Send.';
+
+      if (textArea.value.trim().length > 0) {
+        sendButton.disabled = false;
+        meta.textContent = '';
       } else {
-        meta.textContent = `${length}/2000 characters`;
+        sendButton.disabled = true;
+        meta.textContent = 'Type your feedback to enable Send.';
       }
     }
 
     async function sendFeedback(button) {
-      const textarea = document.getElementById('feedbackText');
-      const text = String(textarea.value || '').trim();
-      const result = document.getElementById('actionResult');
-
-      if (!text) {
-        updateFeedbackState();
+      const textArea = document.getElementById('feedbackText');
+      const feedback = textArea.value.trim();
+      if (!feedback) {
         return;
       }
-
       button.disabled = true;
-      result.textContent = 'Sending feedback...';
-      result.style.color = '#2563eb';
-      result.dataset.notice = '0';
+      const originalText = button.textContent;
+      button.textContent = 'Sending...';
 
       try {
         const response = await fetch('/api/feedback', {
           method: 'POST',
-          headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-          body: JSON.stringify({feedback: text}),
-          redirect: 'follow'
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify({ feedback }),
         });
+
+        const data = await response.json();
+        if (response.ok && data.success) {
+          textArea.value = '';
+          scheduleResultClear(8000);
+          setActionResult('Feedback sent successfully. Thank you!', true);
+        } else {
+          setActionResult(data.message || 'Failed to send feedback. Please try again.', false);
+        }
+      } catch (error) {
+        setActionResult('Error sending feedback. Please try again later.', false);
+      } finally {
+        button.disabled = false;
+        button.textContent = originalText;
+      }
+    }
+
+    function setActionResult(message, isSuccess = true) {
+      const resultDiv = document.getElementById('actionResult');
+      resultDiv.textContent = message;
+      resultDiv.dataset.notice = isSuccess ? '1' : '0';
+      resultDiv.style.color = isSuccess ? '#16836b' : '#dc2626';
+      scheduleResultClear(8000);
+    }
+
+    function toggleFeedbackPanel(button) {
+      const panel = document.getElementById('feedbackBox');
+      const isOpen = !panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', isOpen);
+      button.classList.toggle('active', !isOpen);
+
+      if (!isOpen) {
+        setTimeout(() => {
+          const textArea = document.getElementById('feedbackText');
+          textArea.focus();
+          textArea.select();
+        }, 100);
+      }
+    }
+
+    async function refreshDashboardStatus() {
+      try {
+        const response = await fetch('/api/status', {headers: {'Accept':'application/json'}, redirect:'follow'});
         if (response.redirected || response.status === 302) {
           window.location.href = '/login';
           return;
         }
-
-        const data = await response.json();
-        result.textContent = data.message || 'Feedback request completed.';
-        result.style.color = data.success ? '#16836b' : '#dc2626';
-        result.dataset.notice = '0';
-
-        if (data.success) {
-          textarea.value = '';
-          feedbackVisible = false;
-          document.getElementById('feedbackBox').classList.add('hidden');
-          const toggleButton = document.querySelector('.feedback-toggle');
-          if (toggleButton) {
-            toggleButton.textContent = 'Feedback';
-          }
-        }
-        updateFeedbackState();
-        scheduleResultClear(data.success ? 5000 : 4500);
+        const status = await response.json();
+        document.getElementById('serviceStatus').textContent = status.running ? 'Running' : 'Stopped';
+        document.getElementById('startedAt').textContent = formatDateTime12(status.started_at, 'Not available');
       } catch (error) {
-        result.textContent = 'Unable to send feedback right now. Please try again.';
-        result.style.color = '#dc2626';
-        result.dataset.notice = '0';
-        scheduleResultClear(5000);
-      } finally {
-        button.disabled = String(textarea.value || '').trim().length === 0;
+        document.getElementById('serviceStatus').textContent = 'Unavailable';
+        document.getElementById('startedAt').textContent = 'Not available';
       }
     }
 
-    bindChartHover();
-    updateFeedbackState();
-    refresh(); setInterval(refresh,10000);
+    function initDashboard() {
+      window.onload = null;
+      refreshDashboardStatus();
+      setInterval(refreshDashboardStatus, 10000);
+      try {
+        const countrySelect = document.getElementById('country');
+        const defaultCountry = countrySelect && countrySelect.value ? countrySelect.value : 'US';
+        if (countrySelect) countrySelect.value = defaultCountry;
+        setCountry(defaultCountry);
+      } catch (error) {
+        console.warn('Stock initialization failed:', error);
+      }
+
+      const stockSelect = document.getElementById('stockSymbol');
+      if (stockSelect) {
+        stockSelect.addEventListener('mouseenter', showMostActiveTooltip);
+        stockSelect.addEventListener('mouseleave', hideMostActiveTooltip);
+        stockSelect.addEventListener('focus', showMostActiveTooltip);
+        stockSelect.addEventListener('blur', hideMostActiveTooltip);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', initDashboard);
+
+
+    function showMostActiveTooltip() {
+      const select = document.getElementById('stockSymbol');
+      const tooltip = document.getElementById('stockActiveTooltip');
+      if (!select || !tooltip) return;
+
+      tooltip.textContent = 'Most active stocks';
+      tooltip.classList.remove('hidden');
+      const rect = select.getBoundingClientRect();
+      tooltip.style.left = `${rect.left}px`;
+      tooltip.style.top = `${rect.bottom + 6}px`;
+    }
+
+    function hideMostActiveTooltip() {
+      const tooltip = document.getElementById('stockActiveTooltip');
+      if (tooltip) tooltip.classList.add('hidden');
+    }
   </script>
 </body>
 </html>
+
 '''

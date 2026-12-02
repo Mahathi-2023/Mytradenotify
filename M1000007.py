@@ -42,6 +42,9 @@ def detect_unusual_movement(stock_symbol, df, get_stock_name=None, get_instrumen
     else:
         movement = 'Loss'
 
+    if abs(monthly_change) >= ALERT_MONTHLY_CHANGE_PERCENT:
+        movement = 'High Profit' if monthly_change > 0 else 'High Loss' if monthly_change < 0 else movement
+
     symbol = str(stock_symbol).strip().upper()
     stock_name = get_stock_name(symbol) if get_stock_name else symbol
     instrument_type = get_instrument_type(symbol) if get_instrument_type else 'Stock'

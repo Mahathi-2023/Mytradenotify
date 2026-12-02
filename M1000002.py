@@ -102,7 +102,6 @@ def save_stock_excel(rows, file_name='apple_stock_report.xlsx'):
     # Define column headers and widths
     if 'daily' in lower_name:
         fieldnames = [
-            'DT',
             'Stock',
             'Type',
             'Start Price',
@@ -184,7 +183,7 @@ def save_stock_csv(rows, file_name='apple_stock_report.csv'):
     report_title = f'{report_name} {trend_name} Report'
 
     if 'daily' in lower_name:
-        fieldnames = ['DT', 'Stock', 'Type', 'Start Price', 'End Price', 'Difference', 'Trend', 'Percentage Change']
+        fieldnames = ['Stock', 'Type', 'Start Price', 'End Price', 'Difference', 'Trend', 'Percentage Change']
     else:
         fieldnames = ['Stock', 'Type', 'Start Date', 'Start Price', 'End Date', 'End Price', 'Difference', 'Trend', 'Percentage Change']
 

@@ -56,7 +56,18 @@ def get_receiver_emails():
 
 def get_stock_symbols(country='US'):
     file_name = 'Stock_IN.txt' if str(country).upper() == 'IN' else 'Stock_US.txt'
-    return read_list_from_txt(file_name)
+    symbols = read_list_from_txt(file_name)
+    replacements = {
+        'TATAMOTORS.NS': 'TMPV.NS',
+        'TATAMOTORS.BO': 'TMPV.BO',
+    }
+    invalid = {'X', 'ANTH.PVT'}
+    cleaned = []
+    for symbol in symbols:
+        normalized = replacements.get(str(symbol).strip().upper(), str(symbol).strip().upper())
+        if normalized and normalized not in invalid and normalized not in cleaned:
+            cleaned.append(normalized)
+    return cleaned
 
 
 @lru_cache(maxsize=256)
@@ -153,11 +164,15 @@ def get_latest_trading_date(stock_symbols=None):
     return latest
 
 
-def run_alert(stock_symbols=None, period='month', reference_date=None, send_no_activity_email=False):
+def run_alert(stock_symbols=None, period='month', reference_date=None, send_no_activity_email=False, market_country='US'):
     if stock_symbols is None:
-        stock_symbols = get_stock_symbols()
+        if str(market_country).upper() == 'US':
+            stock_symbols = get_stock_symbols()
+        else:
+            stock_symbols = get_stock_symbols(market_country)
 
     receiver_emails = get_receiver_emails() or ['umamaheshwar.chevuru@gmail.com']
+    market_name = 'India' if str(market_country).upper() == 'IN' else 'US'
     today = reference_date if isinstance(reference_date, date) else date.today()
     normalized_period = str(period).strip().lower()
     start_date = today if normalized_period == 'day' else today - timedelta(days=29)
@@ -191,16 +206,18 @@ def run_alert(stock_symbols=None, period='month', reference_date=None, send_no_a
                     "</body></html>"
                 ),
                 receiver_email=receiver_emails,
-                subject='Daily Unusual Stock Movement Alert',
+                subject=(f'Daily Unusual Stock Movement Alert - India' if str(market_country).upper() == 'IN' else 'Daily Unusual Stock Movement Alert'),
             )
             print(f"No-activity unusual movement alert sent to {receiver_emails}")
             return True
         return False
 
+    subject_prefix = 'ATTENTION: Daily Unusual Stock Movement Alert' if normalized_period == 'day' else 'ATTENTION: Unusual Stock Movement Alert'
     send_alert_email(
+        summary='ATTENTION: Unusual Stock Movement Alert - ' + ', '.join(alert['Symbol'] for alert in alerts),
         html=build_alert_html(alerts, date_range=str(today) if normalized_period == 'day' else 'past 30 days'),
         receiver_email=receiver_emails,
-        subject='ATTENTION: Daily Unusual Stock Movement Alert' if normalized_period == 'day' else 'ATTENTION: Unusual Stock Movement Alert'
+        subject=(f'{subject_prefix} - India' if str(market_country).upper() == 'IN' else subject_prefix),
     )
     print(f"Unusual stock movement alert sent to {receiver_emails}")
     return True
@@ -368,12 +385,19 @@ def normalize_report_type(report_type):
     return aliases[normalized]
 
 
-def run_report(report_type='day', stock_symbols=None, force_month=False):
+def run_report(report_type='day', stock_symbols=None, force_month=False, market_country='US'):
     normalized_type = normalize_report_type(report_type)
     if stock_symbols is None:
-        stock_symbols = get_stock_symbols()
+        if str(market_country).upper() == 'US':
+            stock_symbols = get_stock_symbols()
+        else:
+            stock_symbols = get_stock_symbols(market_country)
 
+    market_name = 'India' if str(market_country).upper() == 'IN' else 'US'
     receiver_emails = get_receiver_emails() or ['umamaheshwar.chevuru@gmail.com']
+    def market_subject(base_subject):
+        return f'{base_subject} - India' if str(market_country).upper() == 'IN' else base_subject
+
     debug_log(f"Preparing {normalized_type} report for {len(stock_symbols)} symbols to {receiver_emails}")
 
     today = date.today()
@@ -392,6 +416,7 @@ def run_report(report_type='day', stock_symbols=None, force_month=False):
             period='month',
             reference_date=report_date,
             send_no_activity_email=True,
+            market_country=market_country,
         )
 
         if is_last_day_of_month(today):
@@ -404,7 +429,7 @@ def run_report(report_type='day', stock_symbols=None, force_month=False):
                 send_stock_report_email(
                     file_paths=combined_files,
                     receiver_email=receiver_emails,
-                    subject='Daily and Monthly Profit and Loss Stocks Report',
+                    subject=market_subject('Daily and Monthly Profit and Loss Stocks Report'),
                     report_date=today,
                 )
                 print(f'Combined daily and monthly profit and loss report sent to {receiver_emails}')
@@ -415,7 +440,7 @@ def run_report(report_type='day', stock_symbols=None, force_month=False):
             send_stock_report_email(
                 file_paths=report_files,
                 receiver_email=receiver_emails,
-                subject='Daily Profit and Loss Stocks Report',
+                subject=market_subject('Daily Profit and Loss Stocks Report'),
                 report_date=report_date,
             )
             print(f'Daily profit and loss report sent to {receiver_emails}')
@@ -442,7 +467,7 @@ def run_report(report_type='day', stock_symbols=None, force_month=False):
             send_stock_report_email(
                 file_paths=report_files,
                 receiver_email=receiver_emails,
-                subject='Monthly Profit and Loss Stocks Report',
+                subject=market_subject('Monthly Profit and Loss Stocks Report'),
                 report_date=end_date,
             )
             print(f'Monthly profit and loss report sent to {receiver_emails}')

@@ -10,6 +10,7 @@ import urllib.request
 import zipfile
 from datetime import date, datetime, timedelta
 from pathlib import Path
+import concurrent.futures
 
 from flask import Blueprint, jsonify, render_template_string, request
 import yfinance as yf
@@ -23,20 +24,19 @@ from M1000014 import DASHBOARD_TEMPLATE
 
 STATE_FILE = Path(__file__).resolve().parent / 'M1000013.json'
 
-BSE_FIXED_CATEGORIES = [
-    'Banking',
-    'Cement',
-    'Military & Aeronautics',
-    'Healthcare & Pharma',
-    'Automobile',
-    'Technology & Telecom',
-    'Energy & Utilities',
-    'Metals & Mining',
-    'Consumer',
-    'Infrastructure & Real Estate',
-    'Financial Services',
-    'Other',
+MARKET_CATEGORY_OPTIONS = [
+    'Banking', 'NBFC & Credit', 'Insurance', 'Healthcare', 'Healthcare & Pharma',
+    'Biotechnology', 'IT & Software', 'Technology & Telecom', 'Telecommunications',
+    'Semiconductors & Electronics', 'Automobile', 'Auto Components',
+    'Aviation & Defence', 'Cement', 'Chemicals', 'Fertilizers & Agrochemicals',
+    'Petroleum & Natural Gas', 'Power & Utilities', 'Renewable Energy',
+    'Metals & Mining', 'Capital Goods & Engineering', 'Infrastructure & Real Estate',
+    'Construction', 'Logistics & Shipping', 'Retail & E-Commerce', 'Consumer Goods & FMCG',
+    'Textiles & Apparel', 'Paper & Packaging', 'Media & Entertainment', 'Hotels & Tourism',
+    'Education & Services', 'Agriculture & Food', 'Other',
 ]
+BSE_FIXED_CATEGORIES = list(MARKET_CATEGORY_OPTIONS)
+NSE_FIXED_CATEGORIES = list(MARKET_CATEGORY_OPTIONS)
 
 _bse_universe_cache_lock = threading.Lock()
 _bse_universe_cache = {
@@ -47,6 +47,14 @@ _bse_universe_cache = {
 }
 BSE_UNIVERSE_CACHE_TTL_SECONDS = 6 * 60 * 60
 BSE_SECURITY_MASTER_URL = 'https://www.bseindia.com/downloads1/Test_Market_Security_Masters.zip'
+
+_most_active_cache = {'US': {'loaded_at': 0, 'rows': []}, 'IN': {'loaded_at': 0, 'rows': []}}
+MOST_ACTIVE_CACHE_TTL_SECONDS = 15 * 60
+
+NSE_UNIVERSE_URL = 'https://nsearchives.nseindia.com/content/equities/EQUITY_L.csv'
+_nse_universe_cache_lock = threading.Lock()
+_nse_universe_cache = {'loaded_at': 0, 'records': [], 'nse_symbols': [], 'nse_categories': {}}
+NSE_UNIVERSE_CACHE_TTL_SECONDS = 6 * 60 * 60
 
 
 def _clean_text(value):
@@ -100,7 +108,8 @@ def _derive_bse_category(info):
     text = f'{sector} {industry}'
 
     if 'bank' in text:
-        return 'Banking'
+        if 'nbfc' not in text:
+            return 'Banking'
     if 'cement' in text:
         return 'Cement'
     if any(token in text for token in ('aerospace', 'defense', 'defence', 'military', 'aeronaut')):
@@ -126,30 +135,68 @@ def _derive_bse_category(info):
 
 
 def _derive_bse_category_from_name(name, ticker):
-    text = f'{name} {ticker}'.lower()
-
+    text = f'{name or ""} {ticker or ""}'.lower()
+    if any(mark in text for mark in ('-pvt', 'goi ', 'gsec', 'bond', 'debenture', 'commercial paper', 'ncd ', 'sdr', 'tranche')):
+        return 'Other'
     if 'bank' in text:
-        return 'Banking'
+        if 'nbfc' not in text:
+            return 'Banking'
+    if any(token in text for token in ('insurance', 'assurance')):
+        return 'Insurance'
+    if any(token in text for token in ('finance', 'financial', 'nbfc', 'capital', 'leasing', 'loan', 'credit')):
+        return 'NBFC & Credit'
     if 'cement' in text:
         return 'Cement'
-    if any(token in text for token in ('aero', 'aeronaut', 'defence', 'defense', 'military', 'shipyard', 'dynamics')):
-        return 'Military & Aeronautics'
-    if any(token in text for token in ('pharma', 'health', 'hospital', 'diagnostic', 'biotech', 'life science')):
+    if any(token in text for token in ('defence', 'defense', 'aero', 'aeronaut', 'shipyard', 'missile', 'airlines', 'aviation')):
+        return 'Aviation & Defence'
+    if any(token in text for token in ('biotech', 'life science')):
+        return 'Biotechnology'
+    if any(token in text for token in ('pharma', 'pharmaceutical', 'drug', 'diagnostic')):
         return 'Healthcare & Pharma'
-    if any(token in text for token in ('motors', 'auto', 'tyre', 'vehicle', 'tractor', 'mobility')):
+    if any(token in text for token in ('hospital', 'healthcare')):
+        return 'Healthcare'
+    if any(token in text for token in ('software', 'infotech', 'information tech', 'computer', 'consultancy services', 'consulting')):
+        return 'IT & Software'
+    if any(token in text for token in ('telecom', 'communications', 'mobile')):
+        return 'Telecommunications'
+    if any(token in text for token in ('semiconductor', 'chip', 'electronics')):
+        return 'Semiconductors & Electronics'
+    if any(token in text for token in ('auto component', 'brake', 'bearing', 'battery', 'tyre', 'tire')):
+        return 'Auto Components'
+    if any(token in text for token in ('motors', 'motor', 'auto', 'vehicle', 'tractor', 'mobility')):
         return 'Automobile'
-    if any(token in text for token in ('tech', 'software', 'infotech', 'telecom', 'digital', 'electronics')):
-        return 'Technology & Telecom'
-    if any(token in text for token in ('power', 'energy', 'oil', 'gas', 'petro', 'utility')):
-        return 'Energy & Utilities'
+    if any(token in text for token in ('fertilizer', 'fertilisers', 'agrochem')):
+        return 'Fertilizers & Agrochemicals'
+    if any(token in text for token in ('petro', 'petroleum', 'oil ', 'natural gas', 'refinery')):
+        return 'Petroleum & Natural Gas'
+    if any(token in text for token in ('renewable', 'solar', 'wind')):
+        return 'Renewable Energy'
+    if any(token in text for token in ('power', 'powergrid', 'energy', 'utility')):
+        return 'Power & Utilities'
+    if any(token in text for token in ('chemical', 'dyes', 'paint', 'polymers')):
+        return 'Chemicals'
     if any(token in text for token in ('steel', 'metal', 'mining', 'zinc', 'copper', 'aluminium', 'coal')):
         return 'Metals & Mining'
-    if any(token in text for token in ('consumer', 'foods', 'food', 'retail', 'beverages', 'textile', 'apparel')):
-        return 'Consumer'
-    if any(token in text for token in ('infra', 'construction', 'realty', 'real estate', 'engineering', 'developers')):
+    if any(token in text for token in ('engineering', 'capital goods', 'machinery', 'industrial')):
+        return 'Capital Goods & Engineering'
+    if any(token in text for token in ('logistics', 'shipping', 'freight', 'transport', 'ports', 'rail')):
+        return 'Logistics & Shipping'
+    if any(token in text for token in ('realty', 'real estate', 'construction', 'infra')):
         return 'Infrastructure & Real Estate'
-    if any(token in text for token in ('finance', 'financial', 'insurance', 'capital', 'invest', 'leasing', 'asset')):
-        return 'Financial Services'
+    if any(token in text for token in ('retail', 'e-commerce', 'fashion', 'lifestyle')):
+        return 'Retail & E-Commerce'
+    if any(token in text for token in ('textile', 'apparel', 'garment', 'yarn')):
+        return 'Textiles & Apparel'
+    if any(token in text for token in ('paper', 'packaging')):
+        return 'Paper & Packaging'
+    if any(token in text for token in ('media', 'entertainment', 'broadcast', 'film')):
+        return 'Media & Entertainment'
+    if any(token in text for token in ('hotel', 'hospitality', 'tourism', 'restaurant')):
+        return 'Hotels & Tourism'
+    if any(token in text for token in ('education', 'university', 'learning', 'services')):
+        return 'Education & Services'
+    if any(token in text for token in ('food', 'beverage', 'dairy', 'agro', 'fmcg', 'consumer')):
+        return 'Consumer Goods & FMCG'
     return 'Other'
 
 
@@ -245,7 +292,11 @@ def _get_bse_universe(force_refresh=False):
                 'bse_categories': dict(_bse_universe_cache.get('bse_categories') or {}),
             }
 
-    records = _download_bse_universe_rows()
+    try:
+        records = M1000017.read_universe_records('BSE')
+    except Exception:
+        records = _download_bse_universe_rows()
+
     cache_payload = _build_bse_universe_cache(records)
     with _bse_universe_cache_lock:
         _bse_universe_cache.update(cache_payload)
@@ -448,19 +499,47 @@ def create_dashboard_blueprint(service_status):
         if country not in {'US', 'IN'}:
             country = 'US'
         raw_symbols = M1000001.get_stock_symbols(country)
-        symbols = sorted(
+        name_lookup = {}
+        if country == 'IN':
+            try:
+                for exchange in ('NSE', 'BSE'):
+                    for record in M1000017.read_universe_records(exchange):
+                        name_lookup[record['symbol']] = record.get('name') or record['symbol']
+            except Exception:
+                pass
+
+        symbols = [
             {
-                str(symbol).strip().upper()
-                for symbol in raw_symbols
-                if str(symbol).strip()
+                'symbol': str(symbol).strip().upper(),
+                'name': name_lookup.get(str(symbol).strip().upper()) or M1000001.get_stock_name(str(symbol).strip().upper()),
+                'exchange': 'BSE' if str(symbol).upper().endswith('.BO') else 'NSE' if str(symbol).upper().endswith('.NS') else 'NASDAQ/NYSE',
+                'instrument_type': 'Stock',
             }
-        )
+            for symbol in raw_symbols
+            if str(symbol).strip()
+        ]
         bse_symbols = []
         bse_categories = {}
         bse_category_options = []
+        nse_category_options = []
+        nse_categories = {}
         if country == 'IN':
-            bse_category_options = list(BSE_FIXED_CATEGORIES)
+            try:
+                bse_universe = _get_bse_universe()
+                bse_category_options = list(bse_universe['bse_categories'].keys())
+                bse_categories = bse_universe['bse_categories']
+            except Exception:
+                bse_category_options = list(BSE_FIXED_CATEGORIES)
 
+            try:
+                nse_universe = _get_nse_universe()
+                nse_category_options = list(nse_universe['nse_categories'].keys())
+                nse_categories = nse_universe['nse_categories']
+            except Exception:
+                nse_category_options = list(NSE_FIXED_CATEGORIES)
+        symbols = sorted(symbols, key=lambda item: str(item['symbol']).upper())
+        bse_category_options = sorted(bse_category_options, key=str.upper)
+        nse_category_options = sorted(nse_category_options, key=str.upper)
         return jsonify({
             'success': True,
             'country': country,
@@ -468,6 +547,8 @@ def create_dashboard_blueprint(service_status):
             'bse_symbols': bse_symbols,
             'bse_categories': bse_categories,
             'bse_category_options': bse_category_options,
+            'nse_category_options': nse_category_options,
+            'nse_categories': nse_categories,
         })
 
     @dashboard_bp.route('/api/bse-category-details')
@@ -506,6 +587,52 @@ def create_dashboard_blueprint(service_status):
 
         rows = sorted(rows, key=lambda item: str(item.get('symbol') or ''))
         return jsonify({'success': True, 'category': category, 'count': len(rows), 'rows': rows})
+
+    @dashboard_bp.route('/api/nse-category-details')
+    @login_required
+    def nse_category_details():
+        category = str(request.args.get('category', '')).strip()
+        if not category:
+            return jsonify({'success': False, 'message': 'Choose an NSE category first.'}), 400
+
+        try:
+            universe = _get_nse_universe()
+        except Exception as exc:
+            return jsonify({'success': False, 'message': f'Unable to load full NSE universe right now: {type(exc).__name__}'}), 500
+
+        category_records = universe['nse_categories'].get(category, [])
+        if not category_records:
+            return jsonify({'success': False, 'message': f'No NSE stocks found for category: {category}'}), 404
+
+        rows = []
+        for record in category_records:
+            rows.append({
+                'symbol': record.get('symbol'),
+                'name': record.get('name'),
+                'instrument_type': 'Stock',
+                'latest_date': '-',
+                'open_price': None,
+                'close_price': None,
+                'high_price': None,
+                'low_price': None,
+                'volume': None,
+                'change': None,
+                'change_percent': None,
+            })
+        rows = sorted(rows, key=lambda item: str(item.get('symbol') or ''))
+        return jsonify({'success': True, 'category': category, 'count': len(rows), 'rows': rows})
+
+    @dashboard_bp.route('/api/most-active-stocks')
+    @login_required
+    def most_active_stocks():
+        country = str(request.args.get('country') or 'US').upper()
+        if country not in {'US', 'IN'}:
+            country = 'US'
+        try:
+            rows = _fetch_most_active_rows(country)
+            return jsonify({'success': True, 'country': country, 'rows': rows})
+        except Exception as exc:
+            return jsonify({'success': False, 'message': f'Unable to load active stocks: {type(exc).__name__}'}), 500
 
     @dashboard_bp.route('/api/stock-details')
     @login_required
@@ -813,4 +940,53 @@ def create_dashboard_blueprint(service_status):
         except Exception as exc:
             return jsonify({'success': False, 'message': f'Unable to send feedback right now: {type(exc).__name__}'}), 500
 
+    def _fetch_most_active_rows(country):
+        now = time.time()
+        cache = _most_active_cache.setdefault(country, {'loaded_at': 0, 'rows': []})
+        if now - cache['loaded_at'] < MOST_ACTIVE_CACHE_TTL_SECONDS and cache['rows']:
+            return cache['rows']
+
+        def fetch_volume(symbol):
+            try:
+                ticker = yf.Ticker(symbol)
+                volume = None
+                fast = getattr(ticker, 'fast_info', None)
+                if fast is not None:
+                    try:
+                        volume = fast.get('last_volume')
+                    except Exception:
+                        volume = None
+                if volume is None:
+                    volume = ticker.info.get('volume')
+                if volume is None:
+                    return None
+                return {'symbol': symbol, 'name': M1000001.get_stock_name(symbol), 'volume': int(float(volume))}
+            except Exception:
+                return None
+
+        symbols = M1000001.get_stock_symbols(country)
+        rows = []
+        if symbols:
+            try:
+                with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
+                    live_rows = [row for row in executor.map(fetch_volume, symbols) if row]
+                live_rows.sort(key=lambda item: item['volume'], reverse=True)
+                rows = live_rows[:12]
+            except Exception:
+                rows = []
+        if not rows:
+            rows = [{'symbol': symbol, 'name': symbol, 'volume': 0} for symbol in symbols[:12]]
+        cache['rows'] = rows
+        cache['loaded_at'] = now
+        return cache['rows']
+
     return dashboard_bp
+
+
+
+import M1000016
+import M1000017
+
+
+def _get_nse_universe(force_refresh=False):
+    return M1000016.get_nse_universe(NSE_FIXED_CATEGORIES, force_refresh=force_refresh)

@@ -7,6 +7,7 @@ import re
 import threading
 import time
 import urllib.request
+import urllib.parse
 import zipfile
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -55,6 +56,114 @@ NSE_UNIVERSE_URL = 'https://nsearchives.nseindia.com/content/equities/EQUITY_L.c
 _nse_universe_cache_lock = threading.Lock()
 _nse_universe_cache = {'loaded_at': 0, 'records': [], 'nse_symbols': [], 'nse_categories': {}}
 NSE_UNIVERSE_CACHE_TTL_SECONDS = 6 * 60 * 60
+
+_category_market_cache = {}
+CATEGORY_MARKET_CACHE_TTL_SECONDS = 10 * 60
+
+
+def _fetch_category_market_row(record, force_refresh=False):
+    symbol = str(record.get('symbol') or '').strip().upper()
+    if not symbol:
+        return None
+
+    now = time.time()
+    cached = _category_market_cache.get(symbol)
+    if not force_refresh and cached and now - float(cached.get('loaded_at') or 0) < CATEGORY_MARKET_CACHE_TTL_SECONDS:
+        row = dict(cached)
+        row.pop('loaded_at', None)
+        return row
+
+    try:
+        time.sleep((sum(map(ord, symbol)) % 7) * 0.08)
+        chart_payload = None
+        for chart_host in ('query1.finance.yahoo.com', 'query2.finance.yahoo.com'):
+            chart_url = f'https://{chart_host}/v8/finance/chart/{urllib.parse.quote(symbol, safe="")}?range=5d&interval=1d'
+            chart_request = urllib.request.Request(chart_url, headers={'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json'})
+            try:
+                with urllib.request.urlopen(chart_request, timeout=15) as chart_response:
+                    chart_payload = json.loads(chart_response.read().decode('utf-8'))
+                if chart_payload:
+                    break
+            except Exception:
+                continue
+
+        chart_result = ((chart_payload or {}).get('chart', {}).get('result') or [None])[0]
+        if chart_result:
+            timestamps = chart_result.get('timestamp') or []
+            quote = ((chart_result.get('indicators', {}).get('quote') or [None])[0] or {})
+            opens = quote.get('open') or []
+            highs = quote.get('high') or []
+            lows = quote.get('low') or []
+            closes = quote.get('close') or []
+            volumes = quote.get('volume') or []
+            valid_indexes = [i for i in range(len(timestamps)) if i < len(closes) and closes[i] is not None]
+
+            if valid_indexes:
+                latest_index = valid_indexes[-1]
+                previous_index = valid_indexes[-2] if len(valid_indexes) > 1 else latest_index
+                close_price = float(closes[latest_index])
+                previous_close = float(closes[previous_index])
+                change = close_price - previous_close
+                change_percent = (change / previous_close * 100) if previous_close else 0.0
+                row = {
+                    'symbol': symbol,
+                    'name': record.get('name') or symbol,
+                    'latest_date': datetime.fromtimestamp(timestamps[latest_index]).strftime('%Y-%m-%d'),
+                    'open_price': round(float(opens[latest_index]), 2) if latest_index < len(opens) and opens[latest_index] is not None else None,
+                    'close_price': round(close_price, 2),
+                    'high_price': round(float(highs[latest_index]), 2) if latest_index < len(highs) and highs[latest_index] is not None else None,
+                    'low_price': round(float(lows[latest_index]), 2) if latest_index < len(lows) and lows[latest_index] is not None else None,
+                    'volume': int(float(volumes[latest_index])) if latest_index < len(volumes) and volumes[latest_index] is not None else None,
+                    'change': round(change, 2),
+                    'change_percent': round(change_percent, 2),
+                }
+                _category_market_cache[symbol] = dict(row, loaded_at=now)
+                return row
+
+        end_date = date.today()
+        history = get_stock_data(symbol, end_date - timedelta(days=10), end_date)
+        if history is not None and not history.empty:
+            latest = history.iloc[-1]
+            close_price = float(latest['Close'])
+            previous_close = float(history.iloc[-2]['Close']) if len(history) > 1 else close_price
+            change = close_price - previous_close
+            change_percent = (change / previous_close * 100) if previous_close else 0.0
+
+            row = {
+                'symbol': symbol,
+                'name': record.get('name') or symbol,
+                'latest_date': str(latest['Date']),
+                'open_price': round(float(latest['Open']), 2),
+                'close_price': round(close_price, 2),
+                'high_price': round(float(latest['High']), 2),
+                'low_price': round(float(latest['Low']), 2),
+                'volume': int(float(latest['Volume'])) if float(latest['Volume']) == float(latest['Volume']) else None,
+                'change': round(change, 2),
+                'change_percent': round(change_percent, 2),
+            }
+            _category_market_cache[symbol] = dict(row, loaded_at=now)
+            return row
+    except Exception:
+        pass
+
+    return {
+        'symbol': symbol,
+        'name': record.get('name') or symbol,
+        'latest_date': record.get('listing_date') or '-',
+        'open_price': None,
+        'close_price': None,
+        'high_price': None,
+        'low_price': None,
+        'volume': None,
+        'change': None,
+        'change_percent': None,
+    }
+
+
+def _fetch_category_market_rows(category_records, force_refresh=False):
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
+        rows = list(executor.map(lambda record: _fetch_category_market_row(record, force_refresh), category_records))
+    return [row for row in rows if row]
 
 
 def _clean_text(value):
@@ -566,25 +675,8 @@ def create_dashboard_blueprint(service_status):
         category_records = universe.get('bse_categories', {}).get(category, [])
         if not category_records:
             return jsonify({'success': False, 'message': f'No BSE stocks found for category: {category}'}), 404
-        rows = []
-
-        for record in category_records:
-            rows.append(
-                {
-                    'symbol': record.get('symbol'),
-                    'name': record.get('name'),
-                    'instrument_type': 'Stock',
-                    'latest_date': record.get('listing_date') or '-',
-                    'open_price': None,
-                    'close_price': None,
-                    'high_price': None,
-                    'low_price': None,
-                    'volume': None,
-                    'change': None,
-                    'change_percent': None,
-                }
-            )
-
+        force_refresh = str(request.args.get('refresh', '')).strip().lower() in {'1', 'true', 'yes'}
+        rows = _fetch_category_market_rows(category_records, force_refresh=force_refresh)
         rows = sorted(rows, key=lambda item: str(item.get('symbol') or ''))
         return jsonify({'success': True, 'category': category, 'count': len(rows), 'rows': rows})
 
@@ -604,21 +696,8 @@ def create_dashboard_blueprint(service_status):
         if not category_records:
             return jsonify({'success': False, 'message': f'No NSE stocks found for category: {category}'}), 404
 
-        rows = []
-        for record in category_records:
-            rows.append({
-                'symbol': record.get('symbol'),
-                'name': record.get('name'),
-                'instrument_type': 'Stock',
-                'latest_date': '-',
-                'open_price': None,
-                'close_price': None,
-                'high_price': None,
-                'low_price': None,
-                'volume': None,
-                'change': None,
-                'change_percent': None,
-            })
+        force_refresh = str(request.args.get('refresh', '')).strip().lower() in {'1', 'true', 'yes'}
+        rows = _fetch_category_market_rows(category_records, force_refresh=force_refresh)
         rows = sorted(rows, key=lambda item: str(item.get('symbol') or ''))
         return jsonify({'success': True, 'category': category, 'count': len(rows), 'rows': rows})
 
@@ -641,9 +720,50 @@ def create_dashboard_blueprint(service_status):
         if not symbol:
             return jsonify({'success': False, 'message': 'Choose a stock symbol first.'}), 400
 
+        chart_row = None
+        try:
+            chart_url = f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol, safe="")}?range=5d&interval=1d'
+            chart_request = urllib.request.Request(chart_url, headers={'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json'})
+            with urllib.request.urlopen(chart_request, timeout=15) as chart_response:
+                chart_payload = json.loads(chart_response.read().decode('utf-8'))
+            chart_result = ((chart_payload or {}).get('chart', {}).get('result') or [None])[0]
+            if chart_result:
+                timestamps = chart_result.get('timestamp') or []
+                quote = ((chart_result.get('indicators', {}).get('quote') or [None])[0] or {})
+                closes = quote.get('close') or []
+                valid_indexes = [i for i in range(len(timestamps)) if i < len(closes) and closes[i] is not None]
+                if valid_indexes:
+                    latest_index = valid_indexes[-1]
+                    previous_index = valid_indexes[-2] if len(valid_indexes) > 1 else latest_index
+                    close_price = float(closes[latest_index])
+                    previous_close = float(closes[previous_index])
+                    opens = quote.get('open') or []
+                    highs = quote.get('high') or []
+                    lows = quote.get('low') or []
+                    volumes = quote.get('volume') or []
+                    change = close_price - previous_close
+                    chart_row = {
+                        'latest_date': datetime.fromtimestamp(timestamps[latest_index]).strftime('%Y-%m-%d'),
+                        'open_price': round(float(opens[latest_index]), 2) if latest_index < len(opens) and opens[latest_index] is not None else None,
+                        'close_price': round(close_price, 2),
+                        'high_price': round(float(highs[latest_index]), 2) if latest_index < len(highs) and highs[latest_index] is not None else None,
+                        'low_price': round(float(lows[latest_index]), 2) if latest_index < len(lows) and lows[latest_index] is not None else None,
+                        'volume': int(float(volumes[latest_index])) if latest_index < len(volumes) and volumes[latest_index] is not None else None,
+                        'change': round(change, 2),
+                        'change_percent': round((change / previous_close * 100) if previous_close else 0.0, 2),
+                    }
+        except Exception:
+            chart_row = None
+
+        if chart_row:
+            return jsonify({'success': True, 'symbol': symbol, 'name': M1000001.get_stock_name(symbol), 'instrument_type': M1000001.get_instrument_type(symbol), **chart_row})
+
         end_date = date.today()
         start_date = end_date - timedelta(days=45)
-        df = get_stock_data(stock_symbol=symbol, start_date=start_date, end_date=end_date)
+        try:
+            df = get_stock_data(stock_symbol=symbol, start_date=start_date, end_date=end_date)
+        except Exception:
+            return jsonify({'success': False, 'message': 'Live market data is temporarily unavailable. Please try again shortly.'}), 503
         if df is None or df.empty:
             return jsonify({'success': False, 'message': 'No recent stock data available.'}), 404
 
@@ -707,6 +827,33 @@ def create_dashboard_blueprint(service_status):
                 period = '3mo'
 
             try:
+                range_by_period = {'1d':'1d','5d':'5d','1mo':'1mo','3mo':'3mo','6mo':'6mo','1y':'1y','2y':'2y'}
+                chart_range = range_by_period.get(period, '1mo')
+                chart_url = f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol, safe="")}?range={chart_range}&interval={yf_interval}'
+                chart_request = urllib.request.Request(chart_url, headers={'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json'})
+                with urllib.request.urlopen(chart_request, timeout=15) as chart_response:
+                    chart_payload = json.loads(chart_response.read().decode('utf-8'))
+                chart_result = ((chart_payload or {}).get('chart', {}).get('result') or [None])[0]
+                if chart_result:
+                    timestamps = chart_result.get('timestamp') or []
+                    quote = ((chart_result.get('indicators', {}).get('quote') or [None])[0] or {})
+                    opens = quote.get('open') or []
+                    highs = quote.get('high') or []
+                    lows = quote.get('low') or []
+                    closes = quote.get('close') or []
+                    points = []
+                    for i, timestamp in enumerate(timestamps):
+                        if i < len(opens) and i < len(highs) and i < len(lows) and i < len(closes):
+                            if opens[i] is None or highs[i] is None or lows[i] is None or closes[i] is None:
+                                continue
+                            points.append({'t': datetime.fromtimestamp(timestamp).strftime('%Y-%m-%d %H:%M')[:16], 'o': round(float(opens[i]), 4), 'h': round(float(highs[i]), 4), 'l': round(float(lows[i]), 4), 'c': round(float(closes[i]), 4)})
+                    if points:
+                        max_points = 360
+                        if len(points) > max_points:
+                            step = max(1, len(points) // max_points)
+                            points = points[::step]
+                        return jsonify({'success': True, 'symbol': symbol, 'period': period, 'interval': interval, 'points': points})
+
                 with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                     history = yf.Ticker(symbol).history(period=period, interval=yf_interval)
             except Exception:
@@ -754,7 +901,20 @@ def create_dashboard_blueprint(service_status):
         except Exception:
             info = {}
 
-        company_name = M1000001.get_stock_name(symbol)
+        company_name = symbol
+        try:
+            for exchange in ('NSE', 'BSE'):
+                for record in M1000017.read_universe_records(exchange):
+                    if str(record.get('symbol') or '').strip().upper() == symbol:
+                        company_name = str(record.get('name') or '').strip() or symbol
+                        break
+                if company_name != symbol:
+                    break
+        except Exception:
+            pass
+        if company_name == symbol:
+            company_name = M1000001.get_stock_name(symbol)
+
         ceo_name = None
 
         officers = info.get('companyOfficers')
@@ -772,6 +932,36 @@ def create_dashboard_blueprint(service_status):
             ceo_name = str(info.get('ceo') or info.get('CEO') or 'Not available').strip() or 'Not available'
 
         business_details = _extract_business_details(info)
+
+        try:
+            quote_url = f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol, safe="")}?range=5d&interval=1d'
+            quote_request = urllib.request.Request(quote_url, headers={'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json'})
+            with urllib.request.urlopen(quote_request, timeout=15) as quote_response:
+                quote_payload = json.loads(quote_response.read().decode('utf-8'))
+            quote_result = ((quote_payload or {}).get('chart', {}).get('result') or [None])[0] or {}
+            quote_meta = quote_result.get('meta') or {}
+            quote_info = (quote_result.get('indicators', {}).get('quote') or [{}])[0] or {}
+            closes = quote_info.get('close') or []
+            opens = quote_info.get('open') or []
+            volumes = quote_info.get('volume') or []
+            valid_indexes = [i for i in range(len(closes)) if closes[i] is not None]
+            latest_index = valid_indexes[-1] if valid_indexes else None
+
+            if not info.get('currency'):
+                info['currency'] = quote_meta.get('currency')
+            if not info.get('exchange'):
+                info['exchange'] = quote_meta.get('fullExchangeName') or quote_meta.get('exchangeName')
+            if not info.get('previousClose') and quote_meta.get('previousClose') is not None:
+                info['previousClose'] = quote_meta.get('previousClose')
+            if latest_index is not None:
+                if not info.get('open') and latest_index < len(opens) and opens[latest_index] is not None:
+                    info['open'] = opens[latest_index]
+                if not info.get('volume') and latest_index < len(volumes) and volumes[latest_index] is not None:
+                    info['volume'] = volumes[latest_index]
+                if not info.get('averageVolume') and latest_index < len(volumes) and volumes[latest_index] is not None:
+                    info['averageVolume'] = volumes[latest_index]
+        except Exception:
+            pass
 
         return jsonify(
             {

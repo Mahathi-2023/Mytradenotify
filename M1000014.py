@@ -342,7 +342,11 @@ DASHBOARD_TEMPLATE = r'''
     let loadedStocksCountry = null;
     let activeTimingLabel = null;
     let chartState = null;
-    let feedbackVisible = false;
+    let activeCategoryExchange = null;
+    const categoryTableState = {
+      bse: {category: '', rows: [], sortKey: null, sortDirection: 'asc'},
+      nse: {category: '', rows: [], sortKey: null, sortDirection: 'asc'}
+    };
 
     function scheduleResultClear(delayMs = 5000) {
       const result = document.getElementById('actionResult');
@@ -414,6 +418,9 @@ DASHBOARD_TEMPLATE = r'''
     }
 
     function formatNumber(value, digits = 2) {
+      if (value === null || value === undefined || value === '') {
+        return '-';
+      }
       const num = Number(value);
       if (Number.isNaN(num)) {
         return '-';
@@ -425,6 +432,9 @@ DASHBOARD_TEMPLATE = r'''
     }
 
     function formatCompactNumber(value) {
+      if (value === null || value === undefined || value === '') {
+        return '-';
+      }
       const num = Number(value);
       if (Number.isNaN(num)) {
         return '-';
@@ -436,6 +446,9 @@ DASHBOARD_TEMPLATE = r'''
     }
 
     function formatPercentFromDecimal(value) {
+      if (value === null || value === undefined || value === '') {
+        return '-';
+      }
       const num = Number(value);
       if (Number.isNaN(num)) {
         return '-';
@@ -811,6 +824,9 @@ DASHBOARD_TEMPLATE = r'''
       const categorySelect = document.getElementById('bseCategory');
       const category = categorySelect ? categorySelect.value : '';
 
+      const nseCategorySelect = document.getElementById('nseCategory');
+      if (nseCategorySelect) nseCategorySelect.value = '';
+
       const primarySelect = document.getElementById('stockSymbol');
       if (primarySelect) {
         primarySelect.value = '';
@@ -821,7 +837,8 @@ DASHBOARD_TEMPLATE = r'''
         hideCompanyInfo();
         return;
       }
-      loadBseCategoryDetails(category);
+      activeCategoryExchange = 'bse';
+      loadBseCategoryDetails(category, true);
     }
 
     function onNseCategoryChange() {
@@ -834,15 +851,17 @@ DASHBOARD_TEMPLATE = r'''
       if (!category) {
         hideStockDetails(); hideStockChart(); hideCompanyInfo(); return;
       }
-      loadNseCategoryDetails(category);
+      activeCategoryExchange = 'nse';
+      loadNseCategoryDetails(category, true);
     }
 
-    async function loadBseCategoryDetails(category) {
+    async function loadBseCategoryDetails(category, forceRefresh=false) {
       setStockDetailsMessage('Loading category stock details...');
       hideStockChart();
       hideCompanyInfo();
       try {
-        const response = await fetch(`/api/bse-category-details?category=${encodeURIComponent(category)}`, {
+        const refreshQuery = forceRefresh ? '&refresh=true' : '';
+        const response = await fetch(`/api/bse-category-details?category=${encodeURIComponent(category)}${refreshQuery}`, {
           headers: {'Accept': 'application/json'},
           redirect: 'follow'
         });
@@ -872,9 +891,7 @@ DASHBOARD_TEMPLATE = r'''
             : '-';
           return (
             `<tr>` +
-            `<td>${item.symbol}</td>` +
             `<td>${item.name}</td>` +
-            `<td>${item.instrument_type}</td>` +
             `<td>${item.latest_date}</td>` +
             `<td>${formatNumber(item.open_price)}</td>` +
             `<td>${formatNumber(item.close_price)}</td>` +
@@ -886,31 +903,71 @@ DASHBOARD_TEMPLATE = r'''
           );
         }).join('');
 
-        setStockDetailsMessage(
-          `<div class="title">BSE Category: ${category} (${rows.length} stocks)</div>` +
-          `<table>` +
-          `<thead><tr><th>Symbol</th><th>Name</th><th>Type</th><th>Date</th><th>Open</th><th>Close</th><th>High</th><th>Low</th><th>Volume</th><th>Change</th></tr></thead>` +
-          `<tbody>${tableRows}</tbody>` +
-          `</table>`
+        const unavailableRows = rows.filter((item) =>
+          item.open_price === null && item.close_price === null && item.high_price === null && item.low_price === null && item.volume === null
         );
+        const unavailableNote = unavailableRows.length
+          ? `<div style="margin-top:10px;color:#7c2d12;font-size:12px"><strong>Note:</strong> Live details are unavailable for ${unavailableRows.map((item) => `${escapeHtml(item.name)} (${escapeHtml(item.symbol)})`).join(', ')}. No usable live quote is currently available for these exchange tickers. They may be newly listed, suspended, delisted, or have an incorrect ticker mapping.</div>`
+          : '';
+
+        setStockDetailsMessage(
+          `<div class="title">BSE Category: ${category} (${rows.length} stocks) <button type="button" title="Refresh live market details" onclick="loadBseCategoryDetails('${escapeHtml(category)}', true)" style="margin-left:8px;cursor:pointer;border:1px solid #2563eb;background:#2563eb;color:#fff;border-radius:6px;padding:5px 10px;font-weight:600">⟳ Refresh</button></div>` +
+          `<table>` +
+          `<thead><tr><th>Name</th><th>Date</th><th>Open</th><th>Close</th><th>High</th><th>Low</th><th>Volume</th><th>Change</th></tr></thead>` +
+          `<tbody>${tableRows}</tbody>` +
+          `</table>` +
+          unavailableNote
+        );
+
+        const selectedBseCategory = document.getElementById('bseCategory')?.value || '';
+        if (activeCategoryExchange !== 'bse' || selectedBseCategory !== category) return;
+
+        categoryTableState.bse.category = category;
+        categoryTableState.bse.rows = rows;
+        categoryTableState.bse.sortKey = null;
+        categoryTableState.bse.sortDirection = 'asc';
+        renderCategoryTable('bse');
       } catch (error) {
         setStockDetailsMessage('Unable to load BSE category details right now.');
       }
     }
 
-    async function loadNseCategoryDetails(category) {
+    async function loadNseCategoryDetails(category, forceRefresh=false) {
       setStockDetailsMessage('Loading NSE category stock details...');
       hideStockChart(); hideCompanyInfo();
       try {
-        const response = await fetch(`/api/nse-category-details?category=${encodeURIComponent(category)}`, {redirect:'follow'});
+        const refreshQuery = forceRefresh ? '&refresh=true' : '';
+        const response = await fetch(`/api/nse-category-details?category=${encodeURIComponent(category)}${refreshQuery}`, {redirect:'follow'});
         if (response.redirected || response.status === 302) { window.location.href='/login'; return; }
         const data = await response.json();
         if (!response.ok || !data.success) {
           setStockDetailsMessage(data.message || 'Unable to load NSE category details.'); return;
         }
         const rows = Array.isArray(data.rows) ? data.rows : [];
-        const tableRows = rows.map((item) => `<tr><td>${item.symbol}</td><td>${item.name}</td><td>${item.instrument_type}</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>`).join('');
-        setStockDetailsMessage(`<div class="title">NSE Category: ${category} (${rows.length} stocks)</div><table><thead><tr><th>Symbol</th><th>Name</th><th>Type</th><th>Date</th><th>Open</th><th>Close</th><th>High</th><th>Low</th></tr></thead><tbody>${tableRows}</tbody></table>`);
+        const tableRows = rows.map((item) => {
+          const hasChange = item.change !== null && item.change !== undefined && !Number.isNaN(Number(item.change));
+          const changeColor = hasChange && Number(item.change) >= 0 ? '#16836b' : '#dc2626';
+          const changePrefix = hasChange && Number(item.change) >= 0 ? '+' : '';
+          const volumeText = item.volume === null || item.volume === undefined ? '-' : Number(item.volume || 0).toLocaleString();
+          const changeText = hasChange
+            ? `${changePrefix}${formatNumber(item.change)} (${changePrefix}${formatNumber(item.change_percent)}%)`
+            : '-';
+          return `<tr><td>${item.name}</td><td>${item.latest_date}</td><td>${formatNumber(item.open_price)}</td><td>${formatNumber(item.close_price)}</td><td>${formatNumber(item.high_price)}</td><td>${formatNumber(item.low_price)}</td><td>${volumeText}</td><td style="color:${changeColor}">${changeText}</td></tr>`;
+        }).join('');
+        const unavailableRows = rows.filter((item) =>
+          item.open_price === null && item.close_price === null && item.high_price === null && item.low_price === null && item.volume === null
+        );
+        const unavailableNote = unavailableRows.length
+          ? `<div style="margin-top:10px;color:#7c2d12;font-size:12px"><strong>Note:</strong> Live details are unavailable for ${unavailableRows.map((item) => `${escapeHtml(item.name)} (${escapeHtml(item.symbol)})`).join(', ')}. No usable live quote is currently available for these exchange tickers. They may be newly listed, suspended, delisted, or have an incorrect ticker mapping.</div>`
+          : '';
+        categoryTableState.nse.category = category;
+        categoryTableState.nse.rows = rows;
+        categoryTableState.nse.sortKey = null;
+        categoryTableState.nse.sortDirection = 'asc';
+        renderCategoryTable('nse');
+
+        const selectedNseCategory = document.getElementById('nseCategory')?.value || '';
+        if (activeCategoryExchange !== 'nse' || selectedNseCategory !== category) return;
       } catch (error) {
         setStockDetailsMessage('Unable to load NSE category details right now.');
       }
@@ -1184,6 +1241,131 @@ DASHBOARD_TEMPLATE = r'''
     function hideMostActiveTooltip() {
       const tooltip = document.getElementById('stockActiveTooltip');
       if (tooltip) tooltip.classList.add('hidden');
+    }
+
+    function categorySortValue(item, key) {
+      if (key === 'name') return String(item.name || '').trim().toLowerCase();
+      if (key === 'date') return String(item.latest_date || '').trim();
+      if (key === 'open') return item.open_price;
+      if (key === 'close') return item.close_price;
+      if (key === 'high') return item.high_price;
+      if (key === 'low') return item.low_price;
+      if (key === 'volume') return item.volume;
+      if (key === 'change') return item.change;
+      return '';
+    }
+
+    function sortCategoryTable(exchange, key) {
+      const state = categoryTableState[exchange];
+      if (!state || !state.rows.length) return;
+      if (state.sortKey === key) {
+        state.sortDirection = state.sortDirection === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sortKey = key;
+        state.sortDirection = 'asc';
+      }
+      renderCategoryTable(exchange);
+    }
+
+    function renderCategoryTable(exchange) {
+      const state = categoryTableState[exchange];
+      if (!state) return;
+
+      const sortedRows = [...state.rows].sort((a, b) => {
+        if (!state.sortKey) return 0;
+        const av = categorySortValue(a, state.sortKey);
+        const bv = categorySortValue(b, state.sortKey);
+        const aMissing = av === null || av === undefined || av === '';
+        const bMissing = bv === null || bv === undefined || bv === '';
+        if (aMissing && bMissing) return 0;
+        if (aMissing) return 1;
+        if (bMissing) return -1;
+
+        let comparison = 0;
+        if (['open', 'close', 'high', 'low', 'volume', 'change'].includes(state.sortKey)) {
+          comparison = Number(av) - Number(bv);
+        } else if (state.sortKey === 'date') {
+          comparison = String(av).localeCompare(String(bv));
+        } else {
+          comparison = String(av).localeCompare(String(bv), undefined, {sensitivity: 'base', numeric: true});
+        }
+        return state.sortDirection === 'asc' ? comparison : -comparison;
+      });
+
+      const tableRows = sortedRows.map((item) => {
+        const hasChange = item.change !== null && item.change !== undefined && !Number.isNaN(Number(item.change));
+        const changeColor = hasChange && Number(item.change) >= 0 ? '#16836b' : '#dc2626';
+        const changePrefix = hasChange && Number(item.change) >= 0 ? '+' : '';
+        const volumeText = item.volume === null || item.volume === undefined ? '-' : Number(item.volume || 0).toLocaleString();
+        const changeText = hasChange
+          ? `${changePrefix}${formatNumber(item.change)} (${changePrefix}${formatNumber(item.change_percent)}%)`
+          : '-';
+        return `<tr><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.latest_date)}</td><td>${formatNumber(item.open_price)}</td><td>${formatNumber(item.close_price)}</td><td>${formatNumber(item.high_price)}</td><td>${formatNumber(item.low_price)}</td><td>${volumeText}</td><td style="color:${changeColor}">${changeText}</td></tr>`;
+      }).join('');
+
+      const headers = [
+        ['name', 'Name'], ['date', 'Date'], ['open', 'Open'], ['close', 'Close'],
+        ['high', 'High'], ['low', 'Low'], ['volume', 'Volume'], ['change', 'Change']
+      ];
+      const headerHtml = headers.map(([key, label]) => {
+        const arrow = state.sortKey === key ? (state.sortDirection === 'asc' ? ' ▲' : ' ▼') : ' ↕';
+        return `<th><button type="button" title="Sort by ${label}" onclick="sortCategoryTable('${exchange}', '${key}')" style="border:0;background:transparent;color:inherit;font-weight:700;padding:4px;cursor:pointer;white-space:nowrap">${label}${arrow}</button></th>`;
+      }).join('');
+
+      const unavailableRows = state.rows.filter((item) =>
+        item.open_price === null && item.close_price === null && item.high_price === null && item.low_price === null && item.volume === null
+      );
+      const unavailableNote = unavailableRows.length
+        ? `<div style="margin-top:10px;color:#7c2d12;font-size:12px"><strong>Note:</strong> Live details are unavailable for ${unavailableRows.map((item) => `${escapeHtml(item.name)} (${escapeHtml(item.symbol)})`).join(', ')}. No usable live quote is currently available for these exchange tickers. They may be newly listed, suspended, delisted, or have an incorrect ticker mapping.</div>`
+        : '';
+
+      const exchangeName = exchange.toUpperCase();
+      const refreshFunction = exchange === 'bse' ? 'loadBseCategoryDetails' : 'loadNseCategoryDetails';
+      setStockDetailsMessage(
+        `<div class="title">${exchangeName} Category: ${escapeHtml(state.category)} (${state.rows.length} stocks) <button type="button" title="Refresh live market details" onclick="${refreshFunction}('${escapeHtml(state.category)}', true)"
+        style="margin-left:8px;cursor:pointer;border:1px solid #2563eb;background:#2563eb;color:#fff;border-radius:6px;padding:5px 10px;font-weight:600">⟳ Refresh</button></div>` +
+        `<table><thead><tr>${headerHtml}</tr></thead><tbody>${tableRows}</tbody></table>` +
+        unavailableNote
+      );
+    }
+
+    async function loadSelectedStock() {
+      const symbol = getSelectedSymbol();
+      if (!symbol) {
+        hideStockDetails(); hideStockChart(); hideCompanyInfo(); return;
+      }
+      setStockDetailsMessage('Loading stock details...');
+      try {
+        const response = await fetch(`/api/stock-details?symbol=${encodeURIComponent(symbol)}`, {
+          headers: {'Accept': 'application/json'}, redirect: 'follow'
+        });
+        if (response.redirected || response.status === 302) {
+          window.location.href = '/login'; return;
+        }
+        const data = await response.json();
+        if (!response.ok || !data.success) {
+          setStockDetailsMessage(`<div class="title">${escapeHtml(symbol)}</div><div>${escapeHtml(data.message || 'Unable to load stock details.')}</div><button type="button" title="Refresh stock details" onclick="loadSelectedStock()" style="margin-top:10px;cursor:pointer;border:1px solid #2563eb;background:#2563eb;color:#fff;border-radius:6px;padding:5px 10px;font-weight:600">⟳ Refresh</button>`);
+          hideStockChart(); hideCompanyInfo(); return;
+        }
+        const hasChange = data.change !== null && data.change !== undefined && !Number.isNaN(Number(data.change));
+        const changeColor = hasChange && Number(data.change) >= 0 ? '#16836b' : '#dc2626';
+        const changePrefix = hasChange && Number(data.change) >= 0 ? '+' : '';
+        const changeText = hasChange ? `${changePrefix}${formatNumber(data.change)} (${changePrefix}${formatNumber(data.change_percent)}%)` : '-';
+        setStockDetailsMessage(
+          `<div class="title">${escapeHtml(data.name || data.symbol)} (${escapeHtml(data.symbol)}) <button type="button" title="Refresh stock details" onclick="loadSelectedStock()" style="margin-left:8px;cursor:pointer;border:1px solid #2563eb;background:#2563eb;color:#fff;border-radius:6px;padding:5px 10px;font-weight:600">⟳ Refresh</button></div>` +
+          `<table><thead><tr><th>Name</th><th>Type</th><th>Date</th><th>Open</th><th>Close</th><th>High</th><th>Low</th><th>Volume</th><th>Change</th></tr></thead>` +
+          `<tbody><tr><td>${escapeHtml(data.name || data.symbol)}</td><td>${escapeHtml(data.instrument_type || 'Stock')}</td>` +
+          `<td>${escapeHtml(data.latest_date)}</td><td>${formatNumber(data.open_price)}</td><td>${formatNumber(data.close_price)}</td>` +
+          `<td>${formatNumber(data.high_price)}</td><td>${formatNumber(data.low_price)}</td>` +
+          `<td>${data.volume === null || data.volume === undefined ? '-' : Number(data.volume).toLocaleString()}</td>` +
+          `<td style="color:${changeColor}">${changeText}</td></tr></tbody></table>`
+        );
+        await loadStockHistory();
+        await loadCompanyInfo(symbol);
+      } catch (error) {
+        setStockDetailsMessage('Unable to load stock details right now.');
+        hideStockChart(); hideCompanyInfo();
+      }
     }
   </script>
 </body>

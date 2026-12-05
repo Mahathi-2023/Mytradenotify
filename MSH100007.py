@@ -10,26 +10,29 @@ from zoneinfo import ZoneInfo
 
 from flask import Flask
 
-import M1000001
-import M1000015
-import M1000017
-from M1000010 import ensure_admin, load_environment_file
-from M1000011 import login_bp
-from M1000012 import create_dashboard_blueprint
+from India import M1000001 as IndiaM1000001
+from India import M1000006 as IndiaM1000006
+from India import M1000005 as IndiaM1000005
+from US import M2000001 as USM2000001
+from US import M2000006 as USM2000006
+from MSH100003 import ensure_admin, load_environment_file
+from MSH100004 import login_bp
+from MSH100008 import create_dashboard_blueprint
 
-LOG_FILE = Path(__file__).resolve().parent / 'M1000009.log'
+ROOT_DIR = Path(__file__).resolve().parent
+INDIA_LOG_FILE = ROOT_DIR / 'India' / 'M1000009.log'
+US_LOG_FILE = ROOT_DIR / 'US' / 'M2000009.log'
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s [%(levelname)s] %(message)s',
     datefmt='%Y-%m-%d %H:%M:%S',
-    handlers=[logging.FileHandler(LOG_FILE, encoding='utf-8')],
 )
 logger = logging.getLogger('MyTradeNotify')
 
 app = Flask(__name__)
 load_environment_file()
 app.secret_key = os.environ.get('MYTRADE_DASHBOARD_SECRET_KEY') or os.urandom(32)
-STATE_FILE = Path(__file__).resolve().parent / 'M1000013.json'
+STATE_FILE = Path(__file__).resolve().parent / 'MSH100006.json'
 ensure_admin()
 
 service_status = {
@@ -87,6 +90,11 @@ def get_country_schedule(country):
     }
 
 
+def get_country_report_module(country):
+    selected = str(country or 'US').upper()
+    return IndiaM1000001 if selected == 'IN' else USM2000001
+
+
 def run_daily_jobs():
     persisted_state = load_service_state()
 
@@ -103,9 +111,10 @@ def run_daily_jobs():
 
         if startup_now.weekday() < 5 and persisted_state.get(startup_session_key) != startup_key:
             try:
-                M1000001.run_report(
+                country_report = get_country_report_module(startup_country)
+                country_report.run_report(
                     report_type='day',
-                    stock_symbols=M1000001.get_stock_symbols(startup_country),
+                    stock_symbols=country_report.get_stock_symbols(startup_country),
                     market_country=startup_country,
                 )
                 persisted_state[startup_session_key] = startup_key
@@ -131,7 +140,8 @@ def run_daily_jobs():
 
                 if (now.weekday() < 5 and now.hour == schedule['open_hour'] and now.minute == schedule['open_minute'] and
                         persisted_state.get(daily_open_state_key) != open_key):
-                    M1000001.run_report(report_type='day', stock_symbols=M1000001.get_stock_symbols(selected_country), market_country=selected_country)
+                    country_report = get_country_report_module(selected_country)
+                    country_report.run_report(report_type='day', stock_symbols=country_report.get_stock_symbols(selected_country), market_country=selected_country)
                     persisted_state[daily_open_state_key] = open_key
                     save_service_state(persisted_state)
                     service_status['last_daily_report'] = now.isoformat(timespec='seconds')
@@ -139,7 +149,8 @@ def run_daily_jobs():
 
                 if (now.weekday() < 5 and now.hour == schedule['close_hour'] and now.minute == schedule['close_minute'] and
                         persisted_state.get(daily_close_state_key) != close_key):
-                    M1000001.run_report(report_type='day', stock_symbols=M1000001.get_stock_symbols(selected_country), market_country=selected_country)
+                    country_report = get_country_report_module(selected_country)
+                    country_report.run_report(report_type='day', stock_symbols=country_report.get_stock_symbols(selected_country), market_country=selected_country)
                     persisted_state[daily_close_state_key] = close_key
                     save_service_state(persisted_state)
                     service_status['last_daily_report'] = now.isoformat(timespec='seconds')
@@ -148,7 +159,8 @@ def run_daily_jobs():
                 if (now.day == monthrange(now.year, now.month)[1] and
                         now.hour == schedule['open_hour'] and now.minute == schedule['open_minute'] and
                         persisted_state.get(monthly_state_key) != f'{selected_country}:{month_key}'):
-                    M1000001.run_report(report_type='month', stock_symbols=M1000001.get_stock_symbols(selected_country), market_country=selected_country)
+                    country_report = get_country_report_module(selected_country)
+                    country_report.run_report(report_type='month', stock_symbols=country_report.get_stock_symbols(selected_country), market_country=selected_country)
                     persisted_state[monthly_state_key] = f'{selected_country}:{month_key}'
                     save_service_state(persisted_state)
                     service_status['last_monthly_report'] = now.isoformat(timespec='seconds')
@@ -175,12 +187,13 @@ def run_live_alert_jobs():
 
             for selected_country in ('US', 'IN'):
                 market_name = 'India' if selected_country == 'IN' else 'US'
-                stock_symbols = M1000001.get_stock_symbols(selected_country)
+                country_module = get_country_report_module(selected_country)
+                stock_symbols = country_module.get_stock_symbols(selected_country)
                 alerts = []
 
                 for symbol in stock_symbols:
-                    df = M1000001.get_intraday_stock_data(symbol, interval='5m')
-                    alert = M1000001.detect_intraday_alert(symbol, df)
+                    df = country_module.get_intraday_stock_data(symbol, interval='5m')
+                    alert = country_module.detect_intraday_alert(symbol, df)
                     if alert is None:
                         continue
 
@@ -190,9 +203,9 @@ def run_live_alert_jobs():
                         alerts.append(alert)
 
                 if alerts:
-                    M1000001.send_alert_email(
-                        html=M1000001.build_intraday_alert_html(alerts),
-                        receiver_email=M1000001.get_receiver_emails(),
+                    country_module.send_alert_email(
+                        html=country_module.build_intraday_alert_html(alerts),
+                        receiver_email=country_module.get_receiver_emails(),
                         subject=f'URGENT: Live Unusual Stock Movement Alert - {market_name}',
                     )
                     service_status['last_unusual_alert'] = check_time
@@ -213,43 +226,45 @@ def start_background_services():
     daily_thread = threading.Thread(target=run_daily_jobs, daemon=True, name='daily-scheduler')
     live_thread = threading.Thread(target=run_live_alert_jobs, daemon=True, name='live-alert-scheduler')
     maintenance_thread = threading.Thread(target=run_log_maintenance, daemon=True, name='log-maintenance')
-    active_thread = threading.Thread(target=M1000015.run_daily_most_active_updates, kwargs={'limit': 100}, daemon=True, name='most-active-daily-updater')
-    universe_thread = threading.Thread(target=M1000017.run_daily_universe_refresh, daemon=True, name='india-universe-workbook-updater')
+    active_thread = threading.Thread(target=IndiaM1000006.run_daily_most_active_updates, kwargs={'limit': 100}, daemon=True, name='india-most-active-daily-updater')
+    universe_thread = threading.Thread(target=IndiaM1000005.run_daily_universe_refresh, daemon=True, name='india-universe-workbook-updater')
+    us_active_thread = threading.Thread(target=USM2000006.run_daily_most_active_updates, kwargs={'limit': 100}, daemon=True, name='us-most-active-daily-updater')
     daily_thread.start()
     live_thread.start()
     maintenance_thread.start()
     active_thread.start()
     universe_thread.start()
-    logger.info('Background schedulers started: daily, live-alert, log-maintenance, most-active-daily-updater, and india-universe-workbook-updater.')
+    us_active_thread.start()
+    logger.info('Background schedulers started: daily, live-alert, log-maintenance, most-active-daily-updater, india-universe-workbook-updater, and us-most-active-daily-updater.')
 
 
 LOG_RETENTION_DAYS = 7
 
 
 def prune_old_log_entries():
-    if not LOG_FILE.exists():
-        return
-
     cutoff_date = (datetime.now() - timedelta(days=LOG_RETENTION_DAYS)).date()
-    retained_lines = []
-    current_block_keep = False
 
-    try:
-        for line in LOG_FILE.read_text(encoding='utf-8', errors='replace').splitlines():
-            timestamp_text = line[:10]
-            try:
-                line_date = datetime.strptime(timestamp_text, '%Y-%m-%d').date()
-                current_block_keep = line_date >= cutoff_date
-                if current_block_keep:
-                    retained_lines.append(line)
-            except ValueError:
-                if current_block_keep:
-                    retained_lines.append(line)
+    for log_file in (INDIA_LOG_FILE, US_LOG_FILE):
+        if not log_file.exists():
+            continue
 
-        LOG_FILE.write_text('\n'.join(retained_lines) + ('\n' if retained_lines else ''), encoding='utf-8')
-        logger.info('Log retention cleanup complete: kept the last %d calendar days.', LOG_RETENTION_DAYS)
-    except Exception as exc:
-        logger.exception('Log retention cleanup failed: %s', exc)
+        retained_lines = []
+        current_block_keep = False
+        try:
+            for line in log_file.read_text(encoding='utf-8', errors='replace').splitlines():
+                timestamp_text = line[:10]
+                try:
+                    line_date = datetime.strptime(timestamp_text, '%Y-%m-%d').date()
+                    current_block_keep = line_date >= cutoff_date
+                    if current_block_keep:
+                        retained_lines.append(line)
+                except ValueError:
+                    if current_block_keep:
+                        retained_lines.append(line)
+
+            log_file.write_text('\n'.join(retained_lines) + ('\n' if retained_lines else ''), encoding='utf-8')
+        except Exception as exc:
+            logger.exception('Log retention cleanup failed for %s: %s', log_file, exc)
 
 
 def run_log_maintenance():

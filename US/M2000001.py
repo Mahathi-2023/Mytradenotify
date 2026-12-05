@@ -11,9 +11,9 @@ import yfinance as yf
 
 # Read-only access to the text files.
 # Updates to emails.txt and Stock_US.txt must happen through M1000004.py and M1000005.py.
-from M1000002 import get_intraday_stock_data, get_stock_data, save_stock_csv
-from M1000003 import send_alert_email, send_stock_report_email
-from M1000007 import (
+from .M2000002 import get_intraday_stock_data, get_stock_data, save_stock_csv
+from .M2000003 import send_alert_email, send_stock_report_email
+from .M2000007 import (
     build_alert_html,
     build_intraday_alert_html,
     detect_unusual_movement,
@@ -51,12 +51,15 @@ def read_list_from_txt(file_name):
 
 
 def get_receiver_emails():
-    return read_list_from_txt('emails.txt') or ['umamaheshwar.chevuru@gmail.com']
+    emails_file = Path(__file__).resolve().parents[1] / 'emails.txt'
+    values = []
+    if emails_file.exists():
+        values = [line.strip() for line in emails_file.read_text(encoding='utf-8').splitlines() if line.strip() and not line.strip().startswith('#')]
+    return values or ['umamaheshwar.chevuru@gmail.com']
 
 
 def get_stock_symbols(country='US'):
-    file_name = 'Stock_IN.txt' if str(country).upper() == 'IN' else 'Stock_US.txt'
-    symbols = read_list_from_txt(file_name)
+    symbols = read_list_from_txt('Stock_US.txt')
     replacements = {
         'TATAMOTORS.NS': 'TMPV.NS',
         'TATAMOTORS.BO': 'TMPV.BO',
@@ -483,12 +486,12 @@ if __name__ == '__main__':
     if len(sys.argv) > 1:
         command = sys.argv[1].lower()
         if command == 'update-emails':
-            from M1000004 import update_email_list
+            from MSH100001 import update_email_list
             update_email_list()
             raise SystemExit(0)
         if command == 'update-stocks':
-            from M1000005 import update_stock_list
-            update_stock_list(refresh_live=True)
+            from .M2000005 import update_stock_list
+            update_stock_list(refresh_live=True, country='US')
             raise SystemExit(0)
         if command in {'day', 'daily'}:
             run_report(report_type='day')

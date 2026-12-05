@@ -4,5 +4,6 @@
   "last_live_alert_check": "2026-11-22T21:24:10",
   "last_unusual_alert": "2026-11-22T21:29:01",
   "selected_country": "IN",
-  "selected_country_name": "India"
+  "selected_country_name": "India",
+  "US:last_daily_close_key": "US:close:2026-12-04"
 }

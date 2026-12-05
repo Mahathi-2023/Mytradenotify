@@ -16,14 +16,35 @@ import concurrent.futures
 from flask import Blueprint, jsonify, render_template_string, request
 import yfinance as yf
 
-import M1000001
-from M1000003 import send_feedback_email
-from M1000002 import get_stock_data
-from M1000011 import current_account, login_required
-from M1000014 import DASHBOARD_TEMPLATE
+from MSH100004 import current_account, login_required
+from MSH100005 import DASHBOARD_TEMPLATE
+from India import M1000001 as IndiaMarket
+from India import M1000003 as IndiaEmail
+from India import M1000002 as IndiaMarketData
+from India import M1000005 as IndiaUniverse
+from US import M2000001 as USMarketReport
+from US import M2000002 as USMarketData
+from US import M2000003 as USEmail
+from US import M2000005 as USMarket
 
 
-STATE_FILE = Path(__file__).resolve().parent / 'M1000013.json'
+def get_country_market(country):
+    return IndiaMarket if str(country or 'US').upper() == 'IN' else USMarketReport
+
+
+def get_country_market_data(country):
+    return IndiaMarketData if str(country or 'US').upper() == 'IN' else USMarketData
+
+
+def get_country_report_module(country):
+    return IndiaMarket if str(country or 'US').upper() == 'IN' else USMarketReport
+
+
+def get_country_email_module(country):
+    return IndiaEmail if str(country or 'US').upper() == 'IN' else USEmail
+
+
+STATE_FILE = Path(__file__).resolve().parent / 'MSH100006.json'
 
 MARKET_CATEGORY_OPTIONS = [
     'Banking', 'NBFC & Credit', 'Insurance', 'Healthcare', 'Healthcare & Pharma',
@@ -402,7 +423,7 @@ def _get_bse_universe(force_refresh=False):
             }
 
     try:
-        records = M1000017.read_universe_records('BSE')
+        records = IndiaUniverse.read_universe_records('BSE')
     except Exception:
         records = _download_bse_universe_rows()
 
@@ -509,16 +530,16 @@ def _extract_business_details(info):
         'business_model_confidence_reason': model_reason,
         'service_offerings': service_sentences,
         'service_offerings_confidence': service_offerings_confidence,
-        'service_offerings_confidence_reason': _confidence_reason(len(service_sentences), service_hits),
+        'service_offerings_confidence_reason': f'Matched {len(service_sentences)} service sentence(s) and {service_hits} service keyword signal(s).',
         'service_customer_segments': service_customer_segments,
         'service_customer_segments_confidence': service_customer_confidence,
-        'service_customer_segments_confidence_reason': _confidence_reason(len(service_customer_segments), customer_hits),
+        'service_customer_segments_confidence_reason': f'Matched {len(service_customer_segments)} customer sentence(s) and {customer_hits} customer keyword signal(s).',
         'product_offerings': product_sentences,
         'product_offerings_confidence': product_offerings_confidence,
-        'product_offerings_confidence_reason': _confidence_reason(len(product_sentences), product_hits),
+        'product_offerings_confidence_reason': f'Matched {len(product_sentences)} product sentence(s) and {product_hits} product keyword signal(s).',
         'product_customer_segments': product_customer_segments,
         'product_customer_segments_confidence': product_customer_confidence,
-        'product_customer_segments_confidence_reason': _confidence_reason(len(product_customer_segments), customer_hits),
+        'product_customer_segments_confidence_reason': f'Matched {len(product_customer_segments)} customer sentence(s) and {customer_hits} customer keyword signal(s).',
         'customer_disclosure_note': disclosure,
     }
 
@@ -570,7 +591,8 @@ def create_dashboard_blueprint(service_status):
         account_name = f"User: {account.get('first_name','')} {account.get('last_name','')}".strip() if account else ''
         return render_template_string(DASHBOARD_TEMPLATE,
             account_role=account.get('role') if account else 'user',
-            account_name=account_name)
+            account_name=account_name,
+            selected_country=service_status.get('selected_country') or 'US')
 
     @dashboard_bp.route('/api/status')
     @login_required
@@ -607,12 +629,14 @@ def create_dashboard_blueprint(service_status):
         country = str(request.args.get('country') or service_status.get('selected_country') or 'US').upper()
         if country not in {'US', 'IN'}:
             country = 'US'
-        raw_symbols = M1000001.get_stock_symbols(country)
+        country_market = get_country_market(country)
+        country_market_data = get_country_market_data(country)
+        raw_symbols = country_market.get_stock_symbols(country)
         name_lookup = {}
         if country == 'IN':
             try:
                 for exchange in ('NSE', 'BSE'):
-                    for record in M1000017.read_universe_records(exchange):
+                    for record in IndiaUniverse.read_universe_records(exchange):
                         name_lookup[record['symbol']] = record.get('name') or record['symbol']
             except Exception:
                 pass
@@ -620,7 +644,7 @@ def create_dashboard_blueprint(service_status):
         symbols = [
             {
                 'symbol': str(symbol).strip().upper(),
-                'name': name_lookup.get(str(symbol).strip().upper()) or M1000001.get_stock_name(str(symbol).strip().upper()),
+                'name': name_lookup.get(str(symbol).strip().upper()) or country_market.get_stock_name(str(symbol).strip().upper()),
                 'exchange': 'BSE' if str(symbol).upper().endswith('.BO') else 'NSE' if str(symbol).upper().endswith('.NS') else 'NASDAQ/NYSE',
                 'instrument_type': 'Stock',
             }
@@ -632,6 +656,10 @@ def create_dashboard_blueprint(service_status):
         bse_category_options = []
         nse_category_options = []
         nse_categories = {}
+        us_exchange_options = []
+        nasdaq_category_options = []
+        nyse_category_options = []
+        nyse_american_category_options = []
         if country == 'IN':
             try:
                 bse_universe = _get_bse_universe()
@@ -646,6 +674,20 @@ def create_dashboard_blueprint(service_status):
                 nse_categories = nse_universe['nse_categories']
             except Exception:
                 nse_category_options = list(NSE_FIXED_CATEGORIES)
+        else:
+            us_exchange_options = list(USMarket.US_EXCHANGE_OPTIONS)
+            try:
+                nasdaq_category_options = USMarket.get_exchange_category_options('NASDAQ')
+            except Exception:
+                nasdaq_category_options = []
+            try:
+                nyse_category_options = USMarket.get_exchange_category_options('NYSE')
+            except Exception:
+                nyse_category_options = []
+            try:
+                nyse_american_category_options = USMarket.get_exchange_category_options('NYSE American')
+            except Exception:
+                nyse_american_category_options = []
         symbols = sorted(symbols, key=lambda item: str(item['symbol']).upper())
         bse_category_options = sorted(bse_category_options, key=str.upper)
         nse_category_options = sorted(nse_category_options, key=str.upper)
@@ -658,6 +700,10 @@ def create_dashboard_blueprint(service_status):
             'bse_category_options': bse_category_options,
             'nse_category_options': nse_category_options,
             'nse_categories': nse_categories,
+            'us_exchange_options': us_exchange_options,
+            'nasdaq_category_options': nasdaq_category_options,
+            'nyse_category_options': nyse_category_options,
+            'nyse_american_category_options': nyse_american_category_options,
         })
 
     @dashboard_bp.route('/api/bse-category-details')
@@ -721,6 +767,10 @@ def create_dashboard_blueprint(service_status):
             return jsonify({'success': False, 'message': 'Choose a stock symbol first.'}), 400
 
         chart_row = None
+        country = str(request.args.get('country') or service_status.get('selected_country') or 'US').upper()
+        country_market = get_country_market(country)
+        country_market_data = get_country_market_data(country)
+
         try:
             chart_url = f'https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol, safe="")}?range=5d&interval=1d'
             chart_request = urllib.request.Request(chart_url, headers={'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json'})
@@ -756,12 +806,12 @@ def create_dashboard_blueprint(service_status):
             chart_row = None
 
         if chart_row:
-            return jsonify({'success': True, 'symbol': symbol, 'name': M1000001.get_stock_name(symbol), 'instrument_type': M1000001.get_instrument_type(symbol), **chart_row})
+            return jsonify({'success': True, 'symbol': symbol, 'name': country_market.get_stock_name(symbol), 'instrument_type': country_market.get_instrument_type(symbol), **chart_row})
 
         end_date = date.today()
         start_date = end_date - timedelta(days=45)
         try:
-            df = get_stock_data(stock_symbol=symbol, start_date=start_date, end_date=end_date)
+            df = country_market_data.get_stock_data(stock_symbol=symbol, start_date=start_date, end_date=end_date)
         except Exception:
             return jsonify({'success': False, 'message': 'Live market data is temporarily unavailable. Please try again shortly.'}), 503
         if df is None or df.empty:
@@ -777,8 +827,8 @@ def create_dashboard_blueprint(service_status):
             {
                 'success': True,
                 'symbol': symbol,
-                'name': M1000001.get_stock_name(symbol),
-                'instrument_type': M1000001.get_instrument_type(symbol),
+                'name': country_market.get_stock_name(symbol),
+                'instrument_type': country_market.get_instrument_type(symbol),
                 'latest_date': str(latest['Date']),
                 'open_price': round(float(latest['Open']), 2),
                 'close_price': round(close_price, 2),
@@ -904,7 +954,7 @@ def create_dashboard_blueprint(service_status):
         company_name = symbol
         try:
             for exchange in ('NSE', 'BSE'):
-                for record in M1000017.read_universe_records(exchange):
+                for record in IndiaUniverse.read_universe_records(exchange):
                     if str(record.get('symbol') or '').strip().upper() == symbol:
                         company_name = str(record.get('name') or '').strip() or symbol
                         break
@@ -913,7 +963,9 @@ def create_dashboard_blueprint(service_status):
         except Exception:
             pass
         if company_name == symbol:
-            company_name = M1000001.get_stock_name(symbol)
+            country = str(request.args.get('country') or service_status.get('selected_country') or 'US').upper()
+            country_market = get_country_market(country)
+            company_name = country_market.get_stock_name(symbol)
 
         ceo_name = None
 
@@ -1024,43 +1076,33 @@ def create_dashboard_blueprint(service_status):
 
         def run_action():
             try:
-                # Ensure dashboard-triggered actions run the latest edited logic.
-                import M1000007
-                import M1000003
-                importlib.reload(M1000007)
-                importlib.reload(M1000003)
-                importlib.reload(M1000001)
-
                 country = service_status.get('selected_country', 'US')
+                country_market = get_country_report_module(country)
+                importlib.reload(country_market)
                 action_time = datetime.now().isoformat(timespec='seconds')
                 monthly_report_sent = None
                 if action == 'daily':
-                    result = M1000001.run_report(report_type='day',stock_symbols=M1000001.get_stock_symbols(country))
-                    # Daily action reached completion without exception; update dashboard timestamp.
+                    result = country_market.run_report(report_type='day', stock_symbols=country_market.get_stock_symbols(country), market_country=country)
                     service_status['last_daily_report'] = action_time
                     alert_sent = isinstance(result, dict) and result.get('alert_sent')
                     if alert_sent:
                         service_status['last_unusual_alert'] = action_time
                     else:
-                        forced_alert_sent = M1000001.run_alert(
-                            stock_symbols=M1000001.get_stock_symbols(country),
-                            period='month',
-                            send_no_activity_email=True,
-                        )
+                        forced_alert_sent = country_market.run_alert(stock_symbols=country_market.get_stock_symbols(country), period='month', send_no_activity_email=True, market_country=country)
                         if forced_alert_sent:
                             service_status['last_unusual_alert'] = action_time
                 elif action == 'monthly':
-                    result = M1000001.run_report(report_type='month',force_month=True,stock_symbols=M1000001.get_stock_symbols(country))
+                    result = country_market.run_report(report_type='month', force_month=True, stock_symbols=country_market.get_stock_symbols(country), market_country=country)
                     monthly_report_sent = isinstance(result, dict) and result.get('report_sent')
                     if monthly_report_sent:
                         service_status['last_monthly_report'] = action_time
                     else:
                         service_status['last_error'] = 'Monthly run completed, but no profit/loss rows were found for the selected period.'
                 elif action == 'alert':
-                    M1000001.run_alert(stock_symbols=M1000001.get_stock_symbols(country))
+                    country_market.run_alert(stock_symbols=country_market.get_stock_symbols(country), market_country=country)
                     service_status['last_unusual_alert'] = action_time
                 elif action == 'live-alert':
-                    live_alert_sent = M1000001.run_intraday_alerts(stock_symbols=M1000001.get_stock_symbols(country))
+                    live_alert_sent = country_market.run_intraday_alerts(stock_symbols=country_market.get_stock_symbols(country))
                     service_status['last_live_alert_check'] = action_time
                     if live_alert_sent:
                         service_status['dashboard_notice'] = None
@@ -1120,7 +1162,9 @@ def create_dashboard_blueprint(service_status):
         )
 
         try:
-            send_feedback_email(
+            country = str(payload.get('country') or service_status.get('selected_country') or 'US').upper()
+            country_email = get_country_email_module(country)
+            country_email.send_feedback_email(
                 feedback_text=email_body,
                 user_email=account_email,
                 receiver_email='admin.mytradenotify@gmail.com',
@@ -1150,11 +1194,11 @@ def create_dashboard_blueprint(service_status):
                     volume = ticker.info.get('volume')
                 if volume is None:
                     return None
-                return {'symbol': symbol, 'name': M1000001.get_stock_name(symbol), 'volume': int(float(volume))}
+                return {'symbol': symbol, 'name': country_market.get_stock_name(symbol), 'volume': int(float(volume))}
             except Exception:
                 return None
 
-        symbols = M1000001.get_stock_symbols(country)
+        symbols = country_market.get_stock_symbols(country)
         rows = []
         if symbols:
             try:
@@ -1170,13 +1214,33 @@ def create_dashboard_blueprint(service_status):
         cache['loaded_at'] = now
         return cache['rows']
 
+    @dashboard_bp.route('/api/us-exchange-category')
+    @login_required
+    def us_exchange_category():
+        exchange = str(request.args.get('exchange', '')).strip()
+        category = str(request.args.get('category', '')).strip()
+        force_refresh = str(request.args.get('refresh', '')).strip().lower() in {'1', 'true', 'yes'}
+        try:
+            records = USMarket.get_exchange_category_records(exchange, category, force_refresh=force_refresh)
+            records = _fetch_category_market_rows(records, force_refresh=force_refresh)
+            if not records:
+                return jsonify({'success': False, 'message': f'No {exchange} stocks found for category: {category}'}), 404
+            return jsonify({'success': True, 'exchange': exchange, 'category': category, 'count': len(records), 'records': records})
+        except Exception as exc:
+            return jsonify({'success': False, 'message': f'Unable to load {exchange or "US"} category: {type(exc).__name__}'}), 500
+
     return dashboard_bp
 
 
-
-import M1000016
-import M1000017
-
-
 def _get_nse_universe(force_refresh=False):
-    return M1000016.get_nse_universe(NSE_FIXED_CATEGORIES, force_refresh=force_refresh)
+    records = IndiaUniverse.read_universe_records('NSE')
+    categories = {}
+    for record in records:
+        category = IndiaUniverse.derive_category(record.get('name'), record.get('ticker'))
+        categories.setdefault(category, []).append(record)
+    ordered = {}
+    for category in NSE_FIXED_CATEGORIES:
+        if category in categories:
+            ordered[category] = sorted(categories[category], key=lambda item: item.get('symbol', ''))
+    symbols = sorted({record['symbol'] for record in records})
+    return {'nse_symbols': symbols, 'nse_categories': ordered, 'records': records}

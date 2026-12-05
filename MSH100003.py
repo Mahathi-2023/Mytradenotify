@@ -7,8 +7,8 @@ from openpyxl import Workbook, load_workbook
 from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE_DIR = Path(__file__).resolve().parent
-ACCOUNTS_FILE = BASE_DIR / 'M1000010_accounts.xlsx'
-LEGACY_ACCOUNTS_FILE = BASE_DIR / 'M1000010_accounts.json'
+ACCOUNTS_FILE = BASE_DIR / 'MSH100003_accounts.xlsx'
+LEGACY_ACCOUNTS_FILE = BASE_DIR / 'MSH100003_accounts.json'
 GMAIL_PATTERN = re.compile(r'^[^\s@]+@gmail\.com$', re.IGNORECASE)
 ACCOUNT_HEADERS = [
     'Email',

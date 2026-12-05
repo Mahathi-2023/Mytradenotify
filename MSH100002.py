@@ -5,7 +5,8 @@ from datetime import date
 
 import pandas as pd
 
-import M1000001
+from US import M2000001 as M1000001
+from US import M2000003 as M1000003
 
 
 class FakeDate(date):
@@ -207,7 +208,7 @@ class ReportLogicTests(unittest.TestCase):
                 M1000001.get_instrument_type.cache_clear()
 
     def test_smtp_quit_235_response_does_not_crash_report(self):
-        import M1000003
+        from US import M2000003 as M1000003
 
         class FakeSMTP:
             def __init__(self, host, port):

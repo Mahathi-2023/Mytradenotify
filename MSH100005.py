@@ -255,8 +255,8 @@ DASHBOARD_TEMPLATE = r'''
         <div class="country-row">
           <label for="country" style="font-weight:bold">Country:</label>
           <select id="country" onchange="setCountry(this.value)" style="padding:8px;border-radius:6px">
-            <option value="IN">India</option>
-            <option value="US">United States</option>
+            <option value="IN"{% if selected_country == 'IN' %} selected{% endif %}>India</option>
+            <option value="US"{% if selected_country == 'US' or not selected_country %} selected{% endif %}>United States</option>
           </select>
         </div>
         <div class="header-buttons">
@@ -295,6 +295,18 @@ DASHBOARD_TEMPLATE = r'''
       <div id="nseRow" class="bse-row hidden">
         <label for="nseCategory" style="font-weight:bold">NSE:</label>
         <select id="nseCategory" onchange="onNseCategoryChange()"></select>
+      </div>
+      <div id="nasdaqRow" class="bse-row hidden">
+        <label for="nasdaqCategory" style="font-weight:bold">NASDAQ:</label>
+        <select id="nasdaqCategory" onchange="onUsExchangeCategoryChange('NASDAQ')"></select>
+      </div>
+      <div id="nyseRow" class="bse-row hidden">
+        <label for="nyseCategory" style="font-weight:bold">NYSE:</label>
+        <select id="nyseCategory" onchange="onUsExchangeCategoryChange('NYSE')"></select>
+      </div>
+      <div id="nyseAmericanRow" class="bse-row hidden">
+        <label for="nyseAmericanCategory" style="font-weight:bold">NYSE American:</label>
+        <select id="nyseAmericanCategory" onchange="onUsExchangeCategoryChange('NYSE American')"></select>
       </div>
       <div class="grid hidden stock-timing" id="cards"></div>
     </div>
@@ -340,12 +352,18 @@ DASHBOARD_TEMPLATE = r'''
   <script>
     let resultClearTimer = null;
     let loadedStocksCountry = null;
+    let stockLoadSequence = 0;
     let activeTimingLabel = null;
     let chartState = null;
     let activeCategoryExchange = null;
     const categoryTableState = {
       bse: {category: '', rows: [], sortKey: null, sortDirection: 'asc'},
       nse: {category: '', rows: [], sortKey: null, sortDirection: 'asc'}
+    };
+
+    const indiaCategoryTableState = {
+      bse: {rows: [], sortKey: '', sortDirection: 'asc'},
+      nse: {rows: [], sortKey: '', sortDirection: 'asc'}
     };
 
     function scheduleResultClear(delayMs = 5000) {
@@ -811,11 +829,23 @@ DASHBOARD_TEMPLATE = r'''
     function onPrimaryStockChange() {
       const categorySelect = document.getElementById('bseCategory');
       const nseCategorySelect = document.getElementById('nseCategory');
+      const nasdaqCategorySelect = document.getElementById('nasdaqCategory');
+      const nyseCategorySelect = document.getElementById('nyseCategory');
+      const nyseAmericanCategorySelect = document.getElementById('nyseAmericanCategory');
       if (categorySelect) {
         categorySelect.value = '';
       }
       if (nseCategorySelect) {
         nseCategorySelect.value = '';
+      }
+      if (nasdaqCategorySelect) {
+        nasdaqCategorySelect.value = '';
+      }
+      if (nyseCategorySelect) {
+        nyseCategorySelect.value = '';
+      }
+      if (nyseAmericanCategorySelect) {
+        nyseAmericanCategorySelect.value = '';
       }
       loadSelectedStock();
     }
@@ -826,6 +856,15 @@ DASHBOARD_TEMPLATE = r'''
 
       const nseCategorySelect = document.getElementById('nseCategory');
       if (nseCategorySelect) nseCategorySelect.value = '';
+
+      const nasdaqCategorySelect = document.getElementById('nasdaqCategory');
+      if (nasdaqCategorySelect) nasdaqCategorySelect.value = '';
+
+      const nyseCategorySelect = document.getElementById('nyseCategory');
+      if (nyseCategorySelect) nyseCategorySelect.value = '';
+
+      const nyseAmericanCategorySelect = document.getElementById('nyseAmericanCategory');
+      if (nyseAmericanCategorySelect) nyseAmericanCategorySelect.value = '';
 
       const primarySelect = document.getElementById('stockSymbol');
       if (primarySelect) {
@@ -844,10 +883,22 @@ DASHBOARD_TEMPLATE = r'''
     function onNseCategoryChange() {
       const categorySelect = document.getElementById('nseCategory');
       const category = categorySelect ? categorySelect.value : '';
+
       const primarySelect = document.getElementById('stockSymbol');
       if (primarySelect) primarySelect.value = '';
+
       const bseSelect = document.getElementById('bseCategory');
       if (bseSelect) bseSelect.value = '';
+
+      const nasdaqCategorySelect = document.getElementById('nasdaqCategory');
+      if (nasdaqCategorySelect) nasdaqCategorySelect.value = '';
+
+      const nyseCategorySelect = document.getElementById('nyseCategory');
+      if (nyseCategorySelect) nyseCategorySelect.value = '';
+
+      const nyseAmericanCategorySelect = document.getElementById('nyseAmericanCategory');
+      if (nyseAmericanCategorySelect) nyseAmericanCategorySelect.value = '';
+
       if (!category) {
         hideStockDetails(); hideStockChart(); hideCompanyInfo(); return;
       }
@@ -855,263 +906,113 @@ DASHBOARD_TEMPLATE = r'''
       loadNseCategoryDetails(category, true);
     }
 
-    async function loadBseCategoryDetails(category, forceRefresh=false) {
-      setStockDetailsMessage('Loading category stock details...');
-      hideStockChart();
-      hideCompanyInfo();
-      try {
-        const refreshQuery = forceRefresh ? '&refresh=true' : '';
-        const response = await fetch(`/api/bse-category-details?category=${encodeURIComponent(category)}${refreshQuery}`, {
-          headers: {'Accept': 'application/json'},
-          redirect: 'follow'
-        });
-        if (response.redirected || response.status === 302) {
-          window.location.href = '/login';
-          return;
-        }
-        const data = await response.json();
-        if (!response.ok || !data.success) {
-          setStockDetailsMessage(data.message || 'Unable to load BSE category details.');
-          return;
-        }
+    async function onUsExchangeCategoryChange(exchange) {
+      const primarySelect = document.getElementById('stockSymbol');
+      const bseSelect = document.getElementById('bseCategory');
+      const nseSelect = document.getElementById('nseCategory');
+      if (bseSelect) bseSelect.value = '';
+      if (nseSelect) nseSelect.value = '';
 
-        const rows = Array.isArray(data.rows) ? data.rows : [];
-        if (!rows.length) {
-          setStockDetailsMessage(`No recent stock data available for category: ${category}`);
-          return;
-        }
+      const nasdaqCategorySelect = document.getElementById('nasdaqCategory');
+      const nyseCategorySelect = document.getElementById('nyseCategory');
+      const nyseAmericanCategorySelect = document.getElementById('nyseAmericanCategory');
 
-        const tableRows = rows.map((item) => {
-          const hasChange = item.change !== null && item.change !== undefined && !Number.isNaN(Number(item.change));
-          const changeColor = hasChange && Number(item.change) >= 0 ? '#16836b' : '#dc2626';
-          const changePrefix = hasChange && Number(item.change) >= 0 ? '+' : '';
-          const volumeText = item.volume === null || item.volume === undefined ? '-' : Number(item.volume || 0).toLocaleString();
-          const changeText = hasChange
-            ? `${changePrefix}${formatNumber(item.change)} (${changePrefix}${formatNumber(item.change_percent)}%)`
-            : '-';
-          return (
-            `<tr>` +
-            `<td>${item.name}</td>` +
-            `<td>${item.latest_date}</td>` +
-            `<td>${formatNumber(item.open_price)}</td>` +
-            `<td>${formatNumber(item.close_price)}</td>` +
-            `<td>${formatNumber(item.high_price)}</td>` +
-            `<td>${formatNumber(item.low_price)}</td>` +
-            `<td>${volumeText}</td>` +
-            `<td style="color:${changeColor}">${changeText}</td>` +
-            `</tr>`
-          );
-        }).join('');
-
-        const unavailableRows = rows.filter((item) =>
-          item.open_price === null && item.close_price === null && item.high_price === null && item.low_price === null && item.volume === null
-        );
-        const unavailableNote = unavailableRows.length
-          ? `<div style="margin-top:10px;color:#7c2d12;font-size:12px"><strong>Note:</strong> Live details are unavailable for ${unavailableRows.map((item) => `${escapeHtml(item.name)} (${escapeHtml(item.symbol)})`).join(', ')}. No usable live quote is currently available for these exchange tickers. They may be newly listed, suspended, delisted, or have an incorrect ticker mapping.</div>`
-          : '';
-
-        setStockDetailsMessage(
-          `<div class="title">BSE Category: ${category} (${rows.length} stocks) <button type="button" title="Refresh live market details" onclick="loadBseCategoryDetails('${escapeHtml(category)}', true)" style="margin-left:8px;cursor:pointer;border:1px solid #2563eb;background:#2563eb;color:#fff;border-radius:6px;padding:5px 10px;font-weight:600">⟳ Refresh</button></div>` +
-          `<table>` +
-          `<thead><tr><th>Name</th><th>Date</th><th>Open</th><th>Close</th><th>High</th><th>Low</th><th>Volume</th><th>Change</th></tr></thead>` +
-          `<tbody>${tableRows}</tbody>` +
-          `</table>` +
-          unavailableNote
-        );
-
-        const selectedBseCategory = document.getElementById('bseCategory')?.value || '';
-        if (activeCategoryExchange !== 'bse' || selectedBseCategory !== category) return;
-
-        categoryTableState.bse.category = category;
-        categoryTableState.bse.rows = rows;
-        categoryTableState.bse.sortKey = null;
-        categoryTableState.bse.sortDirection = 'asc';
-        renderCategoryTable('bse');
-      } catch (error) {
-        setStockDetailsMessage('Unable to load BSE category details right now.');
+      let category = '';
+      if (exchange === 'NASDAQ') {
+        category = nasdaqCategorySelect ? nasdaqCategorySelect.value : '';
+        if (nyseCategorySelect) nyseCategorySelect.value = '';
+        if (nyseAmericanCategorySelect) nyseAmericanCategorySelect.value = '';
+      } else if (exchange === 'NYSE') {
+        category = nyseCategorySelect ? nyseCategorySelect.value : '';
+        if (nasdaqCategorySelect) nasdaqCategorySelect.value = '';
+        if (nyseAmericanCategorySelect) nyseAmericanCategorySelect.value = '';
+      } else if (exchange === 'NYSE American') {
+        category = nyseAmericanCategorySelect ? nyseAmericanCategorySelect.value : '';
+        if (nasdaqCategorySelect) nasdaqCategorySelect.value = '';
+        if (nyseCategorySelect) nyseCategorySelect.value = '';
       }
-    }
 
-    async function loadNseCategoryDetails(category, forceRefresh=false) {
-      setStockDetailsMessage('Loading NSE category stock details...');
-      hideStockChart(); hideCompanyInfo();
-      try {
-        const refreshQuery = forceRefresh ? '&refresh=true' : '';
-        const response = await fetch(`/api/nse-category-details?category=${encodeURIComponent(category)}${refreshQuery}`, {redirect:'follow'});
-        if (response.redirected || response.status === 302) { window.location.href='/login'; return; }
-        const data = await response.json();
-        if (!response.ok || !data.success) {
-          setStockDetailsMessage(data.message || 'Unable to load NSE category details.'); return;
-        }
-        const rows = Array.isArray(data.rows) ? data.rows : [];
-        const tableRows = rows.map((item) => {
-          const hasChange = item.change !== null && item.change !== undefined && !Number.isNaN(Number(item.change));
-          const changeColor = hasChange && Number(item.change) >= 0 ? '#16836b' : '#dc2626';
-          const changePrefix = hasChange && Number(item.change) >= 0 ? '+' : '';
-          const volumeText = item.volume === null || item.volume === undefined ? '-' : Number(item.volume || 0).toLocaleString();
-          const changeText = hasChange
-            ? `${changePrefix}${formatNumber(item.change)} (${changePrefix}${formatNumber(item.change_percent)}%)`
-            : '-';
-          return `<tr><td>${item.name}</td><td>${item.latest_date}</td><td>${formatNumber(item.open_price)}</td><td>${formatNumber(item.close_price)}</td><td>${formatNumber(item.high_price)}</td><td>${formatNumber(item.low_price)}</td><td>${volumeText}</td><td style="color:${changeColor}">${changeText}</td></tr>`;
-        }).join('');
-        const unavailableRows = rows.filter((item) =>
-          item.open_price === null && item.close_price === null && item.high_price === null && item.low_price === null && item.volume === null
-        );
-        const unavailableNote = unavailableRows.length
-          ? `<div style="margin-top:10px;color:#7c2d12;font-size:12px"><strong>Note:</strong> Live details are unavailable for ${unavailableRows.map((item) => `${escapeHtml(item.name)} (${escapeHtml(item.symbol)})`).join(', ')}. No usable live quote is currently available for these exchange tickers. They may be newly listed, suspended, delisted, or have an incorrect ticker mapping.</div>`
-          : '';
-        categoryTableState.nse.category = category;
-        categoryTableState.nse.rows = rows;
-        categoryTableState.nse.sortKey = null;
-        categoryTableState.nse.sortDirection = 'asc';
-        renderCategoryTable('nse');
-
-        const selectedNseCategory = document.getElementById('nseCategory')?.value || '';
-        if (activeCategoryExchange !== 'nse' || selectedNseCategory !== category) return;
-      } catch (error) {
-        setStockDetailsMessage('Unable to load NSE category details right now.');
-      }
-    }
-
-    async function loadStockHistory() {
-      const symbol = getSelectedSymbol();
-      const period = document.getElementById('chartRange').value;
-      const interval = document.getElementById('chartInterval').value;
-      const chartBox = document.getElementById('stockChartBox');
-      const chartStatus = document.getElementById('stockChartStatus');
-      const chartTitle = document.getElementById('stockChartTitle');
-
-      if (!symbol) {
-        hideStockChart();
+      if (!category) {
+        hideStockDetails(); hideStockChart(); hideCompanyInfo();
+        if (typeof loadStocks === 'function') loadStocks('US');
         return;
       }
 
-      chartBox.classList.remove('hidden');
-      chartTitle.textContent = `${symbol} Price Chart`;
-      chartStatus.textContent = 'Loading chart data...';
+      if (primarySelect) primarySelect.innerHTML = '<option value="">Loading exchange category...</option>';
+      hideStockDetails(); hideStockChart(); hideCompanyInfo();
+
       try {
-        const response = await fetch(`/api/stock-history?symbol=${encodeURIComponent(symbol)}&period=${encodeURIComponent(period)}&interval=${encodeURIComponent(interval)}`, {
-          headers: {'Accept': 'application/json'},
-          redirect: 'follow'
-        });
-
-        if (response.redirected || response.status === 302) {
-          window.location.href = '/login';
-          return;
-        }
-
-        const raw = await response.text();
-        let data = null;
-        try {
-          data = JSON.parse(raw);
-        } catch (parseError) {
-          const trimmed = String(raw || '').trim().toLowerCase();
-          if (trimmed.startsWith('<!doctype html') || trimmed.startsWith('<html')) {
-            chartStatus.textContent = 'Session expired. Please log in again.';
-          } else {
-            chartStatus.textContent = 'Chart service returned an unexpected response.';
-          }
-          renderStockChart([]);
-          return;
-        }
-
-        if (!response.ok || !data.success) {
-          chartStatus.textContent = data.message || 'Unable to load chart data.';
-          renderStockChart([]);
-          return;
-        }
-
-        chartStatus.textContent = `Range: ${data.period} | Interval: ${data.interval} | Points: ${data.points.length}`;
-        renderStockChart(data.points || []);
-      } catch (error) {
-        chartStatus.textContent = 'Unable to load chart data right now.';
-        renderStockChart([]);
-      }
-    }
-
-    async function loadStocks(country) {
-      const select = document.getElementById('stockSymbol');
-      const categorySelect = document.getElementById('bseCategory');
-      const nseCategorySelect = document.getElementById('nseCategory');
-      const bseRow = document.getElementById('bseRow');
-      const nseRow = document.getElementById('nseRow');
-      if (!select || !categorySelect || !nseCategorySelect || !bseRow || !nseRow) return;
-
-      const prevValue = select.value;
-      try {
-        const response = await fetch(`/api/stocks?country=${encodeURIComponent(country)}`);
+        const response = await fetch(`/api/us-exchange-category?exchange=${encodeURIComponent(exchange)}&category=${encodeURIComponent(category)}`, {redirect:'follow'});
         const data = await response.json();
-
-        if (!response.ok || !data.success || !Array.isArray(data.symbols)) {
-          select.innerHTML = '<option value="">No stocks available</option>';
-          bseRow.classList.add('hidden');
-          nseRow.classList.add('hidden');
+        if (!response.ok || !data.success || !Array.isArray(data.records)) {
+          if (primarySelect) primarySelect.innerHTML = '<option value="">Unable to load stocks</option>';
+          setStockDetailsMessage(data.message || `Unable to load ${exchange} ${category} stocks.`);
           return;
         }
 
-        const sortedSymbols = data.symbols.map((item) => typeof item === 'string' ? {symbol:item,name:item} : item).sort((a,b) => String(a.name || a.symbol).localeCompare(String(b.name || b.symbol), undefined, {numeric:true,sensitivity:'base'}));
-        select.innerHTML = '<option value="">Select Stock/ETF</option>' + sortedSymbols.map((item) => {
-          const symbol = item.symbol;
-          const name = item.name || item.symbol;
-          return `<option value="${escapeHtml(symbol)}">${escapeHtml(name)} (${escapeHtml(symbol)})</option>`;
+        const records = data.records.slice().sort((a,b) => String(a.name || a.symbol).localeCompare(String(b.name || b.symbol), undefined, {numeric:true,sensitivity:'base'}));
+        if (primarySelect) {
+          primarySelect.innerHTML = '<option value="">Select Stock/ETF</option>' + records.map((item) =>
+            `<option value="${escapeHtml(item.symbol)}">${escapeHtml(item.name || item.symbol)} (${escapeHtml(item.symbol)})</option>`
+          ).join('');
+        }
+
+        const tableRows = records.map((item) => {
+          const hasChange = item.change_percent !== null && item.change_percent !== undefined && !Number.isNaN(Number(item.change_percent));
+          const changeText = hasChange ? `${Number(item.change_percent) >= 0 ? '+' : ''}${formatNumber(item.change_percent)}%` : '-';
+          const changeColor = hasChange && Number(item.change_percent) >= 0 ? '#16836b' : '#dc2626';
+          const volumeText = item.volume === null || item.volume === undefined ? '-' : Number(item.volume).toLocaleString();
+          return `<tr><td>${escapeHtml(item.name || item.symbol)}</td><td>${formatNumber(item.open_price)}</td><td>${formatNumber(item.close_price)}</td><td>${formatNumber(item.high_price)}</td><td>${formatNumber(item.low_price)}</td><td>${volumeText}</td><td style="color:${changeColor}">${changeText}</td></tr>`;
         }).join('');
-
-        if (country === 'IN') {
-          const bseCategories = (Array.isArray(data.bse_category_options) ? data.bse_category_options : []).slice().sort((a,b) => String(a).localeCompare(String(b), undefined, {sensitivity:'base'}));
-          const nseCategories = (Array.isArray(data.nse_category_options) ? data.nse_category_options : []).slice().sort((a,b) => String(a).localeCompare(String(b), undefined, {sensitivity:'base'}));
-          categorySelect.innerHTML = '<option value="">Select BSE Category</option>' + bseCategories.map((category) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
-          nseCategorySelect.innerHTML = '<option value="">Select NSE Category</option>' + nseCategories.map((category) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
-          bseRow.classList.remove('hidden');
-          nseRow.classList.remove('hidden');
-        } else {
-          categorySelect.innerHTML = '<option value="">Select BSE Category</option>';
-          nseCategorySelect.innerHTML = '<option value="">Select NSE Category</option>';
-          bseRow.classList.add('hidden');
-          nseRow.classList.add('hidden');
-        }
-
-        if (prevValue && Array.from(select.options).some((option) => option.value === prevValue)) {
-          select.value = prevValue;
-        }
-        loadedStocksCountry = country;
+        const headers = [
+          ['Name', 'name'], ['Open', 'open'], ['Close', 'close'], ['High', 'high'],
+          ['Low', 'low'], ['Volume', 'volume'], ['Change %', 'change']
+        ];
+        const headerHtml = headers.map(([label, key]) =>
+          `<th><button type="button" title="Sort by ${label}" style="border:0;background:transparent;color:inherit;font-weight:700;padding:4px;cursor:pointer;white-space:nowrap">${label} ↕</button></th>`
+        ).join('');
+        const unavailableRows = records.filter((item) =>
+          item.open_price === null && item.close_price === null && item.high_price === null && item.low_price === null && item.volume === null
+        );
+        const unavailableNote = unavailableRows.length
+          ? `<div style="margin-top:10px;color:#7c2d12;font-size:12px"><strong>Note:</strong> Data is unavailable for ${unavailableRows.map((item) => escapeHtml(item.name || item.symbol)).join(', ')}. This may be due to a newly listed, suspended, delisted, or incorrectly mapped ticker, or an unavailable live quote.</div>`
+          : '';
+        setStockDetailsMessage(
+          `<div class="title">${escapeHtml(exchange)} Category: ${escapeHtml(category)} (${records.length} stocks) <button type="button" title="Refresh live market details" aria-label="Refresh ${escapeHtml(exchange)} category" onclick="onUsExchangeCategoryRefresh('${escapeHtml(exchange)}','${escapeHtml(category)}')" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;cursor:pointer;border:1px solid #2563eb;background:#eff6ff;color:#2563eb;border-radius:50%;font-size:18px;line-height:1;flex:none">↻</button></div>` +
+          `<table><thead><tr>${headerHtml}</tr></thead><tbody>${tableRows}</tbody></table>` +
+          unavailableNote
+        );
       } catch (error) {
-        select.innerHTML = '<option value="">Unable to load stocks</option>';
-        bseRow.classList.add('hidden');
-        nseRow.classList.add('hidden');
+        if (primarySelect) primarySelect.innerHTML = '<option value="">Unable to load stocks</option>';
       }
     }
 
-    function setCountry(country) {
-      const countrySelect = document.getElementById('country');
-      countrySelect.value = country;
-
-      const isIndia = country === 'IN';
-      const stockLabel = document.querySelector('.stock-row label[for="stockSymbol"]');
-      stockLabel.textContent = `Stocks:`;
-
-      const bseRow = document.getElementById('bseRow');
-      const nseRow = document.getElementById('nseRow');
-      const categorySelect = document.getElementById('bseCategory');
-      const nseCategorySelect = document.getElementById('nseCategory');
-
-      if (isIndia) {
-        bseRow.classList.remove('hidden');
-        nseRow.classList.remove('hidden');
-        categorySelect.value = '';
-        nseCategorySelect.value = '';
-      } else {
-        bseRow.classList.add('hidden');
-        nseRow.classList.add('hidden');
-        categorySelect.value = '';
-        nseCategorySelect.value = '';
+    async function onUsExchangeCategoryRefresh(exchange, category) {
+      setStockDetailsMessage('Refreshing live market details...');
+      try {
+        const response = await fetch(`/api/us-exchange-category?exchange=${encodeURIComponent(exchange)}&category=${encodeURIComponent(category)}&refresh=true`, {redirect:'follow'});
+        const data = await response.json();
+        if (!response.ok || !data.success || !Array.isArray(data.records)) {
+          setStockDetailsMessage(data.message || `Unable to refresh ${exchange} ${category} stocks.`);
+          return;
+        }
+        const records = data.records;
+        const tableRows = records.map((item) => {
+          const hasChange = item.change_percent !== null && item.change_percent !== undefined && !Number.isNaN(Number(item.change_percent));
+          const changeText = hasChange ? `${Number(item.change_percent) >= 0 ? '+' : ''}${formatNumber(item.change_percent)}%` : '-';
+          const changeColor = hasChange && Number(item.change_percent) >= 0 ? '#16836b' : '#dc2626';
+          const volumeText = item.volume === null || item.volume === undefined ? '-' : Number(item.volume).toLocaleString();
+          return `<tr><td>${escapeHtml(item.name || item.symbol)}</td><td>${formatNumber(item.open_price)}</td><td>${formatNumber(item.close_price)}</td><td>${formatNumber(item.high_price)}</td><td>${formatNumber(item.low_price)}</td><td>${volumeText}</td><td style="color:${changeColor}">${changeText}</td></tr>`;
+        }).join('');
+        const headerHtml = ['Name','Open','Close','High','Low','Volume','Change %'].map((label) => `<th><button type="button" style="border:0;background:transparent;color:inherit;font-weight:700;padding:4px;cursor:pointer;white-space:nowrap">${label} ↕</button></th>`).join('');
+        setStockDetailsMessage(
+          `<div class="title" style="display:flex;align-items:center;gap:8px">${escapeHtml(exchange)} Category: ${escapeHtml(category)} (${records.length} stocks) <button type="button" title="Refresh live market details" aria-label="Refresh ${escapeHtml(exchange)} category" onclick="onUsExchangeCategoryRefresh('${escapeHtml(exchange)}','${escapeHtml(category)}')" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;cursor:pointer;border:1px solid #2563eb;background:#eff6ff;color:#2563eb;border-radius:50%;font-size:18px;line-height:1;flex:none">↻</button></div>` +
+          `<table><thead><tr>${headerHtml}</tr></thead><tbody>${tableRows}</tbody></table>`
+        );
+      } catch (error) {
+        setStockDetailsMessage(`Unable to refresh ${escapeHtml(exchange)} ${escapeHtml(category)} stocks right now.`);
       }
-
-      hideStockDetails();
-      hideStockChart();
-      hideCompanyInfo();
-      loadStocks(country);
     }
-
     function updateFeedbackState() {
       const textArea = document.getElementById('feedbackText');
       const sendButton = document.getElementById('feedbackSend');
@@ -1201,10 +1102,78 @@ DASHBOARD_TEMPLATE = r'''
       }
     }
 
+    async function loadStocks(country) {
+      const sequence = ++stockLoadSequence;
+      const select = document.getElementById('stockSymbol');
+      if (!select) return;
+      try {
+        const response = await fetch(`/api/stocks?country=${encodeURIComponent(country)}`, {redirect:'follow'});
+        const data = await response.json();
+        if (sequence !== stockLoadSequence || document.getElementById('country')?.value !== country) return;
+        if (!response.ok || !data.success || !Array.isArray(data.symbols)) {
+          select.innerHTML = '<option value="">No stocks available</option>';
+          return;
+        }
+        const sortedSymbols = data.symbols.map((item) => typeof item === 'string' ? {symbol:item,name:item} : item)
+          .sort((a,b) => String(a.name || a.symbol).localeCompare(String(b.name || b.symbol), undefined, {numeric:true,sensitivity:'base'}));
+        select.innerHTML = '<option value="">Select Stock/ETF</option>' + sortedSymbols.map((item) =>
+          `<option value="${escapeHtml(item.symbol)}">${escapeHtml(item.name || item.symbol)} (${escapeHtml(item.symbol)})</option>`
+        ).join('');
+
+        const bseCategorySelect = document.getElementById('bseCategory');
+        const nseCategorySelect = document.getElementById('nseCategory');
+        const nasdaqCategorySelect = document.getElementById('nasdaqCategory');
+        const nyseCategorySelect = document.getElementById('nyseCategory');
+        const nyseAmericanCategorySelect = document.getElementById('nyseAmericanCategory');
+        if (country === 'IN') {
+          const bseCategories = (Array.isArray(data.bse_category_options) ? data.bse_category_options : []).slice().sort((a,b) => String(a).localeCompare(String(b), undefined, {sensitivity:'base'}));
+          const nseCategories = (Array.isArray(data.nse_category_options) ? data.nse_category_options : []).slice().sort((a,b) => String(a).localeCompare(String(b), undefined, {sensitivity:'base'}));
+          if (bseCategorySelect) bseCategorySelect.innerHTML = '<option value="">Select BSE Category</option>' + bseCategories.map((category) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
+          if (nseCategorySelect) nseCategorySelect.innerHTML = '<option value="">Select NSE Category</option>' + nseCategories.map((category) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
+        } else {
+          const nasdaqCategories = (Array.isArray(data.nasdaq_category_options) ? data.nasdaq_category_options : []).slice().sort((a,b) => String(a).localeCompare(String(b), undefined, {sensitivity:'base'}));
+          const nyseCategories = (Array.isArray(data.nyse_category_options) ? data.nyse_category_options : []).slice().sort((a,b) => String(a).localeCompare(String(b), undefined, {sensitivity:'base'}));
+          const nyseAmericanCategories = (Array.isArray(data.nyse_american_category_options) ? data.nyse_american_category_options : []).slice().sort((a,b) => String(a).localeCompare(String(b), undefined, {sensitivity:'base'}));
+          if (nasdaqCategorySelect) nasdaqCategorySelect.innerHTML = '<option value="">Select NASDAQ Category</option>' + nasdaqCategories.map((category) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
+          if (nyseCategorySelect) nyseCategorySelect.innerHTML = '<option value="">Select NYSE Category</option>' + nyseCategories.map((category) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
+          if (nyseAmericanCategorySelect) nyseAmericanCategorySelect.innerHTML = '<option value="">Select NYSE American Category</option>' + nyseAmericanCategories.map((category) => `<option value="${escapeHtml(category)}">${escapeHtml(category)}</option>`).join('');
+        }
+      } catch (error) {
+        if (sequence === stockLoadSequence) select.innerHTML = '<option value="">Unable to load stocks</option>';
+      }
+    }
+
+    function setCountry(country) {
+      const countrySelect = document.getElementById('country');
+      if (countrySelect) countrySelect.value = country;
+      const isIndia = country === 'IN';
+      const bseRow = document.getElementById('bseRow');
+      const nseRow = document.getElementById('nseRow');
+      const nasdaqRow = document.getElementById('nasdaqRow');
+      const nyseRow = document.getElementById('nyseRow');
+      const nyseAmericanRow = document.getElementById('nyseAmericanRow');
+      if (bseRow) bseRow.classList.toggle('hidden', !isIndia);
+      if (nseRow) nseRow.classList.toggle('hidden', !isIndia);
+      if (nasdaqRow) nasdaqRow.classList.toggle('hidden', isIndia);
+      if (nyseRow) nyseRow.classList.toggle('hidden', isIndia);
+      if (nyseAmericanRow) nyseAmericanRow.classList.toggle('hidden', isIndia);
+      hideStockDetails(); hideStockChart(); hideCompanyInfo();
+      fetch('/api/country', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country})}).catch(() => {});
+      loadStocks(country);
+    }
     function initDashboard() {
       window.onload = null;
-      refreshDashboardStatus();
-      setInterval(refreshDashboardStatus, 10000);
+      fetch('/api/status', {headers: {'Accept':'application/json'}, redirect:'follow'})
+        .then((response) => response.json())
+        .then((status) => {
+          document.getElementById('serviceStatus').textContent = status.running ? 'Running' : 'Stopped';
+          document.getElementById('startedAt').textContent = formatDateTime12(status.started_at, 'Not available');
+        })
+        .catch(() => {
+          document.getElementById('serviceStatus').textContent = 'Unavailable';
+          document.getElementById('startedAt').textContent = 'Not available';
+        });
+
       try {
         const countrySelect = document.getElementById('country');
         const defaultCountry = countrySelect && countrySelect.value ? countrySelect.value : 'US';
@@ -1251,124 +1220,116 @@ DASHBOARD_TEMPLATE = r'''
       if (key === 'high') return item.high_price;
       if (key === 'low') return item.low_price;
       if (key === 'volume') return item.volume;
-      if (key === 'change') return item.change;
+      if (key === 'change') return item.change_percent;
       return '';
     }
 
-    function sortCategoryTable(exchange, key) {
-      const state = categoryTableState[exchange];
-      if (!state || !state.rows.length) return;
-      if (state.sortKey === key) {
-        state.sortDirection = state.sortDirection === 'asc' ? 'desc' : 'asc';
-      } else {
-        state.sortKey = key;
-        state.sortDirection = 'asc';
-      }
-      renderCategoryTable(exchange);
-    }
+    function sortCategoryTable(category, key, isNumeric = false) {
+      const state = categoryTableState[category];
+      if (!state || !Array.isArray(state.rows)) return;
 
-    function renderCategoryTable(exchange) {
-      const state = categoryTableState[exchange];
-      if (!state) return;
+      const direction = state.sortDirection === 'asc' ? 'desc' : 'asc';
+      state.sortDirection = direction;
+      const multiplier = direction === 'asc' ? 1 : -1;
 
-      const sortedRows = [...state.rows].sort((a, b) => {
-        if (!state.sortKey) return 0;
-        const av = categorySortValue(a, state.sortKey);
-        const bv = categorySortValue(b, state.sortKey);
-        const aMissing = av === null || av === undefined || av === '';
-        const bMissing = bv === null || bv === undefined || bv === '';
-        if (aMissing && bMissing) return 0;
-        if (aMissing) return 1;
-        if (bMissing) return -1;
-
-        let comparison = 0;
-        if (['open', 'close', 'high', 'low', 'volume', 'change'].includes(state.sortKey)) {
-          comparison = Number(av) - Number(bv);
-        } else if (state.sortKey === 'date') {
-          comparison = String(av).localeCompare(String(bv));
-        } else {
-          comparison = String(av).localeCompare(String(bv), undefined, {sensitivity: 'base', numeric: true});
-        }
-        return state.sortDirection === 'asc' ? comparison : -comparison;
+      state.rows.sort((a, b) => {
+        const aValue = isNumeric ? Number(categorySortValue(a, key)) : categorySortValue(a, key);
+        const bValue = isNumeric ? Number(categorySortValue(b, key)) : categorySortValue(b, key);
+        if (aValue === bValue) return 0;
+        return aValue > bValue ? multiplier : -multiplier;
       });
 
-      const tableRows = sortedRows.map((item) => {
-        const hasChange = item.change !== null && item.change !== undefined && !Number.isNaN(Number(item.change));
-        const changeColor = hasChange && Number(item.change) >= 0 ? '#16836b' : '#dc2626';
-        const changePrefix = hasChange && Number(item.change) >= 0 ? '+' : '';
-        const volumeText = item.volume === null || item.volume === undefined ? '-' : Number(item.volume || 0).toLocaleString();
-        const changeText = hasChange
-          ? `${changePrefix}${formatNumber(item.change)} (${changePrefix}${formatNumber(item.change_percent)}%)`
-          : '-';
-        return `<tr><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.latest_date)}</td><td>${formatNumber(item.open_price)}</td><td>${formatNumber(item.close_price)}</td><td>${formatNumber(item.high_price)}</td><td>${formatNumber(item.low_price)}</td><td>${volumeText}</td><td style="color:${changeColor}">${changeText}</td></tr>`;
+      const rowsHtml = state.rows.map((item) => {
+        const changePercent = item.change_percent;
+        const hasChange = changePercent !== null && changePercent !== undefined && !Number.isNaN(Number(changePercent));
+        const changeText = hasChange ? `${Number(changePercent) >= 0 ? '+' : ''}${formatNumber(changePercent)}%` : '-';
+        const changeColor = hasChange && Number(changePercent) >= 0 ? '#16836b' : '#dc2626';
+        const volumeText = item.volume === null || item.volume === undefined ? '-' : Number(item.volume).toLocaleString();
+        return `<tr><td>${escapeHtml(item.name || item.symbol)}</td><td>${formatNumber(item.open_price)}</td><td>${formatNumber(item.close_price)}</td><td>${formatNumber(item.high_price)}</td><td>${formatNumber(item.low_price)}</td><td>${volumeText}</td><td style="color:${changeColor}">${changeText}</td></tr>`;
       }).join('');
 
-      const headers = [
-        ['name', 'Name'], ['date', 'Date'], ['open', 'Open'], ['close', 'Close'],
-        ['high', 'High'], ['low', 'Low'], ['volume', 'Volume'], ['change', 'Change']
-      ];
-      const headerHtml = headers.map(([key, label]) => {
-        const arrow = state.sortKey === key ? (state.sortDirection === 'asc' ? ' ▲' : ' ▼') : ' ↕';
-        return `<th><button type="button" title="Sort by ${label}" onclick="sortCategoryTable('${exchange}', '${key}')" style="border:0;background:transparent;color:inherit;font-weight:700;padding:4px;cursor:pointer;white-space:nowrap">${label}${arrow}</button></th>`;
-      }).join('');
-
-      const unavailableRows = state.rows.filter((item) =>
-        item.open_price === null && item.close_price === null && item.high_price === null && item.low_price === null && item.volume === null
-      );
-      const unavailableNote = unavailableRows.length
-        ? `<div style="margin-top:10px;color:#7c2d12;font-size:12px"><strong>Note:</strong> Live details are unavailable for ${unavailableRows.map((item) => `${escapeHtml(item.name)} (${escapeHtml(item.symbol)})`).join(', ')}. No usable live quote is currently available for these exchange tickers. They may be newly listed, suspended, delisted, or have an incorrect ticker mapping.</div>`
-        : '';
-
-      const exchangeName = exchange.toUpperCase();
-      const refreshFunction = exchange === 'bse' ? 'loadBseCategoryDetails' : 'loadNseCategoryDetails';
-      setStockDetailsMessage(
-        `<div class="title">${exchangeName} Category: ${escapeHtml(state.category)} (${state.rows.length} stocks) <button type="button" title="Refresh live market details" onclick="${refreshFunction}('${escapeHtml(state.category)}', true)"
-        style="margin-left:8px;cursor:pointer;border:1px solid #2563eb;background:#2563eb;color:#fff;border-radius:6px;padding:5px 10px;font-weight:600">⟳ Refresh</button></div>` +
-        `<table><thead><tr>${headerHtml}</tr></thead><tbody>${tableRows}</tbody></table>` +
-        unavailableNote
-      );
+      const table = document.querySelector(`#${category}Details table`);
+      if (table) {
+        const tbody = table.querySelector('tbody');
+        if (tbody) {
+          tbody.innerHTML = rowsHtml;
+        }
+      }
     }
 
-    async function loadSelectedStock() {
+    function loadSelectedStock() {
       const symbol = getSelectedSymbol();
       if (!symbol) {
-        hideStockDetails(); hideStockChart(); hideCompanyInfo(); return;
+        hideStockDetails();
+        hideStockChart();
+        hideCompanyInfo();
+        return;
       }
-      setStockDetailsMessage('Loading stock details...');
-      try {
-        const response = await fetch(`/api/stock-details?symbol=${encodeURIComponent(symbol)}`, {
-          headers: {'Accept': 'application/json'}, redirect: 'follow'
+
+      showStockDetails(symbol);
+      showStockChart(symbol);
+      loadCompanyInfo(symbol);
+    }
+
+    function showStockDetails(symbol) {
+      const details = indiaCategoryTableState.bse.rows.find((item) => item.symbol === symbol) || indiaCategoryTableState.nse.rows.find((item) => item.symbol === symbol);
+      if (!details) {
+        setStockDetailsMessage('Stock details not available.');
+        return;
+      }
+
+      const fields = [
+        ['Symbol', details.symbol],
+        ['Name', details.name],
+        ['Exchange', details.exchange],
+        ['Country', details.country],
+        ['Sector', details.sector],
+        ['Industry', details.industry],
+        ['Currency', details.currency],
+        ['ISIN', details.isin],
+        ['CUSIP', details.cusip],
+        ['SEDOL', details.sedol],
+        ['Ticker', details.ticker],
+        ['Description', details.description],
+        ['Website', details.website],
+      ];
+
+      const itemsHtml = fields.map(([label, value]) =>
+        `<div class="company-item"><strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}</div>`
+      ).join('');
+
+      setStockDetailsMessage(`<div class="title">Stock Details for ${escapeHtml(details.name)}</div><div>${itemsHtml}</div>`);
+    }
+
+    function showStockChart(symbol) {
+      const chartBox = document.getElementById('stockChartBox');
+      const chartStatus = document.getElementById('stockChartStatus');
+      const chartTitle = document.getElementById('stockChartTitle');
+      const chartSvg = document.getElementById('stockChartSvg');
+      const chartMeta = document.getElementById('stockChartMeta');
+
+      chartBox.classList.remove('hidden');
+      chartStatus.textContent = 'Loading chart data...';
+      chartTitle.textContent = `Stock Price Chart for ${escapeHtml(symbol)}`;
+      chartSvg.innerHTML = '';
+      chartMeta.innerHTML = '';
+
+      fetch(`/api/stock-history?symbol=${encodeURIComponent(symbol)}`, {headers: {'Accept': 'application/json'}, redirect: 'follow'})
+        .then((response) => response.json())
+        .then((data) => {
+          if (!data.success || !Array.isArray(data.points)) {
+            chartStatus.textContent = 'Failed to load chart data.';
+            return;
+          }
+          renderStockChart(data.points);
+          chartStatus.textContent = '';
+        })
+        .catch((error) => {
+          chartStatus.textContent = 'Error loading chart data.';
+          console.error('Chart data error:', error);
         });
-        if (response.redirected || response.status === 302) {
-          window.location.href = '/login'; return;
-        }
-        const data = await response.json();
-        if (!response.ok || !data.success) {
-          setStockDetailsMessage(`<div class="title">${escapeHtml(symbol)}</div><div>${escapeHtml(data.message || 'Unable to load stock details.')}</div><button type="button" title="Refresh stock details" onclick="loadSelectedStock()" style="margin-top:10px;cursor:pointer;border:1px solid #2563eb;background:#2563eb;color:#fff;border-radius:6px;padding:5px 10px;font-weight:600">⟳ Refresh</button>`);
-          hideStockChart(); hideCompanyInfo(); return;
-        }
-        const hasChange = data.change !== null && data.change !== undefined && !Number.isNaN(Number(data.change));
-        const changeColor = hasChange && Number(data.change) >= 0 ? '#16836b' : '#dc2626';
-        const changePrefix = hasChange && Number(data.change) >= 0 ? '+' : '';
-        const changeText = hasChange ? `${changePrefix}${formatNumber(data.change)} (${changePrefix}${formatNumber(data.change_percent)}%)` : '-';
-        setStockDetailsMessage(
-          `<div class="title">${escapeHtml(data.name || data.symbol)} (${escapeHtml(data.symbol)}) <button type="button" title="Refresh stock details" onclick="loadSelectedStock()" style="margin-left:8px;cursor:pointer;border:1px solid #2563eb;background:#2563eb;color:#fff;border-radius:6px;padding:5px 10px;font-weight:600">⟳ Refresh</button></div>` +
-          `<table><thead><tr><th>Name</th><th>Type</th><th>Date</th><th>Open</th><th>Close</th><th>High</th><th>Low</th><th>Volume</th><th>Change</th></tr></thead>` +
-          `<tbody><tr><td>${escapeHtml(data.name || data.symbol)}</td><td>${escapeHtml(data.instrument_type || 'Stock')}</td>` +
-          `<td>${escapeHtml(data.latest_date)}</td><td>${formatNumber(data.open_price)}</td><td>${formatNumber(data.close_price)}</td>` +
-          `<td>${formatNumber(data.high_price)}</td><td>${formatNumber(data.low_price)}</td>` +
-          `<td>${data.volume === null || data.volume === undefined ? '-' : Number(data.volume).toLocaleString()}</td>` +
-          `<td style="color:${changeColor}">${changeText}</td></tr></tbody></table>`
-        );
-        await loadStockHistory();
-        await loadCompanyInfo(symbol);
-      } catch (error) {
-        setStockDetailsMessage('Unable to load stock details right now.');
-        hideStockChart(); hideCompanyInfo();
-      }
     }
   </script>
 </body>
 </html>
-
 '''

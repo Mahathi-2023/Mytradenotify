@@ -15,6 +15,7 @@ from India import M1000006 as IndiaM1000006
 from India import M1000005 as IndiaM1000005
 from US import M2000001 as USM2000001
 from US import M2000006 as USM2000006
+from Canada import M3000001 as CanadaM3000001
 from MSH100003 import ensure_admin, load_environment_file
 from MSH100004 import login_bp
 from MSH100008 import create_dashboard_blueprint
@@ -22,6 +23,7 @@ from MSH100008 import create_dashboard_blueprint
 ROOT_DIR = Path(__file__).resolve().parent
 INDIA_LOG_FILE = ROOT_DIR / 'India' / 'M1000009.log'
 US_LOG_FILE = ROOT_DIR / 'US' / 'M2000009.log'
+CANADA_LOG_FILE = ROOT_DIR / 'Canada' / 'M3000009.log'
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s [%(levelname)s] %(message)s',
@@ -80,6 +82,15 @@ def get_country_schedule(country):
             'close_hour': 15,
             'close_minute': 35,
         }
+    elif selected == 'CA':
+        return {
+            'country': 'CA',
+            'timezone': ZoneInfo('America/Toronto'),
+            'open_hour': 9,
+            'open_minute': 30,
+            'close_hour': 16,
+            'close_minute': 0,
+        }
     return {
         'country': 'US',
         'timezone': ZoneInfo('America/New_York'),
@@ -92,14 +103,18 @@ def get_country_schedule(country):
 
 def get_country_report_module(country):
     selected = str(country or 'US').upper()
-    return IndiaM1000001 if selected == 'IN' else USM2000001
+    if selected == 'IN':
+        return IndiaM1000001
+    if selected == 'CA':
+        return CanadaM3000001
+    return USM2000001
 
 
 def run_daily_jobs():
     persisted_state = load_service_state()
 
     # Send one startup report for each market if the laptop starts after/at its close window.
-    for startup_country in ('US', 'IN'):
+    for startup_country in ('US', 'CA', 'IN'):
         startup_schedule = get_country_schedule(startup_country)
         startup_now = datetime.now(startup_schedule['timezone'])
         startup_is_close_window = (
@@ -126,7 +141,7 @@ def run_daily_jobs():
 
     while service_status['running']:
         try:
-            for selected_country in ('US', 'IN'):
+            for selected_country in ('US', 'CA', 'IN'):
                 schedule = get_country_schedule(selected_country)
                 now = datetime.now(schedule['timezone'])
                 today_key = now.date().isoformat()
@@ -185,8 +200,8 @@ def run_live_alert_jobs():
             total_symbols = 0
             total_alerts = 0
 
-            for selected_country in ('US', 'IN'):
-                market_name = 'India' if selected_country == 'IN' else 'US'
+            for selected_country in ('US', 'CA', 'IN'):
+                market_name = 'India' if selected_country == 'IN' else 'US' if selected_country == 'US' else 'Canada'
                 country_module = get_country_report_module(selected_country)
                 stock_symbols = country_module.get_stock_symbols(selected_country)
                 alerts = []
@@ -215,7 +230,7 @@ def run_live_alert_jobs():
                 total_alerts += len(alerts)
 
             service_status['last_live_alert_check'] = check_time
-            logger.info('Live alert check completed: %d stock(s), %d unusual alert(s) across US and India.', total_symbols, total_alerts)
+            logger.info('Live alert check completed: %d stock(s), %d unusual alert(s) across US, Canada, and India.', total_symbols, total_alerts)
         except Exception as exc:
             service_status['last_error'] = f'{type(exc).__name__}: {exc}'
 
@@ -244,7 +259,7 @@ LOG_RETENTION_DAYS = 7
 def prune_old_log_entries():
     cutoff_date = (datetime.now() - timedelta(days=LOG_RETENTION_DAYS)).date()
 
-    for log_file in (INDIA_LOG_FILE, US_LOG_FILE):
+    for log_file in (INDIA_LOG_FILE, US_LOG_FILE, CANADA_LOG_FILE):
         if not log_file.exists():
             continue
 

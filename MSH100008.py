@@ -18,31 +18,26 @@ import yfinance as yf
 
 from MSH100004 import current_account, login_required
 from MSH100005 import DASHBOARD_TEMPLATE
-from India import M1000001 as IndiaMarket
-from India import M1000003 as IndiaEmail
-from India import M1000002 as IndiaMarketData
+from dashboard_countries import (
+    COUNTRIES,
+    feature_enabled,
+    get_country_config,
+    get_country_email_module,
+    get_country_market,
+    get_country_market_data,
+    get_country_report_module,
+    normalize_country,
+    validate_country_registry,
+)
 from India import M1000005 as IndiaUniverse
-from US import M2000001 as USMarketReport
-from US import M2000002 as USMarketData
-from US import M2000003 as USEmail
 from US import M2000005 as USMarket
+from Canada import M3000005 as CanadaUniverse
 
 
-def get_country_market(country):
-    return IndiaMarket if str(country or 'US').upper() == 'IN' else USMarketReport
-
-
-def get_country_market_data(country):
-    return IndiaMarketData if str(country or 'US').upper() == 'IN' else USMarketData
-
-
-def get_country_report_module(country):
-    return IndiaMarket if str(country or 'US').upper() == 'IN' else USMarketReport
-
-
-def get_country_email_module(country):
-    return IndiaEmail if str(country or 'US').upper() == 'IN' else USEmail
-
+# Fail early in development if a registered country is missing required configuration.
+_country_registry_errors = validate_country_registry()
+if _country_registry_errors:
+    raise RuntimeError('Invalid country registry: ' + '; '.join(_country_registry_errors))
 
 STATE_FILE = Path(__file__).resolve().parent / 'MSH100006.json'
 
@@ -112,10 +107,10 @@ def _fetch_category_market_row(record, force_refresh=False):
         if chart_result:
             timestamps = chart_result.get('timestamp') or []
             quote = ((chart_result.get('indicators', {}).get('quote') or [None])[0] or {})
+            closes = quote.get('close') or []
             opens = quote.get('open') or []
             highs = quote.get('high') or []
             lows = quote.get('low') or []
-            closes = quote.get('close') or []
             volumes = quote.get('volume') or []
             valid_indexes = [i for i in range(len(timestamps)) if i < len(closes) and closes[i] is not None]
 
@@ -123,9 +118,9 @@ def _fetch_category_market_row(record, force_refresh=False):
                 latest_index = valid_indexes[-1]
                 previous_index = valid_indexes[-2] if len(valid_indexes) > 1 else latest_index
                 close_price = float(closes[latest_index])
-                previous_close = float(closes[previous_index])
-                change = close_price - previous_close
-                change_percent = (change / previous_close * 100) if previous_close else 0.0
+                open_price = float(opens[latest_index]) if latest_index < len(opens) and opens[latest_index] is not None else close_price
+                change = close_price - open_price
+                change_percent = (change / open_price * 100) if open_price else 0.0
                 row = {
                     'symbol': symbol,
                     'name': record.get('name') or symbol,
@@ -142,20 +137,24 @@ def _fetch_category_market_row(record, force_refresh=False):
                 return row
 
         end_date = date.today()
-        history = get_stock_data(symbol, end_date - timedelta(days=10), end_date)
+        history = None
+        try:
+            history = yf.Ticker(symbol).history(period='10d', interval='1d')
+        except Exception:
+            history = None
         if history is not None and not history.empty:
             latest = history.iloc[-1]
+            open_price = float(latest['Open'])
             close_price = float(latest['Close'])
-            previous_close = float(history.iloc[-2]['Close']) if len(history) > 1 else close_price
-            change = close_price - previous_close
-            change_percent = (change / previous_close * 100) if previous_close else 0.0
+            change = close_price - open_price
+            change_percent = (change / open_price * 100) if open_price else 0.0
 
             row = {
                 'symbol': symbol,
                 'name': record.get('name') or symbol,
-                'latest_date': str(latest['Date']),
+                'latest_date': str(history.index[-1].date()),
                 'open_price': round(float(latest['Open']), 2),
-                'close_price': round(close_price, 2),
+                'close_price': round(float(latest['Close']), 2),
                 'high_price': round(float(latest['High']), 2),
                 'low_price': round(float(latest['Low']), 2),
                 'volume': int(float(latest['Volume'])) if float(latest['Volume']) == float(latest['Volume']) else None,
@@ -592,7 +591,11 @@ def create_dashboard_blueprint(service_status):
         return render_template_string(DASHBOARD_TEMPLATE,
             account_role=account.get('role') if account else 'user',
             account_name=account_name,
-            selected_country=service_status.get('selected_country') or 'US')
+            selected_country=service_status.get('selected_country') or 'US',
+            country_options=[
+                {'code': config.code, 'name': config.name}
+                for config in COUNTRIES.values()
+            ])
 
     @dashboard_bp.route('/api/status')
     @login_required
@@ -614,21 +617,19 @@ def create_dashboard_blueprint(service_status):
     @login_required
     def set_country():
         data = request.get_json(silent=True) or {}
-        country = str(data.get('country','')).upper()
-        if country not in {'US','IN'}:
-            return jsonify({'success':False,'message':'Choose United States or India.'}),400
-        country_name = 'United States' if country == 'US' else 'India'
-        service_status['selected_country'] = country
-        service_status['selected_country_name'] = country_name
+        country = normalize_country(data.get('country'), default='US')
+        if str(data.get('country', '')).strip().upper() not in COUNTRIES:
+            return jsonify({'success':False,'message':'Choose a supported country.'}),400
+        config = get_country_config(country)
+        service_status['selected_country'] = config.code
+        service_status['selected_country_name'] = config.name
         _persist_runtime_status(service_status)
-        return jsonify({'success':True,'country':country,'country_name':country_name})
+        return jsonify({'success':True,'country':config.code,'country_name':config.name,'currency':config.currency,'locale':config.locale,'timezone':config.timezone,'features':sorted(config.features)})
 
     @dashboard_bp.route('/api/stocks')
     @login_required
     def stocks():
-        country = str(request.args.get('country') or service_status.get('selected_country') or 'US').upper()
-        if country not in {'US', 'IN'}:
-            country = 'US'
+        country = normalize_country(request.args.get('country') or service_status.get('selected_country'), default='US')
         country_market = get_country_market(country)
         country_market_data = get_country_market_data(country)
         raw_symbols = country_market.get_stock_symbols(country)
@@ -640,12 +641,18 @@ def create_dashboard_blueprint(service_status):
                         name_lookup[record['symbol']] = record.get('name') or record['symbol']
             except Exception:
                 pass
+        elif country == 'CA':
+            try:
+                for record in CanadaUniverse.read_canada_universe():
+                    name_lookup[str(record.get('symbol') or '').strip().upper()] = record.get('name') or record['symbol']
+            except Exception:
+                pass
 
         symbols = [
             {
                 'symbol': str(symbol).strip().upper(),
-                'name': name_lookup.get(str(symbol).strip().upper()) or country_market.get_stock_name(str(symbol).strip().upper()),
-                'exchange': 'BSE' if str(symbol).upper().endswith('.BO') else 'NSE' if str(symbol).upper().endswith('.NS') else 'NASDAQ/NYSE',
+                'name': name_lookup.get(str(symbol).strip().upper()) or (str(symbol).strip().upper() if country == 'CA' else country_market.get_stock_name(str(symbol).strip().upper())),
+                'exchange': 'BSE' if str(symbol).upper().endswith('.BO') else 'NSE' if str(symbol).upper().endswith('.NS') else 'TSX Venture' if str(symbol).upper().endswith('.V') else 'TSX' if str(symbol).upper().endswith('.TO') else 'CSE' if str(symbol).upper().endswith('.CN') else 'NASDAQ/NYSE',
                 'instrument_type': 'Stock',
             }
             for symbol in raw_symbols
@@ -660,6 +667,8 @@ def create_dashboard_blueprint(service_status):
         nasdaq_category_options = []
         nyse_category_options = []
         nyse_american_category_options = []
+        canada_exchange_options = []
+        canada_category_options = {}
         if country == 'IN':
             try:
                 bse_universe = _get_bse_universe()
@@ -674,6 +683,13 @@ def create_dashboard_blueprint(service_status):
                 nse_categories = nse_universe['nse_categories']
             except Exception:
                 nse_category_options = list(NSE_FIXED_CATEGORIES)
+        elif country == 'CA':
+            canada_exchange_options = list(CanadaUniverse.CANADA_EXCHANGE_OPTIONS)
+            for exchange in canada_exchange_options:
+                try:
+                    canada_category_options[exchange] = CanadaUniverse.get_exchange_category_options(exchange)
+                except Exception:
+                    canada_category_options[exchange] = []
         else:
             us_exchange_options = list(USMarket.US_EXCHANGE_OPTIONS)
             try:
@@ -704,6 +720,8 @@ def create_dashboard_blueprint(service_status):
             'nasdaq_category_options': nasdaq_category_options,
             'nyse_category_options': nyse_category_options,
             'nyse_american_category_options': nyse_american_category_options,
+            'canada_exchange_options': canada_exchange_options,
+            'canada_category_options': canada_category_options,
         })
 
     @dashboard_bp.route('/api/bse-category-details')
@@ -767,7 +785,8 @@ def create_dashboard_blueprint(service_status):
             return jsonify({'success': False, 'message': 'Choose a stock symbol first.'}), 400
 
         chart_row = None
-        country = str(request.args.get('country') or service_status.get('selected_country') or 'US').upper()
+        country = normalize_country(request.args.get('country') or service_status.get('selected_country'), default='US')
+        country = str(country).upper()
         country_market = get_country_market(country)
         country_market_data = get_country_market_data(country)
 
@@ -781,17 +800,17 @@ def create_dashboard_blueprint(service_status):
                 timestamps = chart_result.get('timestamp') or []
                 quote = ((chart_result.get('indicators', {}).get('quote') or [None])[0] or {})
                 closes = quote.get('close') or []
+                opens = quote.get('open') or []
+                highs = quote.get('high') or []
+                lows = quote.get('low') or []
+                volumes = quote.get('volume') or []
                 valid_indexes = [i for i in range(len(timestamps)) if i < len(closes) and closes[i] is not None]
                 if valid_indexes:
                     latest_index = valid_indexes[-1]
                     previous_index = valid_indexes[-2] if len(valid_indexes) > 1 else latest_index
                     close_price = float(closes[latest_index])
-                    previous_close = float(closes[previous_index])
-                    opens = quote.get('open') or []
-                    highs = quote.get('high') or []
-                    lows = quote.get('low') or []
-                    volumes = quote.get('volume') or []
-                    change = close_price - previous_close
+                    open_price = float(opens[latest_index]) if latest_index < len(opens) and opens[latest_index] is not None else close_price
+                    change = close_price - open_price
                     chart_row = {
                         'latest_date': datetime.fromtimestamp(timestamps[latest_index]).strftime('%Y-%m-%d'),
                         'open_price': round(float(opens[latest_index]), 2) if latest_index < len(opens) and opens[latest_index] is not None else None,
@@ -800,7 +819,7 @@ def create_dashboard_blueprint(service_status):
                         'low_price': round(float(lows[latest_index]), 2) if latest_index < len(lows) and lows[latest_index] is not None else None,
                         'volume': int(float(volumes[latest_index])) if latest_index < len(volumes) and volumes[latest_index] is not None else None,
                         'change': round(change, 2),
-                        'change_percent': round((change / previous_close * 100) if previous_close else 0.0, 2),
+                        'change_percent': round((change / open_price * 100) if open_price else 0.0, 2),
                     }
         except Exception:
             chart_row = None
@@ -818,10 +837,10 @@ def create_dashboard_blueprint(service_status):
             return jsonify({'success': False, 'message': 'No recent stock data available.'}), 404
 
         latest = df.iloc[-1]
-        previous_close = float(df.iloc[-2]['Close']) if len(df) > 1 else float(latest['Open'])
+        open_price = float(latest['Open'])
         close_price = float(latest['Close'])
-        change = close_price - previous_close
-        change_percent = (change / previous_close) * 100 if previous_close else 0.0
+        change = close_price - open_price
+        change_percent = (change / open_price * 100) if open_price else 0.0
 
         return jsonify(
             {
@@ -963,7 +982,8 @@ def create_dashboard_blueprint(service_status):
         except Exception:
             pass
         if company_name == symbol:
-            country = str(request.args.get('country') or service_status.get('selected_country') or 'US').upper()
+            country = normalize_country(request.args.get('country') or service_status.get('selected_country'), default='US')
+            country = str(country).upper()
             country_market = get_country_market(country)
             company_name = country_market.get_stock_name(symbol)
 
@@ -1162,7 +1182,7 @@ def create_dashboard_blueprint(service_status):
         )
 
         try:
-            country = str(payload.get('country') or service_status.get('selected_country') or 'US').upper()
+            country = normalize_country(payload.get('country') or service_status.get('selected_country'), default='US')
             country_email = get_country_email_module(country)
             country_email.send_feedback_email(
                 feedback_text=email_body,
@@ -1175,6 +1195,8 @@ def create_dashboard_blueprint(service_status):
             return jsonify({'success': False, 'message': f'Unable to send feedback right now: {type(exc).__name__}'}), 500
 
     def _fetch_most_active_rows(country):
+        country = normalize_country(country)
+        country_market = get_country_market(country)
         now = time.time()
         cache = _most_active_cache.setdefault(country, {'loaded_at': 0, 'rows': []})
         if now - cache['loaded_at'] < MOST_ACTIVE_CACHE_TTL_SECONDS and cache['rows']:
@@ -1228,6 +1250,21 @@ def create_dashboard_blueprint(service_status):
             return jsonify({'success': True, 'exchange': exchange, 'category': category, 'count': len(records), 'records': records})
         except Exception as exc:
             return jsonify({'success': False, 'message': f'Unable to load {exchange or "US"} category: {type(exc).__name__}'}), 500
+
+    @dashboard_bp.route('/api/canada-exchange-category')
+    @login_required
+    def canada_exchange_category():
+        exchange = str(request.args.get('exchange', '')).strip()
+        category = str(request.args.get('category', '')).strip()
+        force_refresh = str(request.args.get('refresh', '')).strip().lower() in {'1', 'true', 'yes'}
+        try:
+            records = CanadaUniverse.get_exchange_category_records(exchange, category, force_refresh=force_refresh)
+            records = _fetch_category_market_rows(records, force_refresh=force_refresh)
+            if not records:
+                return jsonify({'success': False, 'message': f'No stocks are configured for {exchange} category: {category}'}), 404
+            return jsonify({'success': True, 'exchange': exchange, 'category': category, 'count': len(records), 'records': records})
+        except Exception as exc:
+            return jsonify({'success': False, 'message': f'Unable to load {exchange or "Canada"} category: {type(exc).__name__}'}), 500
 
     return dashboard_bp
 

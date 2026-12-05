@@ -257,8 +257,6 @@ class ReportLogicTests(unittest.TestCase):
                 pass
 
     def test_missing_smtp_credentials_raise_clear_error(self):
-        import M1000003
-
         original_password = os.environ.get('MYTRADE_NOTIFY_PASSWORD')
         original_sender = os.environ.get('MYTRADE_NOTIFY_SENDER_EMAIL')
         original_loader = M1000003.load_environment_file

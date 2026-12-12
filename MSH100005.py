@@ -292,6 +292,9 @@ DASHBOARD_TEMPLATE = r'''
       <label for="stockSymbol" style="font-weight:bold">Stocks:</label>
       <select id="stockSymbol" onchange="onPrimaryStockChange()"></select>
       <div id="stockActiveTooltip" class="chart-hover-tooltip hidden"></div>
+      <label for="etfSymbol" style="font-weight:bold">ETFs:</label>
+      <select id="etfSymbol" onchange="onEtfChange()"><option value="">Select ETF</option></select>
+      <div id="etfActiveTooltip" class="chart-hover-tooltip hidden"></div>
       <div id="bseRow" class="bse-row hidden">
         <label for="bseCategory" style="font-weight:bold">BSE:</label>
         <select id="bseCategory" onchange="onBseCategoryChange()"></select>
@@ -581,7 +584,7 @@ DASHBOARD_TEMPLATE = r'''
       const box = document.getElementById('companyInfoBox');
       const title = document.getElementById('companyInfoTitle');
       const grid = document.getElementById('companyInfoGrid');
-      title.textContent = `${data.symbol} Company Info`;
+      title.textContent = `${data.symbol} ${isEtfSelection() ? 'ETF Info' : 'Company Info'}`;
 
       const locationParts = [toText(data.city, ''), toText(data.state, ''), toText(data.country, '')].filter(Boolean);
       const location = locationParts.length ? locationParts.join(', ') : '-';
@@ -589,7 +592,7 @@ DASHBOARD_TEMPLATE = r'''
       const modelBadge = renderConfidenceBadge(data.business_model_confidence, data.business_model_confidence_reason);
 
       const fields = [
-        ['Stock/Company Name', toText(data.company_name)],
+        [isEtfSelection() ? 'ETF Name' : 'Stock/Company Name', toText(data.company_name)],
         ['Business Model', `${toText(data.business_model)} ${modelBadge}`],
         ['CEO', toText(data.ceo)],
         ['Sector', toText(data.sector)],
@@ -615,8 +618,7 @@ DASHBOARD_TEMPLATE = r'''
 
       const changeClass = (value) => {
         const numeric = Number(value);
-        if (!Number.isFinite(numeric) || numeric === 0) return 'stock-change-neutral';
-        return numeric > 0 ? 'stock-change-positive' : 'stock-change-negative';
+        return !Number.isFinite(numeric) || numeric === 0 ? 'stock-change-neutral' : numeric > 0 ? 'stock-change-positive' : 'stock-change-negative';
       };
 
       const itemsHtml = fields.map(([label, value]) => {
@@ -849,10 +851,15 @@ DASHBOARD_TEMPLATE = r'''
     }
 
     function getSelectedSymbol() {
+      const etfSelect = document.getElementById('etfSymbol');
+      if (etfSelect && etfSelect.value) return etfSelect.value;
       return document.getElementById('stockSymbol').value;
     }
 
     function onPrimaryStockChange() {
+      const etfSelect = document.getElementById('etfSymbol');
+      if (etfSelect) etfSelect.value = '';
+
       const categorySelect = document.getElementById('bseCategory');
       const nseCategorySelect = document.getElementById('nseCategory');
       const nasdaqCategorySelect = document.getElementById('nasdaqCategory');
@@ -888,7 +895,24 @@ DASHBOARD_TEMPLATE = r'''
       loadSelectedStock();
     }
 
+    function onEtfChange() {
+      const etfSelect = document.getElementById('etfSymbol');
+      const primarySelect = document.getElementById('stockSymbol');
+      if (primarySelect) primarySelect.value = '';
+
+      const categoryIds = ['bseCategory','nseCategory','nasdaqCategory','nyseCategory','nyseAmericanCategory','tsxCategory','tsxVentureCategory','cseCategory'];
+      categoryIds.forEach((id) => { const select = document.getElementById(id); if (select) select.value = ''; });
+
+      if (!etfSelect || !etfSelect.value) {
+        hideStockDetails(); hideStockChart(); hideCompanyInfo();
+        return;
+      }
+      loadSelectedStock();
+    }
+
     function onBseCategoryChange() {
+      clearEtfSelection();
+
       const categorySelect = document.getElementById('bseCategory');
       const category = categorySelect ? categorySelect.value : '';
 
@@ -924,10 +948,12 @@ DASHBOARD_TEMPLATE = r'''
         return;
       }
       activeCategoryExchange = 'bse';
-      loadBseCategoryDetails(category, true);
+      loadBseCategoryDetails(category, false);
     }
 
     function onNseCategoryChange() {
+      clearEtfSelection();
+
       const categorySelect = document.getElementById('nseCategory');
       const category = categorySelect ? categorySelect.value : '';
 
@@ -959,10 +985,12 @@ DASHBOARD_TEMPLATE = r'''
         hideStockDetails(); hideStockChart(); hideCompanyInfo(); return;
       }
       activeCategoryExchange = 'nse';
-      loadNseCategoryDetails(category, true);
+      loadNseCategoryDetails(category, false);
     }
 
     async function onUsExchangeCategoryChange(exchange) {
+      clearEtfSelection();
+
       const primarySelect = document.getElementById('stockSymbol');
       const bseSelect = document.getElementById('bseCategory');
       const nseSelect = document.getElementById('nseCategory');
@@ -1008,7 +1036,7 @@ DASHBOARD_TEMPLATE = r'''
 
         const records = data.records.slice().sort((a,b) => String(a.name || a.symbol).localeCompare(String(b.name || b.symbol), undefined, {numeric:true,sensitivity:'base'}));
         if (primarySelect) {
-          primarySelect.innerHTML = '<option value="">Select Stock/ETF</option>' + records.map((item) =>
+          primarySelect.innerHTML = '<option value="">Select Stock</option>' + records.map((item) =>
             `<option value="${escapeHtml(item.symbol)}">${escapeHtml(item.name || item.symbol)} (${escapeHtml(item.symbol)})</option>`
           ).join('');
         }
@@ -1068,6 +1096,68 @@ DASHBOARD_TEMPLATE = r'''
       } catch (error) {
         setStockDetailsMessage(`Unable to refresh ${escapeHtml(exchange)} ${escapeHtml(category)} stocks right now.`);
       }
+    }
+
+    async function loadIndiaCategoryDetails(exchange, category, forceRefresh = false) {
+      const primarySelect = document.getElementById('stockSymbol');
+      hideStockDetails(); hideStockChart(); hideCompanyInfo();
+      if (primarySelect) primarySelect.innerHTML = '<option value="">Loading category stocks...</option>';
+
+      const endpoint = exchange === 'BSE' ? '/api/bse-category-details' : '/api/nse-category-details';
+      try {
+        const response = await fetch(`${endpoint}?category=${encodeURIComponent(category)}${forceRefresh ? '&refresh=true' : ''}`, {redirect:'follow'});
+        const data = await response.json();
+        if (!response.ok || !data.success || !Array.isArray(data.rows)) {
+          if (primarySelect) primarySelect.innerHTML = '<option value="">Unable to load stocks</option>';
+          setStockDetailsMessage(data.message || `Unable to load ${exchange} ${category} stocks.`);
+          return;
+        }
+
+        const records = data.rows.slice().sort((a,b) => String(a.name || a.symbol).localeCompare(String(b.name || b.symbol), undefined, {numeric:true,sensitivity:'base'}));
+        if (primarySelect) {
+          primarySelect.innerHTML = '<option value="">Select Stock</option>' + records.map((item) =>
+            `<option value="${escapeHtml(item.symbol)}">${escapeHtml(item.name || item.symbol)} (${escapeHtml(item.symbol)})</option>`
+          ).join('');
+        }
+
+        const tableRows = records.map((item) => {
+          const hasChange = item.change_percent !== null && item.change_percent !== undefined && !Number.isNaN(Number(item.change_percent));
+          const changeText = hasChange ? `${Number(item.change_percent) >= 0 ? '+' : ''}${formatNumber(item.change_percent)}%` : '-';
+          const changeColor = hasChange && Number(item.change_percent) >= 0 ? '#16836b' : '#dc2626';
+          const volumeText = item.volume === null || item.volume === undefined ? '-' : Number(item.volume).toLocaleString();
+          return `<tr><td>${escapeHtml(item.name || item.symbol)}</td><td>${formatNumber(item.open_price)}</td><td>${formatNumber(item.close_price)}</td><td>${formatNumber(item.high_price)}</td><td>${formatNumber(item.low_price)}</td><td>${volumeText}</td><td style="color:${changeColor}">${changeText}</td></tr>`;
+        }).join('');
+
+        const unavailableRows = records.filter((item) =>
+          item.open_price === null && item.close_price === null && item.high_price === null && item.low_price === null && item.volume === null
+        );
+        const unavailableNote = unavailableRows.length
+          ? `<div style="margin-top:10px;color:#7c2d12;font-size:12px"><strong>Note:</strong> Data is unavailable for ${unavailableRows.map((item) => escapeHtml(item.name || item.symbol)).join(', ')}. This may be due to a newly listed, suspended, delisted, or incorrectly mapped ticker.</div>`
+          : '';
+        const exchangeLabel = exchange === 'BSE' ? 'BSE' : 'NSE';
+        setStockDetailsMessage(
+          `<div class="title">${exchangeLabel} Category: ${escapeHtml(category)} (${records.length} stocks) <button type="button" title="Refresh live market details" aria-label="Refresh ${exchangeLabel} category" onclick="onIndiaCategoryRefresh('${exchangeLabel}','${encodeURIComponent(category)}')" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;cursor:pointer;border:1px solid #2563eb;background:#eff6ff;color:#2563eb;border-radius:50%;font-size:18px;line-height:1;flex:none">↻</button></div>` +
+          `<table><thead><tr><th>Name</th><th>Open</th><th>Close</th><th>High</th><th>Low</th><th>Volume</th><th>Change %</th></tr></thead><tbody>${tableRows}</tbody></table>` +
+          unavailableNote
+        );
+      } catch (error) {
+        if (primarySelect) primarySelect.innerHTML = '<option value="">Unable to load stocks</option>';
+        setStockDetailsMessage(`Unable to load ${exchange} ${category} stocks.`);
+      }
+    }
+
+    async function loadBseCategoryDetails(category, forceRefresh = false) {
+      await loadIndiaCategoryDetails('BSE', category, forceRefresh);
+    }
+
+    async function loadNseCategoryDetails(category, forceRefresh = false) {
+      await loadIndiaCategoryDetails('NSE', category, forceRefresh);
+    }
+
+    async function onIndiaCategoryRefresh(exchange, encodedCategory) {
+      const category = decodeURIComponent(encodedCategory);
+      setStockDetailsMessage('Refreshing live market details...');
+      await loadIndiaCategoryDetails(exchange, category, true);
     }
     function updateFeedbackState() {
       const textArea = document.getElementById('feedbackText');
@@ -1172,7 +1262,7 @@ DASHBOARD_TEMPLATE = r'''
         }
         const sortedSymbols = data.symbols.map((item) => typeof item === 'string' ? {symbol:item,name:item} : item)
           .sort((a,b) => String(a.name || a.symbol).localeCompare(String(b.name || b.symbol), undefined, {numeric:true,sensitivity:'base'}));
-        select.innerHTML = '<option value="">Select Stock/ETF</option>' + sortedSymbols.map((item) =>
+        select.innerHTML = '<option value="">Select Stock</option>' + sortedSymbols.map((item) =>
           `<option value="${escapeHtml(item.symbol)}">${escapeHtml(item.name || item.symbol)} (${escapeHtml(item.symbol)})</option>`
         ).join('');
 
@@ -1207,6 +1297,25 @@ DASHBOARD_TEMPLATE = r'''
       }
     }
 
+    async function loadEtfs(country) {
+      const select = document.getElementById('etfSymbol');
+      if (!select) return;
+      select.value = '';
+      try {
+        const response = await fetch(`/api/etfs?country=${encodeURIComponent(country)}`, {redirect:'follow'});
+        const data = await response.json();
+        if (!response.ok || !data.success || !Array.isArray(data.etfs)) {
+          select.innerHTML = '<option value="">No ETFs available</option>';
+          return;
+        }
+        select.innerHTML = '<option value="">Select ETF</option>' + data.etfs.map((item) =>
+          `<option value="${escapeHtml(item.symbol)}">${escapeHtml(item.name || item.symbol)} (${escapeHtml(item.symbol)})</option>`
+        ).join('');
+      } catch (error) {
+        select.innerHTML = '<option value="">Unable to load ETFs</option>';
+      }
+    }
+
     function setCountry(country) {
       const countrySelect = document.getElementById('country');
       if (countrySelect) countrySelect.value = country;
@@ -1231,6 +1340,7 @@ DASHBOARD_TEMPLATE = r'''
       hideStockDetails(); hideStockChart(); hideCompanyInfo();
       fetch('/api/country', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country})}).catch(() => {});
       loadStocks(country);
+      loadEtfs(country);
     }
     function initDashboard() {
       window.onload = null;
@@ -1261,6 +1371,14 @@ DASHBOARD_TEMPLATE = r'''
         stockSelect.addEventListener('focus', showMostActiveTooltip);
         stockSelect.addEventListener('blur', hideMostActiveTooltip);
       }
+
+      const etfSelect = document.getElementById('etfSymbol');
+      if (etfSelect) {
+        etfSelect.addEventListener('mouseenter', showMostActiveEtfTooltip);
+        etfSelect.addEventListener('mouseleave', hideMostActiveEtfTooltip);
+        etfSelect.addEventListener('focus', showMostActiveEtfTooltip);
+        etfSelect.addEventListener('blur', hideMostActiveEtfTooltip);
+      }
     }
 
     window.addEventListener('DOMContentLoaded', initDashboard);
@@ -1283,6 +1401,24 @@ DASHBOARD_TEMPLATE = r'''
       if (tooltip) tooltip.classList.add('hidden');
     }
 
+    function showMostActiveEtfTooltip() {
+      const select = document.getElementById('etfSymbol');
+      const tooltip = document.getElementById('etfActiveTooltip');
+      if (!select || !tooltip) return;
+
+     
+      tooltip.textContent = 'Most active ETFs';
+      tooltip.classList.remove('hidden');
+      const rect = select.getBoundingClientRect();
+      tooltip.style.left = `${rect.left}px`;
+      tooltip.style.top = `${rect.bottom + 6}px`;
+    }
+
+    function hideMostActiveEtfTooltip() {
+      const tooltip = document.getElementById('etfActiveTooltip');
+      if (tooltip) tooltip.classList.add('hidden');
+    }
+
     function categorySortValue(item, key) {
       if (key === 'name') return String(item.name || '').trim().toLowerCase();
       if (key === 'date') return String(item.latest_date || '').trim();
@@ -1298,7 +1434,7 @@ DASHBOARD_TEMPLATE = r'''
     function sortCategoryTable(category, key, isNumeric = false) {
       const state = categoryTableState[category];
       if (!state || !Array.isArray(state.rows)) return;
-      state.sortDirection = state.sortKey === key ? (state.sortDirection === 'asc' ? 'desc' : 'asc') : 'asc';
+                state.sortDirection = state.sortKey === key ? (state.sortDirection === 'asc' ? 'desc' : 'asc') : 'asc';
       state.sortKey = key;
       const direction = state.sortDirection === 'asc' ? 1 : -1;
       state.rows.sort((a, b) => {
@@ -1324,6 +1460,11 @@ DASHBOARD_TEMPLATE = r'''
     }
 
     function sortIndiaCategoryTable(stateKey, key, isNumeric = false) {
+
+
+
+
+
       return sortCategoryTable(stateKey, key, isNumeric);
     }
 
@@ -1377,7 +1518,7 @@ DASHBOARD_TEMPLATE = r'''
             : '';
           return `<div class="company-item"><strong>${escapeHtml(label)}:</strong> <span class="${changeClass}">${escapeHtml(value == null || value === '' ? '-' : value)}</span></div>`;
         }).join('');
-        setStockDetailsMessage(`<div class="title">Stock Details for ${escapeHtml(details.name || details.symbol)}</div><div class="stock-grid">${itemsHtml}</div>`);
+        setStockDetailsMessage(`<div class="title">${isEtfSelection() ? 'ETF Details for' : 'Stock Details for'} ${escapeHtml(details.name || details.symbol)}</div><div class="stock-grid">${itemsHtml}</div>`);
       } catch (error) {
         setStockDetailsMessage('Stock details are temporarily unavailable.');
       }
@@ -1391,7 +1532,7 @@ DASHBOARD_TEMPLATE = r'''
       const chartMeta = document.getElementById('stockChartMeta');
       chartBox.classList.remove('hidden');
       chartStatus.textContent = 'Loading chart data...';
-      chartTitle.textContent = `Stock Price Chart for ${escapeHtml(symbol)}`;
+      chartTitle.textContent = `${isEtfSelection() ? 'ETF Price Chart for' : 'Stock Price Chart for'} ${escapeHtml(symbol)}`;
       chartSvg.innerHTML = '';
       chartMeta.innerHTML = '';
       fetch(`/api/stock-history?symbol=${encodeURIComponent(symbol)}`, {headers: {'Accept':'application/json'}, redirect:'follow'})
@@ -1405,6 +1546,8 @@ DASHBOARD_TEMPLATE = r'''
     }
 
     async function onCanadaExchangeCategoryChange(exchange, forceRefresh = false) {
+      clearEtfSelection();
+
       const primarySelect = document.getElementById('stockSymbol');
       const tsxSelect = document.getElementById('tsxCategory');
       const tsxVentureSelect = document.getElementById('tsxVentureCategory');
@@ -1429,7 +1572,7 @@ DASHBOARD_TEMPLATE = r'''
         }
         const records = data.records.slice().sort((a,b) => String(a.name || a.symbol).localeCompare(String(b.name || b.symbol), undefined, {numeric:true,sensitivity:'base'}));
         categoryTableState.canada = {category, exchange, rows: records, sortKey: null, sortDirection: 'asc'};
-        if (primarySelect) primarySelect.innerHTML = '<option value="">Select Stock/ETF</option>' + records.map((item) =>
+        if (primarySelect) primarySelect.innerHTML = '<option value="">Select Stock</option>' + records.map((item) =>
           `<option value="${escapeHtml(item.symbol)}">${escapeHtml(item.name || item.symbol)} (${escapeHtml(item.symbol)})</option>`
         ).join('');
         const tableRows = records.map((item) => {
@@ -1471,6 +1614,16 @@ DASHBOARD_TEMPLATE = r'''
         onCanadaExchangeCategoryChange(refreshButton.dataset.exchange, true);
       }
     });
+
+    function clearEtfSelection() {
+      const etfSelect = document.getElementById('etfSymbol');
+      if (etfSelect) etfSelect.value = '';
+    }
+
+    function isEtfSelection() {
+      const etfSelect = document.getElementById('etfSymbol');
+      return Boolean(etfSelect && etfSelect.value);
+    }
   </script>
 </body>
 </html>

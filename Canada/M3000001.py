@@ -1,11 +1,16 @@
 import contextlib
 import io
+from calendar import monthrange
+from datetime import date, timedelta
 from functools import lru_cache
 from pathlib import Path
 
 import yfinance as yf
 
+from US.M2000002 import save_stock_csv
+from US.M2000007 import build_alert_html, build_intraday_alert_html, detect_unusual_movement
 from .M3000002 import get_intraday_stock_data, get_stock_data
+from .M3000003 import send_alert_email, send_stock_report_email
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -84,19 +89,166 @@ def build_intraday_alert_html(alerts):
     return '<html><body><h2>Canada Live Unusual Stock Movement Alert</h2><table border="1" cellpadding="8"><thead><tr><th>Stock</th><th>Movement</th><th>Timestamp</th><th>Previous Close</th><th>Latest Close</th><th>Change</th></tr></thead><tbody>' + ''.join(rows) + '</tbody></table></body></html>'
 
 
-def send_alert_email(html=None, receiver_email=None, subject='Canada Unusual Stock Movement Alert', **kwargs):
-    return False
+def build_summary_row(stock_symbol, df):
+    if df is None or df.empty:
+        return None
+    summary = df.iloc[[0, -1]].copy()
+    start_open = float(summary.iloc[0]['Open'])
+    end_close = float(summary.iloc[-1]['Close'])
+    difference = end_close - start_open
+    percentage_change = (difference / start_open * 100) if start_open else 0.0
+    trend = 'Profit' if difference > 0 else 'Loss' if difference < 0 else 'No Change'
+    return {
+        'Stock': get_stock_name(stock_symbol),
+        'Type': get_instrument_type(stock_symbol),
+        'Start Date': str(summary.iloc[0]['Date']),
+        'Start Price': round(start_open, 2),
+        'End Date': str(summary.iloc[-1]['Date']),
+        'End Price': round(end_close, 2),
+        'Difference': round(difference, 2),
+        'Trend': trend,
+        'Percentage Change': f'{percentage_change:+.2f}%',
+    }
 
 
-def run_report(report_type='day', stock_symbols=None, force_month=False, market_country='CA'):
-    if stock_symbols is None:
-        stock_symbols = get_stock_symbols(market_country)
-    return {'success': True, 'alert_sent': False, 'report_sent': False, 'market_country': 'CA'}
+def get_latest_trading_date(stock_symbols=None):
+    symbols = stock_symbols or get_stock_symbols()
+    candidate_end = date.today()
+    candidate_start = candidate_end - timedelta(days=14)
+    for symbol in symbols:
+        df = get_stock_data(symbol, candidate_start, candidate_end)
+        if df is not None and not df.empty:
+            dates = sorted({str(value)[:10] for value in df['Date'].tolist()})
+            if dates:
+                parsed = date.fromisoformat(dates[-1])
+                if parsed <= candidate_end:
+                    return parsed
+    latest = candidate_end
+    while latest.weekday() >= 5:
+        latest -= timedelta(days=1)
+    return latest
+
+
+def collect_rows_for_period(stock_symbols, start_date, end_date):
+    rows = []
+    for symbol in stock_symbols:
+        df = get_stock_data(symbol, start_date, end_date)
+        if df is None or df.empty:
+            continue
+        row = build_summary_row(symbol, df)
+        if row:
+            row['DT'] = start_date.strftime('%Y-%m-%d') if start_date == end_date else f"{start_date.strftime('%Y-%m-%d')} to {end_date.strftime('%Y-%m-%d')}"
+            rows.append(row)
+    return rows
+
+
+def build_report_files(rows, file_prefix=''):
+    profit_rows = sorted([row for row in rows if row['Trend'] == 'Profit'], key=lambda row: float(row['Percentage Change'].replace('%', '')), reverse=True)
+    loss_rows = sorted([row for row in rows if row['Trend'] == 'Loss'], key=lambda row: abs(float(row['Percentage Change'].replace('%', ''))), reverse=True)
+    files = []
+    prefix = f'{file_prefix}_' if file_prefix else ''
+    if profit_rows:
+        files.append(save_stock_csv(profit_rows, f'{prefix}profit_report.csv'))
+    if loss_rows:
+        files.append(save_stock_csv(loss_rows, f'{prefix}loss_report.csv'))
+    return files
 
 
 def run_alert(stock_symbols=None, period='month', send_no_activity_email=False, market_country='CA', **kwargs):
+    stock_symbols = stock_symbols or get_stock_symbols(market_country)
+    receiver_emails = get_receiver_emails()
+    today = kwargs.get('reference_date') if kwargs.get('reference_date') else date.today()
+    normalized_period = str(period).strip().lower()
+    start_date = today if normalized_period == 'day' else today - timedelta(days=29)
+    alerts = []
+
+    for symbol in stock_symbols:
+        df = get_stock_data(symbol, start_date, today)
+        if df is None or df.empty:
+            continue
+        alert = detect_unusual_movement(symbol, df, get_stock_name=get_stock_name, get_instrument_type=get_instrument_type)
+        if alert:
+            alerts.append(alert)
+
+    if alerts:
+        send_alert_email(
+            html=build_alert_html(alerts, date_range='today' if normalized_period == 'day' else 'the past 30 days'),
+            receiver_email=receiver_emails,
+            subject='ATTENTION: Canada Unusual Stock Movement Alert',
+        )
+        return True
+
+    if send_no_activity_email:
+        send_alert_email(
+            html=(
+                '<html><body style="font-family:Arial,sans-serif;color:#172033">'
+                '<h2 style="text-align:center;color:#166534">Canada Unusual Stock Movement Alert</h2>'
+                '<p>No unusual stock movements were detected in this period.</p></body></html>'
+            ),
+            receiver_email=receiver_emails,
+            subject='Canada Unusual Stock Movement Alert',
+        )
+        return True
     return False
 
 
 def run_intraday_alerts(stock_symbols=None):
-    return False
+    stock_symbols = stock_symbols or get_stock_symbols()
+    receiver_emails = get_receiver_emails()
+    alerts = []
+    for symbol in stock_symbols:
+        df = get_intraday_stock_data(symbol, interval='5m')
+        alert = detect_intraday_alert(symbol, df)
+        if alert:
+            alerts.append(alert)
+
+    if not alerts:
+        return False
+    send_alert_email(
+        html=build_intraday_alert_html(alerts),
+        receiver_email=receiver_emails,
+        subject='URGENT: Canada Live Unusual Stock Movement Alert',
+    )
+    return True
+
+
+def run_report(report_type='day', stock_symbols=None, force_month=False, market_country='CA'):
+    stock_symbols = stock_symbols or get_stock_symbols(market_country)
+    receiver_emails = get_receiver_emails()
+    today = date.today()
+    report_type = str(report_type).strip().lower()
+
+    if report_type in {'day', 'daily'}:
+        report_date = get_latest_trading_date(stock_symbols)
+        rows = collect_rows_for_period(stock_symbols, report_date, report_date)
+        report_files = build_report_files(rows, file_prefix='daily')
+        alert_sent = run_alert(stock_symbols=stock_symbols, period='month', send_no_activity_email=True, market_country='CA', reference_date=report_date)
+
+        if report_files:
+            send_stock_report_email(
+                file_paths=report_files,
+                receiver_email=receiver_emails,
+                subject='Canada Daily Profit and Loss Stocks Report',
+                report_date=report_date,
+            )
+            return {'report_sent': True, 'alert_sent': alert_sent, 'market_country': 'CA'}
+        return {'report_sent': False, 'alert_sent': alert_sent, 'market_country': 'CA'}
+
+    if report_type in {'month', 'monthly'}:
+        last_day = monthrange(today.year, today.month)[1]
+        if today.day != last_day and not force_month:
+            return {'report_sent': False, 'alert_sent': False, 'market_country': 'CA'}
+        start_date = date(today.year, today.month, 1)
+        rows = collect_rows_for_period(stock_symbols, start_date, today)
+        report_files = build_report_files(rows, file_prefix='monthly')
+        if report_files:
+            send_stock_report_email(
+                file_paths=report_files,
+                receiver_email=receiver_emails,
+                subject='Canada Monthly Profit and Loss Stocks Report',
+                report_date=today,
+            )
+            return {'report_sent': True, 'alert_sent': False, 'market_country': 'CA'}
+        return {'report_sent': False, 'alert_sent': False, 'market_country': 'CA'}
+
+    raise ValueError("report_type must be 'day' or 'month'")

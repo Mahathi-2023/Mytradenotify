@@ -114,6 +114,13 @@ def _download_nse_fallback_rows():
 
 
 def _atomic_write_symbols(path, symbols):
+    etf_file = BASE_DIR / 'ETF_IN.txt'
+    etf_symbols = {
+        line.strip().upper() for line in etf_file.read_text(encoding='utf-8').splitlines()
+        if line.strip() and not line.strip().startswith('#')
+    } if etf_file.exists() else set()
+    symbols = [symbol for symbol in symbols if str(symbol).strip().upper() not in etf_symbols]
+
     cleaned = _normalize_stock_symbols(symbols)
     if len(cleaned) < 10:
         raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 10 are required.')

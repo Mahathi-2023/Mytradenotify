@@ -10,6 +10,7 @@ import yfinance as yf
 
 BASE_DIR = Path(__file__).resolve().parent
 US_FILE = BASE_DIR / 'Stock_US.txt'
+ETF_FILE = BASE_DIR / 'ETF_US.txt'
 logger = logging.getLogger('USMostActive')
 _handler = logging.FileHandler(BASE_DIR / 'M2000009.log', encoding='utf-8')
 _handler.setFormatter(logging.Formatter('%(asctime)s [%(levelname)s] %(message)s', datefmt='%Y-%m-%d %H:%M:%S'))
@@ -42,6 +43,13 @@ def _fetch_us_most_active(limit=100):
 
 
 def _atomic_write_symbols(path, symbols):
+    etf_file = BASE_DIR / 'ETF_US.txt'
+    etf_symbols = {
+        line.strip().upper() for line in etf_file.read_text(encoding='utf-8').splitlines()
+        if line.strip() and not line.strip().startswith('#')
+    } if etf_file.exists() else set()
+    symbols = [symbol for symbol in symbols if str(symbol).strip().upper() not in etf_symbols]
+
     cleaned = _normalize_stock_symbols(symbols)
     if len(cleaned) < 50:
         raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')

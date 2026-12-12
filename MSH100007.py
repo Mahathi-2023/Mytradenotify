@@ -16,9 +16,13 @@ from India import M1000005 as IndiaM1000005
 from US import M2000001 as USM2000001
 from US import M2000006 as USM2000006
 from Canada import M3000001 as CanadaM3000001
+from Canada import M3000006 as CanadaM3000006
 from MSH100003 import ensure_admin, load_environment_file
 from MSH100004 import login_bp
 from MSH100008 import create_dashboard_blueprint
+from India import M1000010 as IndiaM1000010
+from US import M2000010 as USM2000010
+from Canada import M3000010 as CanadaM3000010
 
 ROOT_DIR = Path(__file__).resolve().parent
 INDIA_LOG_FILE = ROOT_DIR / 'India' / 'M1000009.log'
@@ -244,13 +248,21 @@ def start_background_services():
     active_thread = threading.Thread(target=IndiaM1000006.run_daily_most_active_updates, kwargs={'limit': 100}, daemon=True, name='india-most-active-daily-updater')
     universe_thread = threading.Thread(target=IndiaM1000005.run_daily_universe_refresh, daemon=True, name='india-universe-workbook-updater')
     us_active_thread = threading.Thread(target=USM2000006.run_daily_most_active_updates, kwargs={'limit': 100}, daemon=True, name='us-most-active-daily-updater')
+    ca_active_thread = threading.Thread(target=CanadaM3000006.run_daily_most_active_updates, kwargs={'limit': 100}, daemon=True, name='ca-most-active-daily-updater')
+    us_etf_thread = threading.Thread(target=USM2000010.run_daily_etf_updates, kwargs={'limit': 100}, daemon=True, name='us-etf-daily-updater')
+    india_etf_thread = threading.Thread(target=IndiaM1000010.run_daily_etf_updates, kwargs={'limit': 100}, daemon=True, name='india-etf-daily-updater')
+    ca_etf_thread = threading.Thread(target=CanadaM3000010.run_daily_etf_updates, kwargs={'limit': 100}, daemon=True, name='ca-etf-daily-updater')
     daily_thread.start()
     live_thread.start()
     maintenance_thread.start()
     active_thread.start()
     universe_thread.start()
     us_active_thread.start()
-    logger.info('Background schedulers started: daily, live-alert, log-maintenance, most-active-daily-updater, india-universe-workbook-updater, and us-most-active-daily-updater.')
+    ca_active_thread.start()
+    us_etf_thread.start()
+    india_etf_thread.start()
+    ca_etf_thread.start()
+    logger.info('Background schedulers started: daily, live-alert, log-maintenance, most-active-daily-updater, india-universe-workbook-updater, us-most-active-daily-updater, ca-most-active-daily-updater, us-etf-daily-updater, india-etf-daily-updater, and ca-etf-daily-updater.')
 
 
 LOG_RETENTION_DAYS = 7

@@ -90,13 +90,12 @@ def _fetch_category_market_row(record, force_refresh=False):
         return row
 
     try:
-        time.sleep((sum(map(ord, symbol)) % 7) * 0.08)
         chart_payload = None
         for chart_host in ('query1.finance.yahoo.com', 'query2.finance.yahoo.com'):
             chart_url = f'https://{chart_host}/v8/finance/chart/{urllib.parse.quote(symbol, safe="")}?range=5d&interval=1d'
             chart_request = urllib.request.Request(chart_url, headers={'User-Agent': 'Mozilla/5.0', 'Accept': 'application/json'})
             try:
-                with urllib.request.urlopen(chart_request, timeout=15) as chart_response:
+                with urllib.request.urlopen(chart_request, timeout=8) as chart_response:
                     chart_payload = json.loads(chart_response.read().decode('utf-8'))
                 if chart_payload:
                     break
@@ -105,6 +104,11 @@ def _fetch_category_market_row(record, force_refresh=False):
 
         chart_result = ((chart_payload or {}).get('chart', {}).get('result') or [None])[0]
         if chart_result:
+            chart_meta = chart_result.get('meta') or {}
+            chart_name = str(chart_meta.get('longName') or chart_meta.get('shortName') or '').strip()
+            if chart_name and chart_name.upper() != symbol:
+                record = dict(record, name=chart_name)
+
             timestamps = chart_result.get('timestamp') or []
             quote = ((chart_result.get('indicators', {}).get('quote') or [None])[0] or {})
             closes = quote.get('close') or []
@@ -181,7 +185,7 @@ def _fetch_category_market_row(record, force_refresh=False):
 
 
 def _fetch_category_market_rows(category_records, force_refresh=False):
-    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as executor:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as executor:
         rows = list(executor.map(lambda record: _fetch_category_market_row(record, force_refresh), category_records))
     return [row for row in rows if row]
 
@@ -389,9 +393,18 @@ def _download_bse_universe_rows():
 
 
 def _build_bse_universe_cache(records):
+    etf_symbols = _read_etf_symbols('IN')
     categories = {}
     symbols = []
+    stock_records = []
     for record in records:
+        symbol = str(record.get('symbol') or '').strip().upper()
+        name = str(record.get('name') or '').strip()
+        if symbol in etf_symbols or _is_etf_record(record, 'IN', symbol):
+            continue
+        stock_records.append(record)
+
+    for record in stock_records:
         category = _derive_bse_category_from_name(record.get('name'), record.get('ticker'))
         categories.setdefault(category, []).append(record)
         symbols.append(record.get('symbol'))
@@ -632,13 +645,23 @@ def create_dashboard_blueprint(service_status):
         country = normalize_country(request.args.get('country') or service_status.get('selected_country'), default='US')
         country_market = get_country_market(country)
         country_market_data = get_country_market_data(country)
-        raw_symbols = country_market.get_stock_symbols(country)
+        raw_symbols = [
+            symbol for symbol in country_market.get_stock_symbols(country)
+            if not _is_etf_record({'symbol': symbol}, country, symbol)
+        ]
         name_lookup = {}
         if country == 'IN':
             try:
                 for exchange in ('NSE', 'BSE'):
                     for record in IndiaUniverse.read_universe_records(exchange):
                         name_lookup[record['symbol']] = record.get('name') or record['symbol']
+            except Exception:
+                pass
+        elif country == 'US':
+            try:
+                for record in USMarket.read_us_universe():
+                    if str(record.get('instrument_type') or '').strip().upper() not in {'ETF', 'ETP'}:
+                        name_lookup[str(record.get('symbol') or '').strip().upper()] = record.get('name') or record['symbol']
             except Exception:
                 pass
         elif country == 'CA':
@@ -1266,11 +1289,47 @@ def create_dashboard_blueprint(service_status):
         except Exception as exc:
             return jsonify({'success': False, 'message': f'Unable to load {exchange or "Canada"} category: {type(exc).__name__}'}), 500
 
+    @dashboard_bp.route('/api/etfs')
+    @login_required
+    def etfs():
+        country = normalize_country(request.args.get('country') or service_status.get('selected_country'), default='US')
+        country_market = get_country_market(country)
+        folder = {'US': 'US', 'IN': 'India', 'CA': 'Canada'}[country]
+        file_name = {'US': 'ETF_US.txt', 'IN': 'ETF_IN.txt', 'CA': 'ETF_CA.txt'}[country]
+        path = ROOT_DIR / folder / file_name
+        symbols = []
+        if path.exists():
+            symbols = [line.strip().upper() for line in path.read_text(encoding='utf-8').splitlines() if line.strip() and not line.strip().startswith('#')]
+
+        stock_symbols = _read_stock_symbols(country)
+
+        records = []
+        for symbol in dict.fromkeys(symbols):
+            if symbol in stock_symbols:
+                continue
+            name = country_market.get_stock_name(symbol)
+            records.append({
+                'symbol': symbol,
+                'name': name if name and name != symbol else symbol,
+                'exchange': 'NSE' if symbol.endswith('.NS') else 'BSE' if symbol.endswith('.BO') else 'TSX' if symbol.endswith('.TO') else 'TSX Venture' if symbol.endswith('.V') else 'CSE' if symbol.endswith('.CN') else 'NASDAQ/NYSE',
+                'instrument_type': 'ETF',
+            })
+        records.sort(key=lambda item: str(item['name'] or item['symbol']).upper())
+        return jsonify({'success': True, 'country': country, 'etfs': records})
+
     return dashboard_bp
 
 
 def _get_nse_universe(force_refresh=False):
-    records = IndiaUniverse.read_universe_records('NSE')
+    all_records = IndiaUniverse.read_universe_records('NSE')
+    records = []
+    etf_symbols = _read_etf_symbols('IN')
+    for record in all_records:
+        symbol = str(record.get('symbol') or '').strip().upper()
+        if symbol in etf_symbols or _is_etf_record(record, 'IN', symbol):
+            continue
+        records.append(record)
+
     categories = {}
     for record in records:
         category = IndiaUniverse.derive_category(record.get('name'), record.get('ticker'))
@@ -1281,3 +1340,48 @@ def _get_nse_universe(force_refresh=False):
             ordered[category] = sorted(categories[category], key=lambda item: item.get('symbol', ''))
     symbols = sorted({record['symbol'] for record in records})
     return {'nse_symbols': symbols, 'nse_categories': ordered, 'records': records}
+
+ROOT_DIR = Path(__file__).resolve().parent
+
+
+def _read_etf_symbols(country):
+    folder = {'US': 'US', 'IN': 'India', 'CA': 'Canada'}[normalize_country(country, default='US')]
+    file_name = {'US': 'ETF_US.txt', 'IN': 'ETF_IN.txt', 'CA': 'ETF_CA.txt'}[normalize_country(country, default='US')]
+    path = ROOT_DIR / folder / file_name
+    if not path.exists():
+        return set()
+    return {
+        line.strip().upper()
+        for line in path.read_text(encoding='utf-8').splitlines()
+        if line.strip() and not line.strip().startswith('#')
+    }
+
+
+def _read_stock_symbols(country):
+    country = normalize_country(country, default='US')
+    folder = {'US': 'US', 'IN': 'India', 'CA': 'Canada'}[country]
+    file_name = {'US': 'Stock_US.txt', 'IN': 'Stock_IN.txt', 'CA': 'Stock_CA.txt'}[country]
+    path = ROOT_DIR / folder / file_name
+    if not path.exists():
+        return set()
+    return {
+        line.strip().upper()
+        for line in path.read_text(encoding='utf-8').splitlines()
+        if line.strip() and not line.strip().startswith('#')
+    }
+
+
+def _is_etf_record(record, country, symbol=''):
+    etf_symbols = _read_etf_symbols(country)
+    normalized = str(symbol or record.get('symbol') or '').strip().upper()
+    if normalized in etf_symbols:
+        return True
+    instrument_type = str(record.get('instrument_type') or '').strip().upper()
+    if instrument_type in {'ETF', 'ETP'}:
+        return True
+    text = f"{record.get('name') or ''} {record.get('symbol') or ''} {normalized}".upper()
+    if country == 'IN':
+        return any(marker in text for marker in ('ETF', 'BEES', 'IETF', 'GOLDBEES', 'SILVERBEES', 'GOLDETF', 'GOLDIETF', 'SILVERETF', 'SILVERIETF', 'CPSEETF'))
+    if country == 'CA':
+        return any(marker in text for marker in ('ETF', 'HXT', 'ZSP', 'ZQQ', 'ZAG', 'ZEB', 'ZDV', 'ZLB', 'ZMU', 'ZCN', 'ZWB', 'ZJG', 'HMMJ'))
+    return any(marker in text for marker in ('ETF', 'TRUST', 'INDEX FUND', 'SPDR', 'ISHARES', 'SELECT SECTOR', 'INVERSE', 'LEVERAGED'))

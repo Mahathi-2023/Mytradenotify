@@ -1,6 +1,8 @@
 import os
 import smtplib
 from email.mime.text import MIMEText
+from US.M2000003 import send_alert_email as _send_alert_email
+from US.M2000003 import send_stock_report_email as _send_stock_report_email
 
 
 def send_feedback_email(feedback_text, user_email, receiver_email='admin.mytradenotify@gmail.com', subject='My Trade Notify - Canada Feedback'):
@@ -27,9 +29,9 @@ def send_feedback_email(feedback_text, user_email, receiver_email='admin.mytrade
             pass
 
 
-def send_alert_email(*args, **kwargs):
-    return False
+def send_alert_email(summary=None, receiver_email='umamaheshwar.chevuru@gmail.com', subject='ATTENTION: Unusual Stock Movement Alert', html=None):
+    return _send_alert_email(summary=summary, receiver_email=receiver_email, subject=subject, html=html)
 
 
-def send_stock_report_email(*args, **kwargs):
-    return False
+def send_stock_report_email(file_paths, receiver_email='umamaheshwar.chevuru@gmail.com', subject='Stock Price Report', report_date=None):
+    return _send_stock_report_email(file_paths=file_paths, receiver_email=receiver_email, subject=subject, report_date=report_date)

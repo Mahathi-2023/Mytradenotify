@@ -129,7 +129,7 @@ def get_exchange_records(exchange, force_refresh=False):
     if selected not in US_EXCHANGE_OPTIONS:
         raise ValueError('Choose NASDAQ, NYSE, or NYSE American.')
     records = read_us_universe(force_refresh=force_refresh)
-    return [row for row in records if row['exchange'] == selected]
+    return [row for row in records if row['exchange'] == selected and str(row.get('instrument_type') or '').strip().upper() not in {'ETF', 'ETP'}]
 
 
 def get_exchange_category_records(exchange, category, force_refresh=False):

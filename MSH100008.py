@@ -14,7 +14,6 @@ from pathlib import Path
 import concurrent.futures
 
 from flask import Blueprint, jsonify, render_template_string, request
-import yfinance as yf
 
 from MSH100004 import current_account, login_required
 from MSH100005 import DASHBOARD_TEMPLATE
@@ -32,6 +31,8 @@ from dashboard_countries import (
 from India import M1000005 as IndiaUniverse
 from US import M2000005 as USMarket
 from Canada import M3000005 as CanadaUniverse
+import MSH100009 as WatchlistPortfolio
+import yfinance as yf
 
 
 # Fail early in development if a registered country is missing required configuration.
@@ -1316,6 +1317,177 @@ def create_dashboard_blueprint(service_status):
             })
         records.sort(key=lambda item: str(item['name'] or item['symbol']).upper())
         return jsonify({'success': True, 'country': country, 'etfs': records})
+
+    @dashboard_bp.route('/api/watchlist-portfolio')
+    @login_required
+    def watchlist_portfolio():
+        account = current_account()
+        country = normalize_country(request.args.get('country') or service_status.get('selected_country'), default='US')
+        try:
+            return jsonify({'success': True, 'country': country, **WatchlistPortfolio.build_summary(account, country)})
+        except Exception as exc:
+            return jsonify({'success': False, 'message': f'Unable to load watchlist and portfolio: {type(exc).__name__}'}), 500
+
+    @dashboard_bp.route('/api/watchlist', methods=['POST', 'DELETE'])
+    @login_required
+    def watchlist():
+        account = current_account()
+        data = request.get_json(silent=True) or {}
+        if request.method == 'DELETE':
+            success, message = WatchlistPortfolio.remove_watchlist(account, data.get('key'))
+        else:
+            success, message = WatchlistPortfolio.save_watchlist(
+                account,
+                data.get('country'),
+                data.get('instrument_type'),
+                data.get('symbol'),
+                data.get('name'),
+            )
+        status_code = 200 if success else 400
+        return jsonify({'success': success, 'message': message}), status_code
+
+    @dashboard_bp.route('/api/portfolio/transactions', methods=['POST'])
+    @login_required
+    def portfolio_transactions():
+        account = current_account()
+        data = request.get_json(silent=True) or {}
+        success, message = WatchlistPortfolio.add_transaction(account, data)
+        status_code = 200 if success else 400
+        return jsonify({'success': success, 'message': message}), status_code
+
+    @dashboard_bp.route('/api/portfolio/transactions/<transaction_id>', methods=['DELETE'])
+    @login_required
+    def delete_portfolio_transaction(transaction_id):
+        account = current_account()
+        success, message = WatchlistPortfolio.remove_transaction(account, transaction_id)
+        status_code = 200 if success else 404
+        return jsonify({'success': success, 'message': message}), status_code
+
+    @dashboard_bp.route('/api/instrument-search')
+    @login_required
+    def instrument_search():
+        country = normalize_country(request.args.get('country') or service_status.get('selected_country'), default='US')
+        instrument_type = str(request.args.get('instrument_type') or request.args.get('type') or 'Stock').strip().upper()
+        if instrument_type not in {'STOCK', 'ETF'}:
+            instrument_type = 'STOCK'
+        query = str(request.args.get('q') or request.args.get('query') or '').strip().upper()
+        try:
+            limit = max(1, min(50, int(request.args.get('limit') or 20)))
+        except (TypeError, ValueError):
+            limit = 20
+
+        records = []
+        if instrument_type == 'ETF':
+            etf_files = {
+                'US': ROOT_DIR / 'US' / 'US_ETF_Universe.csv',
+                'IN': ROOT_DIR / 'India' / 'India_ETF_Universe.csv',
+                'CA': ROOT_DIR / 'Canada' / 'Canada_ETF_Universe.csv',
+            }
+            etf_path = etf_files[country]
+            if etf_path.exists():
+                with etf_path.open('r', encoding='utf-8', newline='') as handle:
+                    for row in csv.DictReader(handle):
+                        records.append({
+                            'symbol': str(row.get('Symbol') or '').strip().upper(),
+                            'name': str(row.get('Company Name') or '').strip(),
+                            'exchange': str(row.get('Exchange') or '').strip(),
+                            'instrument_type': 'ETF',
+                        })
+        else:
+            if country == 'IN':
+                for exchange in ('NSE', 'BSE'):
+                    try:
+                        for row in IndiaUniverse.read_universe_records(exchange):
+                            symbol = str(row.get('symbol') or '').strip().upper()
+                            name = str(row.get('name') or '').strip()
+                            records.append({'symbol': symbol, 'name': name or symbol, 'exchange': exchange, 'instrument_type': 'Stock'})
+                    except Exception:
+                        continue
+            elif country == 'US':
+                try:
+                    for row in USMarket.read_us_universe():
+                        if str(row.get('instrument_type') or '').upper() not in {'ETF', 'ETP'}:
+                            records.append({'symbol': str(row.get('symbol') or '').strip().upper(), 'name': str(row.get('name') or '').strip(), 'exchange': str(row.get('exchange') or '').strip(), 'instrument_type': 'Stock'})
+                except Exception:
+                    pass
+            elif country == 'CA':
+                try:
+                    for row in CanadaUniverse.read_canada_universe():
+                        instrument = str(row.get('instrument_type') or '').upper()
+                        if instrument not in {'ETF', 'ETP'}:
+                            records.append({'symbol': str(row.get('symbol') or '').strip().upper(), 'name': str(row.get('name') or '').strip(), 'exchange': str(row.get('exchange') or '').strip(), 'instrument_type': 'Stock'})
+                except Exception:
+                    pass
+
+        stock_etf_symbols = set(_read_stock_symbols(country))
+        etf_alias_names = {}
+        if instrument_type == 'ETF' and country == 'US':
+            try:
+                for stock_row in USMarket.read_us_universe():
+                    alias_symbol = str(stock_row.get('symbol') or '').strip().upper()
+                    alias_name = str(stock_row.get('name') or '').strip().upper()
+                    if alias_symbol and alias_name:
+                        etf_alias_names[alias_symbol] = alias_name
+            except Exception:
+                pass
+
+        cleaned = []
+        seen = set()
+        for record in records:
+            symbol = str(record.get('symbol') or '').strip().upper()
+            name = str(record.get('name') or '').strip()
+            if not symbol or symbol in seen:
+                continue
+            if instrument_type == 'STOCK' and symbol in set(_read_etf_symbols(country)):
+                continue
+            if instrument_type == 'ETF' and symbol in stock_etf_symbols:
+                continue
+            matched = bool(query and (query in symbol or query in name.upper()))
+            if instrument_type == 'ETF' and query and not matched:
+                search_text = f'{symbol} {name}'.upper()
+                matching_aliases = [
+                    (alias_symbol, alias_name)
+                    for alias_symbol, alias_name in etf_alias_names.items()
+                    if query in alias_name
+                ]
+                for alias_symbol, _alias_name in matching_aliases:
+                    if len(alias_symbol) < 2:
+                        continue
+                    ticker_match = re.search(rf'(?<![A-Z]){re.escape(alias_symbol)}(?![A-Z])', search_text)
+                    if ticker_match:
+                        matched = True
+                        break
+            if query and not matched:
+                continue
+            seen.add(symbol)
+            name_upper = name.upper()
+            if query and symbol == query:
+                rank = 0
+            elif query and symbol.startswith(query):
+                rank = 1
+            elif query and name_upper.startswith(query):
+                rank = 2
+            elif query and query in symbol:
+                rank = 3
+            elif query and any(word.startswith(query) for word in re.findall(r'[A-Z0-9]+', name_upper)):
+                rank = 4
+            else:
+                rank = 5
+            cleaned.append({**record, 'symbol': symbol, 'name': name or symbol, '_search_rank': rank})
+
+        cleaned.sort(key=lambda item: (item['_search_rank'], str(item['name']).upper(), str(item['symbol']).upper()))
+        for item in cleaned:
+            item.pop('_search_rank', None)
+        cleaned = cleaned[:limit]
+        return jsonify({
+            'success': True,
+            'country': country,
+            'instrument_type': instrument_type.title(),
+            'query': query,
+            'records': cleaned,
+            'results': cleaned,
+            'count': len(cleaned),
+        })
 
     return dashboard_bp
 

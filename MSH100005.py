@@ -241,6 +241,43 @@ DASHBOARD_TEMPLATE = r'''
     .stock-change-positive { color:#16836b; font-weight:700; }
     .stock-change-negative { color:#dc2626; font-weight:700; }
     .stock-change-neutral { color:#60708a; font-weight:700; }
+    .portfolio-toggle { background:#475569; }
+    .portfolio-panel { background:white; border:1px solid #d8e1ef; border-radius:10px; padding:14px; margin:10px 0 14px; box-shadow:0 4px 14px rgba(15,23,42,.07); }
+    .portfolio-panel.hidden { display:none; }
+    .portfolio-tabs { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+    .portfolio-tab { background:#e2e8f0; color:#334155; padding:8px 12px; }
+    .portfolio-tab.active { background:#2563eb; color:white; }
+    .portfolio-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-bottom:12px; }
+    .portfolio-summary-card { background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px; }
+    .portfolio-summary-card strong { display:block; margin-top:4px; }
+    .portfolio-table-wrap { overflow:auto; }
+    .portfolio-table { width:100%; border-collapse:collapse; font-size:12px; margin-bottom:12px; }
+    .portfolio-table th,.portfolio-table td { border:1px solid #dbe4ef; padding:7px; text-align:left; white-space:nowrap; }
+    .portfolio-table th { background:#f1f5f9; }
+    .portfolio-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; align-items:end; margin:8px 0 12px; }
+    .portfolio-form label { display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:bold; }
+    .portfolio-form input,.portfolio-form select { box-sizing:border-box; width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; }
+    .portfolio-save { background:#16836b; }
+    .portfolio-remove { background:#dc2626; padding:6px 8px; font-size:12px; }
+    .portfolio-section.hidden { display:none; }
+    .portfolio-toolbar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:8px 0 12px; }
+    .portfolio-toolbar button { padding:8px 10px; font-size:12px; }
+    .portfolio-add-watchlist { background:#2563eb; }
+    .portfolio-add-transaction { background:#16836b; }
+    .portfolio-status { min-height:18px; margin:8px 0; font-size:12px; color:#475569; }
+    .portfolio-empty { padding:16px; text-align:center; color:#64748b; background:#f8fafc; border-radius:8px; }
+    .portfolio-positive { color:#16836b; font-weight:700; }
+    .portfolio-negative { color:#dc2626; font-weight:700; }
+    .portfolio-search-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px; margin:8px 0 12px; }
+    .portfolio-search-box { position:relative; background:#f8fafc; border:1px solid #dbe4ef; border-radius:8px; padding:10px; }
+    .portfolio-search-box label { display:block; font-size:12px; font-weight:bold; margin-bottom:6px; }
+    .portfolio-search-box input { box-sizing:border-box; width:100%; padding:9px 10px; border:1px solid #cbd5e1; border-radius:6px; }
+    .portfolio-search-results { display:flex; flex-direction:column; gap:6px; max-height:220px; overflow:auto; margin-top:8px; }
+    .portfolio-search-result { display:flex; align-items:center; justify-content:space-between; gap:8px; background:white; border:1px solid #e2e8f0; border-radius:6px; padding:7px 8px; }
+    .portfolio-search-result-main { min-width:0; }
+    .portfolio-search-result-name { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .portfolio-search-result-symbol { font-size:11px; color:#64748b; }
+    .portfolio-search-add { background:#2563eb; padding:7px 9px; font-size:11px; flex:none; }
   </style>
 </head>
 <body>
@@ -264,6 +301,7 @@ DASHBOARD_TEMPLATE = r'''
           </select>
         </div>
         <div class="header-buttons">
+          <button type="button" class="portfolio-toggle" data-help="Manage your watchlist and portfolio." onclick="togglePortfolioPanel(this)">Watchlist &amp; Portfolio</button>
           <button class="feedback-toggle" data-help="Share feedback with admin by email." onclick="toggleFeedbackPanel(this)">Feedback</button>
           <button type="button" class="power-button" data-help="Logoff" aria-label="Logoff" onclick="window.location.href='/logout'">⏻</button>
         </div>
@@ -327,7 +365,6 @@ DASHBOARD_TEMPLATE = r'''
         <label for="cseCategory" style="font-weight:bold">CSE:</label>
         <select id="cseCategory" onchange="onCanadaExchangeCategoryChange('CSE')"></select>
       </div>
-      <div class="grid hidden stock-timing" id="cards"></div>
     </div>
     <div id="stockDetails" class="stock-details hidden"></div>
     <div id="stockChartBox" class="stock-chart hidden">
@@ -366,6 +403,98 @@ DASHBOARD_TEMPLATE = r'''
     <div id="companyInfoBox" class="company-info hidden">
       <div class="title" id="companyInfoTitle">Company Info</div>
       <div class="company-grid" id="companyInfoGrid"></div>
+    </div>
+    <div class="portfolio-panel hidden" id="portfolioPanel">
+      <div class="portfolio-tabs">
+        <button type="button" class="portfolio-tab active" onclick="togglePortfolioTab(this, 'watchlist')">Watchlist</button>
+        <button type="button" class="portfolio-tab" onclick="togglePortfolioTab(this, 'portfolio')">Portfolio</button>
+      </div>
+      <div class="portfolio-content">
+        <div class="portfolio-section" id="watchlistSection">
+          <div class="portfolio-toolbar">
+            <button type="button" class="portfolio-add-watchlist" onclick="addSelectedToWatchlist()">Add selected Stock / ETF</button>
+          </div>
+          <div class="portfolio-search-grid">
+            <div class="portfolio-search-box">
+              <label for="stockSearchInput">Search Stocks in this country</label>
+              <input id="stockSearchInput" type="search" autocomplete="off" placeholder="Company name or stock symbol" oninput="scheduleInstrumentSearch('Stock')">
+              <div id="stockSearchResults" class="portfolio-search-results"></div>
+            </div>
+            <div class="portfolio-search-box">
+              <label for="etfSearchInput">Search ETFs in this country</label>
+              <input id="etfSearchInput" type="search" autocomplete="off" placeholder="Fund name or ETF symbol" oninput="scheduleInstrumentSearch('ETF')">
+              <div id="etfSearchResults" class="portfolio-search-results"></div>
+            </div>
+          </div>
+          <div class="portfolio-status" id="watchlistStatus"></div>
+          <div class="portfolio-summary" id="watchlistSummary"></div>
+          <div class="portfolio-table-wrap">
+            <table class="portfolio-table" id="watchlistTable">
+              <thead>
+                <tr>
+                  <th>Instrument</th><th>Symbol</th><th>Company / Fund</th><th>Country</th>
+                  <th>Latest Price</th><th>Change</th><th>Change %</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="portfolio-section hidden" id="portfolioSection">
+          <div class="portfolio-toolbar">
+            <button type="button" class="portfolio-add-transaction" onclick="toggleTransactionForm()">Add buy / sell / dividend</button>
+          </div>
+          <form class="portfolio-form hidden" id="transactionForm" onsubmit="savePortfolioTransaction(event)">
+            <label>Transaction
+              <select id="transactionType" required>
+                <option value="buy">Buy</option>
+                <option value="sell">Sell</option>
+                <option value="dividend">Dividend</option>
+              </select>
+            </label>
+            <label>Instrument
+              <select id="transactionInstrumentType" required>
+                <option value="Stock">Stock</option>
+                <option value="ETF">ETF</option>
+              </select>
+            </label>
+            <label>Symbol<input id="transactionSymbol" type="text" maxlength="40" placeholder="Use selected Stock / ETF" required></label>
+            <label>Name<input id="transactionName" type="text" maxlength="200" placeholder="Optional name"></label>
+            <label>Quantity<input id="transactionQuantity" type="number" min="0.00000001" step="any" value="1" required></label>
+            <label id="transactionPriceLabel">Price / dividend per share<input id="transactionPrice" type="number" min="0" step="any" value="0" required></label>
+            <label>Fees<input id="transactionFees" type="number" min="0" step="any" value="0"></label>
+            <label>Date<input id="transactionDate" type="date" required></label>
+            <button type="submit" class="portfolio-save">Save transaction</button>
+          </form>
+          <div class="portfolio-status" id="portfolioStatus"></div>
+          <div class="portfolio-summary" id="portfolioSummary"></div>
+          <h3>Holdings</h3>
+          <div class="portfolio-table-wrap">
+            <table class="portfolio-table" id="portfolioTable">
+              <thead>
+                <tr>
+                  <th>Instrument</th><th>Symbol</th><th>Name</th><th>Country</th><th>Quantity</th>
+                  <th>Average Cost</th><th>Cost Basis</th><th>Current Price</th><th>Market Value</th>
+                  <th>Unrealized Gain</th><th>Gain %</th><th>Realized Gain</th><th>Allocation</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <h3>Transactions</h3>
+          <div class="portfolio-table-wrap">
+            <table class="portfolio-table" id="transactionTable">
+              <thead>
+                <tr>
+                  <th>Date</th><th>Type</th><th>Instrument</th><th>Symbol</th><th>Name</th>
+                  <th>Quantity</th><th>Price</th><th>Fees</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
   </main>
   <script>
@@ -932,7 +1061,7 @@ DASHBOARD_TEMPLATE = r'''
       if (tsxCategorySelect) tsxCategorySelect.value = '';
 
       const tsxVentureCategorySelect = document.getElementById('tsxVentureCategory');
-      if (tsxVentureCategorySelect) tsxVentureCategorySelect.value = '';
+      if (tsxVentureCategorySelect) tsxCategorySelect.value = '';
 
       const cseCategorySelect = document.getElementById('cseCategory');
       if (cseCategorySelect) cseCategorySelect.value = '';
@@ -976,7 +1105,7 @@ DASHBOARD_TEMPLATE = r'''
       if (tsxCategorySelect) tsxCategorySelect.value = '';
 
       const tsxVentureCategorySelect = document.getElementById('tsxVentureCategory');
-      if (tsxVentureCategorySelect) tsxVentureCategorySelect.value = '';
+      if (tsxCategorySelect) tsxCategorySelect.value = '';
 
       const cseCategorySelect = document.getElementById('cseCategory');
       if (cseCategorySelect) cseCategorySelect.value = '';
@@ -1136,7 +1265,7 @@ DASHBOARD_TEMPLATE = r'''
           : '';
         const exchangeLabel = exchange === 'BSE' ? 'BSE' : 'NSE';
         setStockDetailsMessage(
-          `<div class="title">${exchangeLabel} Category: ${escapeHtml(category)} (${records.length} stocks) <button type="button" title="Refresh live market details" aria-label="Refresh ${exchangeLabel} category" onclick="onIndiaCategoryRefresh('${exchangeLabel}','${encodeURIComponent(category)}')" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;cursor:pointer;border:1px solid #2563eb;background:#eff6ff;color:#2563eb;border-radius:50%;font-size:18px;line-height:1;flex:none">↻</button></div>` +
+          `<div class="title">${exchangeLabel} Category: ${escapeHtml(category)} (${records.length} stocks) <button type="button" title="Refresh live market details" aria-label="Refresh ${exchangeLabel} category" onclick="onIndiaCategoryRefresh('${exchangeLabel}','${escapeURIComponent(category)}')" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;cursor:pointer;border:1px solid #2563eb;background:#eff6ff;color:#2563eb;border-radius:50%;font-size:18px;line-height:1;flex:none">↻</button></div>` +
           `<table><thead><tr><th>Name</th><th>Open</th><th>Close</th><th>High</th><th>Low</th><th>Volume</th><th>Change %</th></tr></thead><tbody>${tableRows}</tbody></table>` +
           unavailableNote
         );
@@ -1341,6 +1470,10 @@ DASHBOARD_TEMPLATE = r'''
       fetch('/api/country', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country})}).catch(() => {});
       loadStocks(country);
       loadEtfs(country);
+      const portfolioPanel = document.getElementById('portfolioPanel');
+      if (portfolioPanel && !portfolioPanel.classList.contains('hidden')) {
+        loadWatchlistPortfolio(country);
+      }
     }
     function initDashboard() {
       window.onload = null;
@@ -1419,73 +1552,12 @@ DASHBOARD_TEMPLATE = r'''
       if (tooltip) tooltip.classList.add('hidden');
     }
 
-    function categorySortValue(item, key) {
-      if (key === 'name') return String(item.name || '').trim().toLowerCase();
-      if (key === 'date') return String(item.latest_date || '').trim();
-      if (key === 'open') return item.open_price;
-      if (key === 'close') return item.close_price;
-      if (key === 'high') return item.high_price;
-      if (key === 'low') return item.low_price;
-      if (key === 'volume') return item.volume;
-      if (key === 'change') return item.change_percent;
-      return '';
-    }
-
-    function sortCategoryTable(category, key, isNumeric = false) {
-      const state = categoryTableState[category];
-      if (!state || !Array.isArray(state.rows)) return;
-                state.sortDirection = state.sortKey === key ? (state.sortDirection === 'asc' ? 'desc' : 'asc') : 'asc';
-      state.sortKey = key;
-      const direction = state.sortDirection === 'asc' ? 1 : -1;
-      state.rows.sort((a, b) => {
-        let aValue = categorySortValue(a, key);
-        let bValue = categorySortValue(b, key);
-        if (isNumeric) {
-          aValue = aValue === null || aValue === undefined || aValue === '' ? -Infinity : Number(aValue);
-          bValue = bValue === null || bValue === undefined || bValue === '' ? -Infinity : Number(bValue);
-        }
-        if (aValue === bValue) return 0;
-        return aValue > bValue ? direction : -direction;
-      });
-      const tbody = document.querySelector('#stockDetails tbody');
-      if (tbody) tbody.innerHTML = state.rows.map((item) => {
-        const changePercent = item.change_percent;
-        const hasChange = changePercent !== null && changePercent !== undefined && !Number.isNaN(Number(changePercent));
-        const changeText = hasChange ? `${Number(changePercent) >= 0 ? '+' : ''}${formatNumber(changePercent)}%` : '-';
-        const changeColor = hasChange && Number(changePercent) >= 0 ? '#16836b' : '#dc2626';
-        const volumeText = item.volume === null || item.volume === undefined ? '-' : Number(item.volume).toLocaleString();
-        const nameHtml = `<button type="button" onclick="selectCategoryStock('${escapeHtml(item.symbol)}')" style="border:0;background:transparent;color:#2563eb;font-weight:700;padding:0;cursor:pointer;text-align:left">${escapeHtml(item.name || item.symbol)}</button>`;
-        return `<tr><td>${nameHtml}</td><td>${formatNumber(item.open_price)}</td><td>${formatNumber(item.close_price)}</td><td>${formatNumber(item.high_price)}</td><td>${formatNumber(item.low_price)}</td><td>${volumeText}</td><td style="color:${changeColor}">${changeText}</td></tr>`;
-      }).join('');
-    }
-
-    function sortIndiaCategoryTable(stateKey, key, isNumeric = false) {
-
-
-
-
-
-      return sortCategoryTable(stateKey, key, isNumeric);
-    }
-
-    function sortCanadaCategoryTable(key, isNumeric = false) {
-      return sortCategoryTable('canada', key, isNumeric);
-    }
-
-    function selectCategoryStock(symbol) {
-      const primarySelect = document.getElementById('stockSymbol');
-      if (primarySelect) {
-        let option = Array.from(primarySelect.options).find((item) => item.value === symbol);
-        if (!option) primarySelect.add(new Option(symbol, symbol, true, true));
-        else primarySelect.value = symbol;
-      }
-      loadSelectedStock();
-    }
-
-    function loadSelectedStock() {
+    async function loadSelectedStock() {
       const symbol = getSelectedSymbol();
       if (!symbol) {
-        hideStockDetails(); hideStockChart(); hideCompanyInfo();
+        hideStockDetails();
+        hideStockChart();
+        hideCompanyInfo();
         return;
       }
       showStockDetails(symbol);
@@ -1615,6 +1687,248 @@ DASHBOARD_TEMPLATE = r'''
       }
     });
 
+    let portfolioLoadSequence = 0;
+
+    function togglePortfolioPanel(button) {
+      const panel = document.getElementById('portfolioPanel');
+      if (!panel) return;
+      const opening = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !opening);
+      if (button) button.classList.toggle('active', opening);
+      if (opening) {
+        const country = document.getElementById('country')?.value || 'US';
+        loadWatchlistPortfolio(country);
+      }
+    }
+
+    function togglePortfolioTab(button, tab) {
+      document.querySelectorAll('.portfolio-tab').forEach((item) => item.classList.remove('active'));
+      if (button) button.classList.add('active');
+      document.getElementById('watchlistSection')?.classList.toggle('hidden', tab !== 'watchlist');
+      document.getElementById('portfolioSection')?.classList.toggle('hidden', tab !== 'portfolio');
+    }
+
+    function getSelectedInstrument() {
+      const stock = document.getElementById('stockSymbol');
+      const etf = document.getElementById('etfSymbol');
+      if (etf && etf.value) {
+        const option = etf.options[etf.selectedIndex];
+        return {symbol: etf.value, name: option ? option.text.replace(/\s*\([^)]*\)\s*$/, '').trim() : etf.value, instrument_type: 'ETF'};
+      }
+      if (stock && stock.value) {
+        const option = stock.options[stock.selectedIndex];
+        return {symbol: stock.value, name: option ? option.text.replace(/\s*\([^)]*\)\s*$/, '').trim() : stock.value, instrument_type: 'Stock'};
+      }
+      return null;
+    }
+
+    function countryCurrency(country) {
+      return country === 'IN' ? 'INR' : country === 'CA' ? 'CAD' : 'USD';
+    }
+
+    function formatMoney(value, country) {
+      if (value === null || value === undefined || value === '' || Number.isNaN(Number(value))) return '-';
+      try {
+        return new Intl.NumberFormat(undefined, {style: 'currency', currency: countryCurrency(country), maximumFractionDigits: 2}).format(Number(value));
+      } catch (error) {
+        return formatNumber(value, 2);
+      }
+    }
+
+    function signedNumber(value) {
+      if (value === null || value === undefined || value === '' || Number.isNaN(Number(value))) return '-';
+      const number = Number(value);
+      return `${number >= 0 ? '+' : ''}${formatNumber(number, 2)}`;
+    }
+
+    async function loadWatchlistPortfolio(country) {
+      const sequence = ++portfolioLoadSequence;
+      const panel = document.getElementById('portfolioPanel');
+      if (!panel || panel.classList.contains('hidden')) return;
+      try {
+        const response = await fetch(`/api/watchlist-portfolio?country=${encodeURIComponent(country)}`, {redirect: 'follow'});
+        const data = await response.json();
+        if (sequence !== portfolioLoadSequence) return;
+        if (!response.ok || !data.success) {
+          document.getElementById('watchlistStatus').textContent = data.message || 'Unable to load portfolio data.';
+          document.getElementById('portfolioStatus').textContent = data.message || 'Unable to load portfolio data.';
+          return;
+        }
+        renderWatchlist(data, country);
+        renderPortfolio(data, country);
+      } catch (error) {
+        document.getElementById('watchlistStatus').textContent = 'Unable to load watchlist and portfolio.';
+        document.getElementById('portfolioStatus').textContent = 'Unable to load watchlist and portfolio.';
+      }
+    }
+
+    function renderWatchlist(data, country) {
+      const rows = Array.isArray(data.watchlist) ? data.watchlist : [];
+      let positive = 0;
+      let negative = 0;
+      const summary = document.getElementById('watchlistSummary');
+      const tbody = document.querySelector('#watchlistTable tbody');
+      if (summary) {
+        rows.forEach((item) => {
+          const change = Number(item.quote?.change_percent || 0);
+          if (change > 0) positive += 1;
+          if (change < 0) negative += 1;
+        });
+        summary.innerHTML = `
+          <div class="portfolio-summary-card">Instruments<strong>${rows.length}</strong></div>
+          <div class="portfolio-summary-card">Gainers<strong class="portfolio-positive">${positive}</strong></div>
+          <div class="portfolio-summary-card">Decliners<strong class="portfolio-negative">${negative}</strong></div>`;
+      }
+      if (!tbody) return;
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8"><div class="portfolio-empty">No watchlist instruments for this country.</div></td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((item) => {
+        const quote = item.quote || null;
+        const change = quote ? Number(quote.change) : null;
+        const changePercent = quote ? Number(quote.change_percent) : null;
+        const changeClass = changePercent === null || Number.isNaN(changePercent) || changePercent === 0 ? 'stock-change-neutral' : changePercent > 0 ? 'stock-change-positive' : 'stock-change-negative';
+        const exchange = item.symbol?.toUpperCase().endsWith('.NS') ? 'NSE' : item.symbol?.toUpperCase().endsWith('.BO') ? 'BSE' : item.symbol?.toUpperCase().endsWith('.TO') ? 'TSX' : item.symbol?.toUpperCase().endsWith('.V') ? 'TSX Venture' : item.symbol?.toUpperCase().endsWith('.CN') ? 'CSE' : 'NASDAQ/NYSE';
+        return `<tr>
+          <td>${escapeHtml(item.instrument_type)}</td><td>${escapeHtml(item.symbol)}</td><td>${escapeHtml(item.name || item.symbol)}</td>
+          <td>${escapeHtml(country)}</td><td>${quote ? formatMoney(quote.price, country) : '-'}</td>
+          <td class="${changeClass}">${change === null ? '-' : signedNumber(change)}</td>
+          <td class="${changeClass}">${changePercent === null || Number.isNaN(changePercent) ? '-' : signedNumber(changePercent) + '%'}</td>
+          <td><button type="button" class="portfolio-remove" onclick="removeWatchlistItem('${escapeHtml(item.key)}')">Remove</button></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderPortfolio(data, country) {
+      const summary = data.summary || {};
+      const summaryBox = document.getElementById('portfolioSummary');
+      if (summaryBox) {
+        const unrealized = Number(summary.unrealized_gain || 0);
+        const realized = Number(summary.realized_gain || 0);
+        summaryBox.innerHTML = `
+          <div class="portfolio-summary-card">Market Value<strong>${formatMoney(summary.total_market_value, country)}</strong></div>
+          <div class="portfolio-summary-card">Cost Basis<strong>${formatMoney(summary.total_cost_basis, country)}</strong></div>
+          <div class="portfolio-summary-card">Unrealized Gain<strong class="${unrealized >= 0 ? 'portfolio-positive' : 'portfolio-negative'}">${formatMoney(unrealized, country)}</strong></div>
+          <div class="portfolio-summary-card">Realized Gain<strong class="${realized >= 0 ? 'portfolio-positive' : 'portfolio-negative'}">${formatMoney(realized, country)}</strong></div>
+          <div class="portfolio-summary-card">Dividends<strong>${formatMoney(summary.dividends, country)}</strong></div>
+          <div class="portfolio-summary-card">Holdings<strong>${summary.holding_count || 0}</strong></div>`;
+      }
+
+      const holdingsBody = document.querySelector('#portfolioTable tbody');
+      const holdings = Array.isArray(data.holdings) ? data.holdings : [];
+      if (holdingsBody) {
+        if (!holdings.length) {
+          holdingsBody.innerHTML = '<tr><td colspan="13"><div class="portfolio-empty">No open holdings. Add a buy transaction to begin.</div></td></tr>';
+        } else {
+          holdingsBody.innerHTML = holdings.map((item) => {
+            const gain = Number(item.unrealized_gain || 0);
+            const gainPercent = Number(item.unrealized_gain_percent || 0);
+            const gainClass = gain >= 0 ? 'portfolio-positive' : 'portfolio-negative';
+            return `<tr>
+              <td>${escapeHtml(item.instrument_type)}</td><td>${escapeHtml(item.symbol)}</td><td>${escapeHtml(item.name || item.symbol)}</td>
+              <td>${escapeHtml(item.country)}</td><td>${formatNumber(item.quantity, 8)}</td>
+              <td>${formatMoney(item.average_cost, country)}</td><td>${formatMoney(item.cost_basis, country)}</td>
+              <td>${formatMoney(item.current_price, country)}</td><td>${formatMoney(item.market_value, country)}</td>
+              <td class="${gainClass}">${formatMoney(gain, country)}</td><td class="${gainClass}">${signedNumber(gainPercent)}%</td>
+              <td>${formatMoney(item.realized_gain, country)}</td><td>${formatNumber(item.allocation_percent, 2)}%</td>
+            </tr>`;
+          }).join('');
+        }
+      }
+
+      const transactionBody = document.querySelector('#transactionTable tbody');
+      const transactions = Array.isArray(data.transactions) ? data.transactions : [];
+      if (transactionBody) {
+        if (!transactions.length) {
+          transactionBody.innerHTML = '<tr><td colspan="9"><div class="portfolio-empty">No transactions recorded for this country.</div></td></tr>';
+        } else {
+          transactionBody.innerHTML = transactions.map((item) => `<tr>
+            <td>${escapeHtml(item.transaction_date)}</td><td>${escapeHtml(item.transaction_type)}</td>
+            <td>${escapeHtml(item.instrument_type)}</td><td>${escapeHtml(item.symbol)}</td><td>${escapeHtml(item.name || item.symbol)}</td>
+            <td>${formatNumber(item.quantity, 8)}</td><td>${formatMoney(item.price, country)}</td><td>${formatMoney(item.fees, country)}</td>
+            <td><button type="button" class="portfolio-remove" onclick="removePortfolioTransaction('${escapeHtml(item.id)}')">Delete</button></td>
+          </tr>`).join('');
+        }
+      }
+    }
+
+    async function addSelectedToWatchlist() {
+      const selected = getSelectedInstrument();
+      if (!selected) {
+        document.getElementById('watchlistStatus').textContent = 'Select a Stock or ETF first.';
+        return;
+      }
+      const country = document.getElementById('country')?.value || 'US';
+      const response = await fetch('/api/watchlist', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({...selected, country})
+      });
+      const data = await response.json();
+      document.getElementById('watchlistStatus').textContent = data.message || (data.success ? 'Saved.' : 'Unable to save.');
+      if (data.success) loadWatchlistPortfolio(country);
+    }
+
+    async function removeWatchlistItem(key) {
+      const country = document.getElementById('country')?.value || 'US';
+      const response = await fetch('/api/watchlist', {
+        method: 'DELETE', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({key})
+      });
+      const data = await response.json();
+      document.getElementById('watchlistStatus').textContent = data.message || 'Updated.';
+      if (data.success) loadWatchlistPortfolio(country);
+    }
+
+    function toggleTransactionForm() {
+      const form = document.getElementById('transactionForm');
+      if (!form) return;
+      form.classList.toggle('hidden');
+      if (!form.classList.contains('hidden')) {
+        const selected = getSelectedInstrument();
+        if (selected) {
+          document.getElementById('transactionSymbol').value = selected.symbol;
+          document.getElementById('transactionName').value = selected.name;
+          document.getElementById('transactionInstrumentType').value = selected.instrument_type;
+        }
+        document.getElementById('transactionDate').value = new Date().toISOString().slice(0, 10);
+      }
+    }
+
+    async function savePortfolioTransaction(event) {
+      event.preventDefault();
+      const country = document.getElementById('country')?.value || 'US';
+      const payload = {
+        country,
+        transaction_type: document.getElementById('transactionType').value,
+        instrument_type: document.getElementById('transactionInstrumentType').value,
+        symbol: document.getElementById('transactionSymbol').value,
+        name: document.getElementById('transactionName').value,
+        quantity: document.getElementById('transactionQuantity').value,
+        price: document.getElementById('transactionPrice').value,
+        fees: document.getElementById('transactionFees').value,
+        transaction_date: document.getElementById('transactionDate').value,
+      };
+      const response = await fetch('/api/portfolio/transactions', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+      });
+      const data = await response.json();
+      document.getElementById('portfolioStatus').textContent = data.message || 'Transaction updated.';
+      if (data.success) {
+        event.target.reset();
+        event.target.classList.add('hidden');
+        loadWatchlistPortfolio(country);
+      }
+    }
+
+    async function removePortfolioTransaction(transactionId) {
+      if (!transactionId) return;
+      const country = document.getElementById('country')?.value || 'US';
+      const response = await fetch(`/api/portfolio/transactions/${encodeURIComponent(transactionId)}`, {method: 'DELETE'});
+      const data = await response.json();
+      document.getElementById('portfolioStatus').textContent = data.message || 'Transaction deleted.';
+      if (data.success) loadWatchlistPortfolio(country);
+    }
+
     function clearEtfSelection() {
       const etfSelect = document.getElementById('etfSymbol');
       if (etfSelect) etfSelect.value = '';
@@ -1623,6 +1937,100 @@ DASHBOARD_TEMPLATE = r'''
     function isEtfSelection() {
       const etfSelect = document.getElementById('etfSymbol');
       return Boolean(etfSelect && etfSelect.value);
+    }
+
+    function scheduleInstrumentSearch(type) {
+      const inputId = type === 'Stock' ? 'stockSearchInput' : 'etfSearchInput';
+      const resultsId = type === 'Stock' ? 'stockSearchResults' : 'etfSearchResults';
+      const input = document.getElementById(inputId);
+      const query = input.value.trim();
+      const resultsContainer = document.getElementById(resultsId);
+      const countryContext = document.getElementById('country')?.value || 'US';
+
+      window.instrumentSearchTimers ||= {};
+      window.instrumentSearchControllers ||= {};
+      if (window.instrumentSearchTimers[type]) clearTimeout(window.instrumentSearchTimers[type]);
+      if (window.instrumentSearchControllers[type]) window.instrumentSearchControllers[type].abort();
+
+      if (!query) {
+        resultsContainer.innerHTML = '';
+        return;
+      }
+
+      window.instrumentSearchTimers[type] = setTimeout(() => {
+        const controller = new AbortController();
+        window.instrumentSearchControllers[type] = controller;
+        fetch(`/api/instrument-search?instrument_type=${encodeURIComponent(type)}&q=${encodeURIComponent(query)}&country=${encodeURIComponent(countryContext)}&limit=50`, {method:'GET', headers:{'Accept':'application/json'}, redirect:'follow', signal:controller.signal})
+          .then((response) => response.json())
+          .then((data) => {
+            const searchResults = Array.isArray(data.results) ? data.results : (Array.isArray(data.records) ? data.records : null);
+            if (!data.success || !searchResults) {
+              resultsContainer.innerHTML = '<div style="padding:8px;color:#dc2626">No results found.</div>';
+              return;
+            }
+            if (searchResults.length === 0) {
+              resultsContainer.innerHTML = '<div style="padding:8px;color:#64748b">No relevant matches found.</div>';
+              return;
+            }
+            resultsContainer.innerHTML = searchResults.map((item) => {
+              const name = item.name || item.symbol;
+              const displayName = `${name} (${item.symbol})`;
+              return `<div class="portfolio-search-result" onclick="selectInstrument('${escapeHtml(item.symbol)}', '${type}')">
+                <div class="portfolio-search-result-main">
+                  <div class="portfolio-search-result-name">${escapeHtml(name)}</div>
+                  <div class="portfolio-search-result-symbol">${escapeHtml(item.symbol)}</div>
+                </div>
+                <div class="portfolio-search-add" onclick="event.stopPropagation(); addToWatchlist('${escapeHtml(item.symbol)}', '${type}')">+</div>
+              </div>`;
+            }).join('');
+          })
+          .catch((error) => {
+            if (error?.name === 'AbortError') return;
+            resultsContainer.innerHTML = '<div style="padding:8px;color:#dc2626">Error loading results.</div>';
+          });
+      }, 300);
+    }
+
+    function selectInstrument(symbol, type, name) {
+      const stockSelect = document.getElementById('stockSymbol');
+      const etfSelect = document.getElementById('etfSymbol');
+      if (!symbol) return;
+
+      if (type === 'Stock' && stockSelect) {
+        if (!Array.from(stockSelect.options).some((option) => option.value === symbol)) {
+          stockSelect.add(new Option(`${name || symbol} (${symbol})`, symbol));
+        }
+        stockSelect.value = symbol;
+        stockSelect.dispatchEvent(new Event('change', {bubbles: true}));
+      } else if (type === 'ETF' && etfSelect) {
+        if (!Array.from(etfSelect.options).some((option) => option.value === symbol)) {
+          etfSelect.add(new Option(`${name || symbol} (${symbol})`, symbol));
+        }
+        etfSelect.value = symbol;
+        etfSelect.dispatchEvent(new Event('change', {bubbles: true}));
+      }
+
+      const inputId = type === 'Stock' ? 'stockSearchInput' : 'etfSearchInput';
+      const resultsId = type === 'Stock' ? 'stockSearchResults' : 'etfSearchResults';
+      const input = document.getElementById(inputId);
+      const results = document.getElementById(resultsId);
+      if (input) input.value = name || symbol;
+      if (results) results.innerHTML = '';
+    }
+
+    async function addToWatchlist(symbol, instrumentType) {
+      const activeSearchType = instrumentType === 'ETF' ? 'ETF' : 'Stock';
+      const select = document.getElementById(activeSearchType === 'ETF' ? 'etfSymbol' : 'stockSymbol');
+      const option = select ? Array.from(select.options).find((item) => item.value === symbol) : null;
+      const country = document.getElementById('country')?.value || 'US';
+      const response = await fetch('/api/watchlist', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({country, instrument_type: activeSearchType, symbol}),
+      });
+      const data = await response.json();
+      document.getElementById('watchlistStatus').textContent = data.message || (data.success ? 'Saved.' : 'Unable to save.');
+      if (data.success) loadWatchlistPortfolio(country);
     }
   </script>
 </body>

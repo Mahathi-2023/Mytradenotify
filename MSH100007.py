@@ -23,6 +23,7 @@ from MSH100008 import create_dashboard_blueprint
 from India import M1000010 as IndiaM1000010
 from US import M2000010 as USM2000010
 from Canada import M3000010 as CanadaM3000010
+from check_list import run_pre_live_feature_check
 
 ROOT_DIR = Path(__file__).resolve().parent
 INDIA_LOG_FILE = ROOT_DIR / 'India' / 'M1000009.log'
@@ -305,6 +306,7 @@ def run_log_maintenance():
         time.sleep(3600)
 
 
+run_pre_live_feature_check('Dashboard service startup')
 prune_old_log_entries()
 start_background_services()
 

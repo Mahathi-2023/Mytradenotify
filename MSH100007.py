@@ -23,7 +23,14 @@ from MSH100008 import create_dashboard_blueprint
 from India import M1000010 as IndiaM1000010
 from US import M2000010 as USM2000010
 from Canada import M3000010 as CanadaM3000010
+import MSH100009 as WatchlistPortfolio
 from check_list import run_pre_live_feature_check
+from percentage_alert_service import run_percentage_move_alerts as run_percentage_move_alert_service
+from volume_alert_service import run_volume_spike_alerts as run_volume_spike_alert_service
+from breakout_alert_service import run_breakout_alerts as run_breakout_alert_service
+from year_week_alert_service import run_year_week_alerts as run_year_week_alert_service
+from rsi_alert_service import run_rsi_alerts as run_rsi_alert_service
+from custom_price_alert_service import run_custom_price_alerts as run_custom_price_alert_service
 
 ROOT_DIR = Path(__file__).resolve().parent
 INDIA_LOG_FILE = ROOT_DIR / 'India' / 'M1000009.log'
@@ -191,6 +198,66 @@ def run_daily_jobs():
         time.sleep(60)
 
 
+def run_percentage_move_alerts(check_time):
+    return run_percentage_move_alert_service(
+        check_time,
+        get_country_schedule,
+        get_country_report_module,
+        service_status,
+        logger,
+    )
+
+
+def run_volume_spike_alerts(check_time):
+    return run_volume_spike_alert_service(
+        check_time,
+        get_country_schedule,
+        get_country_report_module,
+        service_status,
+        logger,
+    )
+
+
+def run_breakout_alerts(check_time):
+    return run_breakout_alert_service(
+        check_time,
+        get_country_schedule,
+        get_country_report_module,
+        service_status,
+        logger,
+    )
+
+
+def run_year_week_alerts(check_time):
+    return run_year_week_alert_service(
+        check_time,
+        get_country_schedule,
+        get_country_report_module,
+        service_status,
+        logger,
+    )
+
+
+def run_rsi_alerts(check_time):
+    return run_rsi_alert_service(
+        check_time,
+        get_country_schedule,
+        get_country_report_module,
+        service_status,
+        logger,
+    )
+
+
+def run_custom_price_alerts(check_time):
+    return run_custom_price_alert_service(
+        check_time,
+        get_country_schedule,
+        get_country_report_module,
+        service_status,
+        logger,
+    )
+
+
 def run_live_alert_jobs():
     sent_alert_keys = set()
     first_run = True
@@ -202,6 +269,12 @@ def run_live_alert_jobs():
 
         check_time = datetime.now().isoformat(timespec='seconds')
         try:
+            run_percentage_move_alerts(check_time)
+            run_volume_spike_alerts(check_time)
+            run_breakout_alerts(check_time)
+            run_year_week_alerts(check_time)
+            run_rsi_alerts(check_time)
+            run_custom_price_alerts(check_time)
             total_symbols = 0
             total_alerts = 0
 

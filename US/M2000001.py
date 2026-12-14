@@ -1,4 +1,5 @@
 import contextlib
+import csv
 import io
 import os
 import sys
@@ -104,6 +105,18 @@ def get_stock_name(stock_symbol):
     symbol = str(stock_symbol).strip().upper()
     if not symbol:
         return 'Unknown'
+
+    cache_file = BASE_DIR / 'US_Stock_Universe.csv'
+    if cache_file.exists():
+        try:
+            with cache_file.open('r', encoding='utf-8', newline='') as handle:
+                for row in csv.DictReader(handle):
+                    if str(row.get('Symbol') or '').strip().upper() == symbol:
+                        name = str(row.get('Company Name') or '').strip()
+                        if name:
+                            return name
+        except Exception:
+            pass
 
     try:
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()), contextlib.suppress(Exception):

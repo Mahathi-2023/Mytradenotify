@@ -1,0 +1,157 @@
+# My Trade Notify — Future Features TO DO List
+
+Use this list as a checklist and implement one step at a time.
+
+## Mandatory pre-live release gate
+
+Before any new dashboard feature is opened live, use `check_list.py`:
+
+```python
+from check_list import run_pre_live_feature_check
+
+run_pre_live_feature_check(
+    "Your feature name",
+    extra_checks=[your_feature_check],
+    live_check=your_browser_or_api_smoke_check,
+)
+```
+
+The checklist verifies Python syntax, dashboard JavaScript syntax, unittest discovery, country registry adapters, and Stock/ETF UI helpers. If any gate fails, startup or release is blocked.
+
+Run manually:
+
+```bash
+python check_list.py "Feature name"
+```
+
+The PRIMARY pre-live gate verifies that every existing dashboard route, UI control, critical JavaScript function, country adapter, login flow, and protected-route redirect remains working. It also runs the complete unittest regression suite before live smoke validation. If any existing feature is impacted or any gate fails, startup or release is blocked and the new feature code must be revised.
+
+All additions must preserve existing functionality. The checklist is not a substitute for feature-specific tests, but no feature may reach live status until the regression inventory, full unit suite, authentication smoke, syntax checks, and all country checks pass.
+
+## 1. Watchlist and portfolio — Completed
+
+- [x] Add personal watchlists for Stocks and ETFs.
+- [x] Track holdings, average cost, quantity, unrealized gain/loss, and portfolio allocation.
+- [x] Add buy/sell and dividend events.
+- [x] Support country-specific watchlists and portfolios for the US, India, and Canada.
+- [x] Account-scope saved watchlist, transaction, and portfolio data.
+
+## 2. Search and filtering
+
+- [ ] Search by ticker or company name.
+- [ ] Filter by exchange, sector, market capitalization, and price movement.
+- [ ] Sort by gain, loss, volume, volatility, and 30-day performance.
+
+## 3. Alert preferences — Implementation order
+
+1. [x] Percentage-move alerts.
+2. [x] Volume-spike alerts.
+3. [x] 30-day breakout alerts.
+4. [x] 52-week high/low alerts.
+5. [x] RSI alerts.
+6. [x] Custom price-target alerts.
+7. [ ] Separate Stock and ETF alert rules.
+8. [ ] Quiet hours and email frequency settings.
+9. [ ] Once-per-day alert limits.
+
+## 4. Better charting
+
+- [ ] Add candlestick charts.
+- [ ] Add 1D, 1W, 1M, 3M, 6M, 1Y, and 5Y ranges.
+- [ ] Overlay moving averages.
+- [ ] Overlay volume and VWAP.
+- [ ] Add Bollinger Bands and RSI.
+- [ ] Compare instruments with their country index.
+
+## 5. Market overview
+
+- [ ] Show index movements.
+- [ ] Show advances versus declines.
+- [ ] Show market volatility.
+- [ ] Add top gainers and losers.
+- [ ] Add active-volume rankings.
+- [ ] Add open, pre-open, closed, and holiday market statuses.
+- [ ] Add sector heatmaps for the US, India, and Canada.
+
+## 6. Fundamentals and valuation
+
+- [ ] Show market capitalization.
+- [ ] Show P/E and P/B ratios.
+- [ ] Show dividend yield.
+- [ ] Show EPS growth and revenue growth.
+- [ ] Show debt and leverage levels.
+- [ ] Add sector and peer comparisons.
+- [ ] Show ETF expense ratio, assets under management, holdings, and concentration.
+
+## 7. Reports and history
+
+- [ ] Add a personalized daily email digest.
+- [ ] Add weekly and monthly portfolio summaries.
+- [ ] Save alert and notification history.
+- [ ] Add performance attribution by stock, ETF, sector, and country.
+
+## 8. Corporate actions
+
+- [ ] Add earnings-announcement information.
+- [ ] Add ex-dividend dates.
+- [ ] Add dividend-payment dates.
+- [ ] Add stock-split information.
+- [ ] Add exchange filings.
+- [ ] Add an upcoming-events calendar.
+
+## 9. Reliability improvements
+
+- [ ] Add a scheduler and service health dashboard.
+- [ ] Show the last successful stock-update time.
+- [ ] Show the last successful ETF-update time.
+- [ ] Add API-failure monitoring.
+- [ ] Show stale-data warnings.
+- [ ] Add retry status and service uptime.
+
+## 10. Mobile and user experience
+
+- [ ] Make the dashboard fully responsive for mobile.
+- [ ] Add dark and light themes.
+- [ ] Add favorites and recently viewed instruments.
+- [ ] Save selected country and filters.
+
+## 11. Code modularity and maintainability
+
+- [ ] Keep Python modules within approximately 1,000 lines.
+- [ ] Split dashboard routes into focused route modules.
+- [ ] Split storage for watchlist, portfolio, and percentage alerts.
+- [ ] Split live schedulers and alert monitoring into service modules.
+- [ ] Move feature-specific JavaScript and CSS out of oversized template modules.
+- [ ] Run the pre-live checklist before every modularity or dashboard enhancement change.
+- [ ] Verify all route contracts and the full unit suite.
+- [ ] Verify US, India, and Canada stock/ETF loading and partial-name search.
+- [ ] Verify watchlist add/remove, portfolio transaction add/remove, and percentage-alert add/remove.
+- [ ] Verify service status, started-at display, chart/company-info handlers, and stale country ETF-response protection.
+- [ ] Restart and browser-smoke every changed flow before declaring it live.
+
+## Recommended implementation order
+
+- [x] 1. Watchlist
+- [x] 2. Portfolio tracker
+- [ ] 3. Custom alert rules
+- [ ] 4. Search and advanced filtering
+- [ ] 5. Improved charting
+- [ ] 6. Market overview and sector heatmaps
+- [ ] 7. Fundamentals and valuation
+- [ ] 8. Corporate actions and events calendar
+- [ ] 9. Reports and historical summaries
+- [ ] 10. Reliability health dashboard
+- [ ] 11. Mobile and theme improvements
+
+## Suggested first implementation — Completed
+
+Create a working Watchlist feature covering:
+
+- [x] Stock watchlists
+- [x] ETF watchlists
+- [x] Country-specific watchlists
+- [x] Add/remove instruments
+- [ ] Email alerts for watchlist instruments
+- [ ] Daily watchlist digest with 5–10 selected instruments
+
+- [x] Add direct chart fallback for US, India, and Canada when yfinance returns provider errors.

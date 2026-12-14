@@ -4,11 +4,16 @@ from pathlib import Path
 
 import pandas as pd
 import yfinance as yf
+from market_chart_service import get_direct_intraday_data, get_direct_stock_data
 
 
 def get_stock_data(stock_symbol='RY.TO', start_date=None, end_date=None):
     if start_date is None or end_date is None:
         raise ValueError('start_date and end_date are required.')
+
+    direct = get_direct_stock_data(stock_symbol, start_date, end_date)
+    if not direct.empty:
+        return direct
 
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
         data = yf.Ticker(stock_symbol).history(
@@ -26,6 +31,10 @@ def get_stock_data(stock_symbol='RY.TO', start_date=None, end_date=None):
 
 
 def get_intraday_stock_data(stock_symbol='RY.TO', interval='5m'):
+    direct = get_direct_intraday_data(stock_symbol, interval)
+    if not direct.empty:
+        return direct
+
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()), contextlib.suppress(Exception):
         data = yf.Ticker(stock_symbol).history(period='5d', interval=interval)
 

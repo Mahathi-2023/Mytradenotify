@@ -14,7 +14,8 @@ function togglePercentageAlertForm() {
 
 async function loadPercentageAlerts(country) {
   try {
-    const response = await fetch(`/api/percentage-alerts?country=${encodeURIComponent(country)}`, {redirect: 'follow'});
+    const instrumentType = document.getElementById('percentageAlertFilter')?.value || '';
+    const response = await fetch(`/api/percentage-alerts?country=${encodeURIComponent(country)}&instrument_type=${encodeURIComponent(instrumentType)}`, {redirect: 'follow'});
     const data = await response.json();
     if (!response.ok || !data.success) {
       document.getElementById('percentageAlertStatus').textContent = data.message || 'Unable to load alerts.';

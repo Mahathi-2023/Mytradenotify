@@ -34,23 +34,7 @@ function setCountry(country){
   if(typeof hideStockChart==='function')hideStockChart();
   if(typeof hideCompanyInfo==='function')hideCompanyInfo();
   fetch('/api/country',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country}),redirect:'follow'}).catch(()=>{});
+  if(typeof loadMarketOverview==='function')loadMarketOverview(country);
   loadStocks(country);
   loadEtfs(country);
-
-  const panel=document.getElementById('portfolioPanel');
-  if(panel&&!panel.classList.contains('hidden')){
-    if(typeof loadWatchlistPortfolio==='function')loadWatchlistPortfolio(country);
-    const alerts=document.getElementById('alertsSection');
-    if(alerts&&!alerts.classList.contains('hidden')&&typeof loadPercentageAlerts==='function')loadPercentageAlerts(country);
-    const volumeAlerts=document.getElementById('volumeAlertsSection');
-    if(volumeAlerts&&!volumeAlerts.classList.contains('hidden')&&typeof loadVolumeAlerts==='function')loadVolumeAlerts(country);
-    const breakoutAlerts=document.getElementById('breakoutAlertsSection');
-    if(breakoutAlerts&&!breakoutAlerts.classList.contains('hidden')&&typeof loadBreakoutAlerts==='function')loadBreakoutAlerts(country);
-    const yearWeekAlerts=document.getElementById('yearWeekAlertsSection');
-    if(yearWeekAlerts&&!yearWeekAlerts.classList.contains('hidden')&&typeof loadYearWeekAlerts==='function')loadYearWeekAlerts(country);
-    const rsiAlerts=document.getElementById('rsiAlertsSection');
-    if(rsiAlerts&&!rsiAlerts.classList.contains('hidden')&&typeof loadRsiAlerts==='function')loadRsiAlerts(country);
-    const customPriceAlerts=document.getElementById('customPriceAlertsSection');
-    if(customPriceAlerts&&!customPriceAlerts.classList.contains('hidden')&&typeof loadCustomPriceAlerts==='function')loadCustomPriceAlerts(country);
-  }
 }

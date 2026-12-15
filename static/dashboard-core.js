@@ -32,6 +32,27 @@ function toggleFeedbackPanel(button){const panel=document.getElementById('feedba
 async function sendFeedback(){const text=document.getElementById('feedbackText');if(!text||!text.value.trim())return setActionResult('Please enter feedback.',false);try{const response=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({feedback:text.value})});const data=await response.json();setActionResult(data.message||'Feedback submitted.',data.success);}catch(error){setActionResult('Unable to send feedback.',false);}}
 async function refreshStatus(){try{const response=await fetch('/api/status',{headers:{'Accept':'application/json'},redirect:'follow'});if(!response.ok)return;const status=await response.json();document.getElementById('serviceStatus').textContent=status.running?'Running':'Stopped';document.getElementById('startedAt').textContent=formatDateTime12(status.started_at,'Not available');}catch(error){document.getElementById('serviceStatus').textContent='Unavailable';document.getElementById('startedAt').textContent='Not available';}}
 
+async function loadMarketOverview(country) {
+  const box = document.getElementById('marketOverview');
+  if (!box) return;
+  try {
+    const selected = country || document.getElementById('country')?.value || 'US';
+    const response = await fetch(`/api/market-overview?country=${encodeURIComponent(selected)}`, {headers:{'Accept':'application/json'}, redirect:'follow'});
+    const data = await response.json();
+    if (!response.ok || !data.success || !Array.isArray(data.indexes) || !data.indexes.length) {
+      box.innerHTML = '<div class="market-overview-loading">Index movements unavailable.</div>'; return;
+    }
+    box.innerHTML = data.indexes.map(index => {
+      const positive = Number(index.change_percent) >= 0;
+      const changeClass = positive ? 'market-index-change-positive' : 'market-index-change-negative';
+      const sign = positive ? '+' : '';
+      return `<div class="market-index-card"><div class="market-index-name">${escapeHtml(index.name)}</div><div class="market-index-price">${formatNumber(index.price)}</div><div class="${changeClass}">${sign}${formatNumber(index.change)} (${sign}${formatNumber(index.change_percent)}%)</div></div>`;
+    }).join('');
+  } catch (error) {
+    box.innerHTML = '<div class="market-overview-loading">Index movements unavailable.</div>';
+  }
+}
+
 function initDashboard(){
   refreshStatus();
   const countrySelect=document.getElementById('country');
@@ -41,6 +62,7 @@ function initDashboard(){
     setTimeout(()=>setCountry(country),5000);
   }
   setInterval(refreshStatus,30000);
+  setInterval(() => loadMarketOverview(), 30000);
 }
 
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initDashboard,{once:true});

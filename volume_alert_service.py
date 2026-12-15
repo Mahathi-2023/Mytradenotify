@@ -1,5 +1,6 @@
 from datetime import datetime
 
+import alert_preferences_store as AlertPreferences
 import percentage_alert_store as AlertStore
 from quote_service import _current_quote
 
@@ -18,7 +19,7 @@ def run_volume_spike_alerts(check_time, get_country_schedule, get_country_report
             continue
         if not (schedule['open_hour'] <= now.hour <= schedule['close_hour']):
             continue
-        if str(alert.get('last_triggered_date') or '') == today:
+        if str(alert.get('last_triggered_date') or '') == today and AlertPreferences.once_per_alert_per_day_enabled(account_email):
             continue
 
         quote = _current_quote(alert.get('symbol'))
@@ -44,6 +45,8 @@ def run_volume_spike_alerts(check_time, get_country_schedule, get_country_report
           <p>Configured multiplier: {multiplier:.2f}x</p>
         </body></html>'''
         try:
+            if not AlertPreferences.should_send_alert_email(account_email, 'volume', check_time):
+                continue
             country_module = get_country_report_module(country)
             country_module.send_alert_email(
                 html=html,
@@ -51,6 +54,7 @@ def run_volume_spike_alerts(check_time, get_country_schedule, get_country_report
                 subject=f'Volume-Spike Alert - {name} ({ratio:.2f}x volume)',
             )
             AlertStore.mark_volume_alert_triggered(account_email, alert.get('id'), today)
+            AlertPreferences.mark_alert_email_sent(account_email, 'volume', check_time)
             sent_count += 1
         except Exception as exc:
             service_status['last_error'] = f'{type(exc).__name__}: {exc}'

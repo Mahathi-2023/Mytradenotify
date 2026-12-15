@@ -1,9 +1,15 @@
 let instrumentSearchTimers = {};
+let instrumentSearchSequences = {};
 
 async function searchInstruments(type, query, limit = 50) {
   const country = document.getElementById('country')?.value || 'US';
+  const exchange = document.getElementById('instrumentExchangeFilter')?.value || '';
+  const sector = document.getElementById('instrumentSectorFilter')?.value || '';
+  const marketCap = document.getElementById('instrumentMarketCapFilter')?.value || '';
+  const movement = document.getElementById('instrumentMovementFilter')?.value || '';
+  const sort = document.getElementById('instrumentSortFilter')?.value || 'relevance';
   try {
-    const response = await fetch(`/api/instrument-search?country=${encodeURIComponent(country)}&instrument_type=${encodeURIComponent(type)}&q=${encodeURIComponent(query)}&limit=${limit}`, {redirect:'follow'});
+    const response = await fetch(`/api/instrument-search?country=${encodeURIComponent(country)}&instrument_type=${encodeURIComponent(type)}&q=${encodeURIComponent(query)}&exchange=${encodeURIComponent(exchange)}&sector=${encodeURIComponent(sector)}&market_cap=${encodeURIComponent(marketCap)}&movement=${encodeURIComponent(movement)}&sort=${encodeURIComponent(sort)}&limit=${limit}`, {redirect:'follow'});
     return await response.json();
   } catch (error) {
     return {success:false, records:[], results:[]};
@@ -17,10 +23,14 @@ function scheduleInstrumentSearch(type) {
   const results = document.getElementById(resultsId);
   if (!input || !results) return;
   const query = input.value.trim();
-  if (!query) { results.innerHTML = ''; return; }
+  if (!query) { instrumentSearchSequences[type] = (instrumentSearchSequences[type] || 0) + 1; results.innerHTML = ''; return; }
   if (instrumentSearchTimers[type]) clearTimeout(instrumentSearchTimers[type]);
+  const searchSequence = Date.now();
+  instrumentSearchSequences[type] = searchSequence;
   instrumentSearchTimers[type] = setTimeout(async () => {
+    const sequence = ++instrumentSearchSequences[type];
     const data = await searchInstruments(type, query);
+    if (sequence !== instrumentSearchSequences[type] || input.value.trim() !== query) return;
     const records = Array.isArray(data.results) ? data.results : (Array.isArray(data.records) ? data.records : []);
     if (!data.success || !records.length) {
       results.innerHTML = '<div style="padding:8px;color:#64748b">No relevant matches found.</div>';
@@ -58,4 +68,17 @@ async function addToWatchlistFromSearch(symbol, type, name) {
   const data = await response.json();
   document.getElementById('watchlistStatus').textContent = data.message || (data.success ? 'Saved.' : 'Unable to save.');
   if (data.success) loadWatchlistPortfolio(country);
+}
+
+function refreshInstrumentSearchFilters() {
+  scheduleInstrumentSearch('Stock');
+  scheduleInstrumentSearch('ETF');
+}
+
+function clearInstrumentSearchFilters() {
+  ['instrumentExchangeFilter','instrumentSectorFilter','instrumentMarketCapFilter','instrumentMovementFilter','instrumentSortFilter'].forEach(id => {
+    const select = document.getElementById(id);
+    if (select) select.value = id === 'instrumentSortFilter' ? 'relevance' : '';
+  });
+  refreshInstrumentSearchFilters();
 }

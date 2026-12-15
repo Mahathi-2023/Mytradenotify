@@ -23,4 +23,6 @@ def register_rsi_alert_routes(dashboard_bp, login_required, current_account, nor
             return jsonify(response), 200 if success else 400
 
         country = normalize_country(request.args.get('country') or selected_country_getter())
-        return jsonify({'success': True, 'country': country, 'alerts': AlertStore.get_rsi_alerts(account, country)})
+        instrument_type = str(request.args.get('instrument_type') or '').strip()
+        return jsonify({'success': True, 'country': country, 'instrument_type': instrument_type,
+                        'alerts': AlertStore.get_rsi_alerts(account, country, instrument_type or None)})

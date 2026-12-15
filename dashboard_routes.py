@@ -20,6 +20,7 @@ from breakout_alert_routes import register_breakout_alert_routes
 from year_week_alert_routes import register_year_week_alert_routes
 from rsi_alert_routes import register_rsi_alert_routes
 from custom_price_alert_routes import register_custom_price_alert_routes
+from alert_preferences_routes import register_alert_preferences_routes
 
 
 def _hydrate_persisted_service_state(service_status):
@@ -89,4 +90,5 @@ def create_dashboard_blueprint(service_status):
         normalize_country,
         lambda: service_status.get('selected_country'),
     )
+    register_alert_preferences_routes(dashboard_bp, login_required, current_account)
     return dashboard_bp

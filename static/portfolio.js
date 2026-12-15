@@ -30,12 +30,14 @@ function togglePortfolioTab(button,tab) {
   document.getElementById('yearWeekAlertsSection')?.classList.toggle('hidden',tab!=='year-week-alerts');
   document.getElementById('rsiAlertsSection')?.classList.toggle('hidden',tab!=='rsi-alerts');
   document.getElementById('customPriceAlertsSection')?.classList.toggle('hidden',tab!=='custom-price-alerts');
+  document.getElementById('emailPreferencesSection')?.classList.toggle('hidden',tab!=='alert-preferences');
   if(tab==='alerts')loadPercentageAlerts(document.getElementById('country')?.value||'US');
   if(tab==='volume-alerts')loadVolumeAlerts(document.getElementById('country')?.value||'US');
   if(tab==='breakout-alerts')loadBreakoutAlerts(document.getElementById('country')?.value||'US');
   if(tab==='year-week-alerts')loadYearWeekAlerts(document.getElementById('country')?.value||'US');
   if(tab==='rsi-alerts')loadRsiAlerts(document.getElementById('country')?.value||'US');
   if(tab==='custom-price-alerts')loadCustomPriceAlerts(document.getElementById('country')?.value||'US');
+  if(tab==='alert-preferences')loadEmailPreferences();
 }
 
 function getSelectedInstrument() {
@@ -106,3 +108,42 @@ async function removeWatchlistItem(key){const country=document.getElementById('c
 function toggleTransactionForm(){const form=document.getElementById('transactionForm');if(!form)return;form.classList.toggle('hidden');if(!form.classList.contains('hidden')){const selected=getSelectedInstrument();if(selected){document.getElementById('transactionSymbol').value=selected.symbol;document.getElementById('transactionName').value=selected.name;document.getElementById('transactionInstrumentType').value=selected.instrument_type;}document.getElementById('transactionDate').value=new Date().toISOString().slice(0,10);}}
 async function savePortfolioTransaction(event){event.preventDefault();const country=document.getElementById('country')?.value||'US';const payload={country,transaction_type:document.getElementById('transactionType').value,instrument_type:document.getElementById('transactionInstrumentType').value,symbol:document.getElementById('transactionSymbol').value,name:document.getElementById('transactionName').value,quantity:document.getElementById('transactionQuantity').value,price:document.getElementById('transactionPrice').value,fees:document.getElementById('transactionFees').value,transaction_date:document.getElementById('transactionDate').value};const response=await fetch('/api/portfolio/transactions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await response.json();document.getElementById('portfolioStatus').textContent=data.message||'Transaction updated.';if(data.success){event.target.reset();event.target.classList.add('hidden');loadWatchlistPortfolio(country);}}
 async function removePortfolioTransaction(transactionId){if(!transactionId)return;const country=document.getElementById('country')?.value||'US';const response=await fetch(`/api/portfolio/transactions/${encodeURIComponent(transactionId)}`,{method:'DELETE'});const data=await response.json();document.getElementById('portfolioStatus').textContent=data.message||'Transaction deleted.';if(data.success)loadWatchlistPortfolio(country);}
+async function loadEmailPreferences() {
+  try {
+    const response = await fetch('/api/alert-preferences', {redirect:'follow'});
+    const data = await response.json();
+    if (!response.ok || !data.success) return;
+    const preferences = data.preferences || {};
+    document.getElementById('emailAlertsEnabled').value = preferences.enabled === false ? 'false' : 'true';
+    document.getElementById('emailPreferencesTimezone').value = preferences.timezone || 'America/New_York';
+    document.getElementById('emailQuietStart').value = preferences.quiet_start || '22:00';
+    document.getElementById('emailQuietEnd').value = preferences.quiet_end || '07:00';
+    document.getElementById('emailPreferencesFrequency').value = preferences.frequency || 'instant';
+    document.getElementById('oncePerAlertPerDay').value = preferences.once_per_alert_per_day === false ? 'false' : 'true';
+    document.getElementById('maxAlertEmailsPerDay').value = preferences.max_alert_emails_per_day || 20;
+  } catch (error) {
+    document.getElementById('emailPreferencesStatus').textContent = 'Unable to load email preferences.';
+  }
+}
+
+async function saveEmailPreferences(event) {
+  event.preventDefault();
+  const payload = {
+    enabled: document.getElementById('emailAlertsEnabled').value === 'true',
+    timezone: document.getElementById('emailPreferencesTimezone').value,
+    quiet_start: document.getElementById('emailQuietStart').value,
+    quiet_end: document.getElementById('emailQuietEnd').value,
+    frequency: document.getElementById('emailPreferencesFrequency').value,
+    once_per_alert_per_day: document.getElementById('oncePerAlertPerDay').value === 'true',
+    max_alert_emails_per_day: document.getElementById('maxAlertEmailsPerDay').value,
+  };
+  try {
+    const response = await fetch('/api/alert-preferences', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
+    });
+    const data = await response.json();
+    document.getElementById('emailPreferencesStatus').textContent = data.message || (data.success ? 'Saved.' : 'Unable to save preferences.');
+  } catch (error) {
+    document.getElementById('emailPreferencesStatus').textContent = 'Unable to save email preferences.';
+  }
+}

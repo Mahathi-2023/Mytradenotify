@@ -101,13 +101,13 @@ DASHBOARD_TEMPLATE = r'''
         <div class="stock-chart-controls">
           <label for="chartRange"><strong>Range:</strong></label>
           <select id="chartRange" onchange="loadStockHistory()">
-            <option value="1d">1 Day</option>
-            <option value="5d">5 Days</option>
-            <option value="1mo" selected>1 Month</option>
-            <option value="3mo">3 Months</option>
-            <option value="6mo">6 Months</option>
-            <option value="1y">1 Year</option>
-            <option value="2y">2 Years</option>
+            <option value="1d">1D</option>
+            <option value="1w">1W</option>
+            <option value="1mo" selected>1M</option>
+            <option value="3mo">3M</option>
+            <option value="6mo">6M</option>
+            <option value="1y">1Y</option>
+            <option value="5y">5Y</option>
           </select>
           <label for="chartInterval"><strong>Interval:</strong></label>
           <select id="chartInterval" onchange="loadStockHistory()">
@@ -119,6 +119,19 @@ DASHBOARD_TEMPLATE = r'''
             <option value="1d" selected>1 Day</option>
             <option value="1wk">1 Week</option>
           </select>
+          <label for="chartType"><strong>Chart Type:</strong></label>
+          <select id="chartType" onchange="loadStockHistory()">
+            <option value="line" selected>Line</option>
+            <option value="candlestick">Candlestick</option>
+          </select>
+          <label><input id="chartSma20" type="checkbox" onchange="loadStockHistory()"> SMA 20</label>
+          <label><input id="chartSma50" type="checkbox" onchange="loadStockHistory()"> SMA 50</label>
+          <label><input id="chartSma200" type="checkbox" onchange="loadStockHistory()"> SMA 200</label>
+          <label><input id="chartVolume" type="checkbox" onchange="loadStockHistory()"> Volume</label>
+          <label><input id="chartVwap" type="checkbox" onchange="loadStockHistory()"> VWAP</label>
+          <label><input id="chartBollinger" type="checkbox" onchange="loadStockHistory()"> Bollinger Bands</label>
+          <label><input id="chartRsi" type="checkbox" onchange="loadStockHistory()"> RSI</label>
+          <label><input id="chartCountryIndex" type="checkbox" onchange="loadStockHistory()"> Compare with country index</label>
         </div>
       </div>
       <div id="stockChartStatus">Select a stock to view chart data.</div>
@@ -127,6 +140,11 @@ DASHBOARD_TEMPLATE = r'''
         <div id="chartHoverTooltip" class="chart-hover-tooltip hidden"></div>
       </div>
       <div id="stockChartMeta" class="chart-meta"></div>
+      <div id="stockRsiBox" class="stock-rsi-box hidden">
+        <div class="title">Relative Strength Index (14)</div>
+        <svg id="stockRsiSvg" viewBox="0 0 900 180" preserveAspectRatio="none"></svg>
+        <div id="stockRsiMeta" class="chart-meta"></div>
+      </div>
     </div>
     <div id="companyInfoBox" class="company-info hidden">
       <div class="title" id="companyInfoTitle">Company Info</div>
@@ -142,6 +160,7 @@ DASHBOARD_TEMPLATE = r'''
         <button type="button" class="portfolio-tab" onclick="togglePortfolioTab(this, 'year-week-alerts')">52-Week High/Low Alerts</button>
         <button type="button" class="portfolio-tab" onclick="togglePortfolioTab(this, 'rsi-alerts')">RSI Alerts</button>
         <button type="button" class="portfolio-tab" onclick="togglePortfolioTab(this, 'custom-price-alerts')">Custom Price-Target Alerts</button>
+        <button type="button" class="portfolio-tab" onclick="togglePortfolioTab(this, 'alert-preferences')">Email Preferences</button>
       </div>
       <div class="portfolio-content">
         <div class="portfolio-section" id="watchlistSection">
@@ -159,6 +178,42 @@ DASHBOARD_TEMPLATE = r'''
               <input id="etfSearchInput" type="search" autocomplete="off" placeholder="Fund name or ETF symbol" oninput="scheduleInstrumentSearch('ETF')">
               <div id="etfSearchResults" class="portfolio-search-results"></div>
             </div>
+          </div>
+          <div class="portfolio-search-filters">
+            <label>Exchange
+              <select id="instrumentExchangeFilter" onchange="refreshInstrumentSearchFilters()">
+                <option value="">All exchanges</option><option value="NASDAQ">NASDAQ</option><option value="NYSE">NYSE</option><option value="NYSE American">NYSE American</option>
+                <option value="NSE">NSE</option><option value="BSE">BSE</option><option value="TSX">TSX</option><option value="TSX Venture">TSX Venture</option><option value="CSE">CSE</option>
+              </select>
+            </label>
+            <label>Sector
+              <select id="instrumentSectorFilter" onchange="refreshInstrumentSearchFilters()">
+                <option value="">All sectors</option><option value="Technology">Technology</option><option value="Financial Services">Financial Services</option>
+                <option value="Healthcare">Healthcare</option><option value="Energy">Energy</option><option value="Industrials">Industrials</option>
+                <option value="Consumer Cyclical">Consumer Cyclical</option><option value="Consumer Defensive">Consumer Defensive</option><option value="Real Estate">Real Estate</option>
+                <option value="Utilities">Utilities</option><option value="Basic Materials">Basic Materials</option><option value="Communication Services">Communication Services</option><option value="Other">Other</option>
+              </select>
+            </label>
+            <label>Market Cap
+              <select id="instrumentMarketCapFilter" onchange="refreshInstrumentSearchFilters()">
+                <option value="">Any market cap</option><option value="mega">Mega $200B+</option><option value="large">Large $10B–$200B</option>
+                <option value="mid">Mid $2B–$10B</option><option value="small">Small $300M–$2B</option><option value="micro">Micro under $300M</option>
+              </select>
+            </label>
+            <label>Price Movement
+              <select id="instrumentMovementFilter" onchange="refreshInstrumentSearchFilters()">
+                <option value="">Any movement</option><option value="gainers">Gainers</option><option value="decliners">Decliners</option>
+                <option value="unchanged">Unchanged</option><option value="up_1pct">Up 1%+</option><option value="down_1pct">Down 1%+</option>
+              </select>
+            </label>
+            <label>Sort By
+              <select id="instrumentSortFilter" onchange="refreshInstrumentSearchFilters()">
+                <option value="relevance">Relevance</option><option value="gain">Top gain</option>
+                <option value="loss">Top loss</option><option value="volume">Highest volume</option>
+                <option value="volatility">Highest volatility</option><option value="30d">30-day performance</option>
+              </select>
+            </label>
+            <button type="button" class="portfolio-save" onclick="clearInstrumentSearchFilters()">Clear Filters</button>
           </div>
           <div class="portfolio-status" id="watchlistStatus"></div>
           <div class="portfolio-summary" id="watchlistSummary"></div>
@@ -231,6 +286,13 @@ DASHBOARD_TEMPLATE = r'''
         <div class="portfolio-section hidden" id="alertsSection">
           <div class="portfolio-toolbar">
             <button type="button" class="portfolio-add-transaction" onclick="togglePercentageAlertForm()">Add Percentage Alert</button>
+            <label>Rule View
+              <select id="percentageAlertFilter" onchange="loadPercentageAlerts(document.getElementById('country')?.value||'US')">
+                <option value="">All instruments</option>
+                <option value="Stock">Stocks</option>
+                <option value="ETF">ETFs</option>
+              </select>
+            </label>
           </div>
           <div class="portfolio-status" id="alertsStatus"></div>
           <div class="portfolio-summary" id="alertsSummary"></div>
@@ -277,6 +339,13 @@ DASHBOARD_TEMPLATE = r'''
         <div class="portfolio-section hidden" id="volumeAlertsSection">
           <div class="portfolio-toolbar">
             <button type="button" class="portfolio-add-transaction" onclick="toggleVolumeAlertForm()">Add Volume Alert</button>
+            <label>Rule View
+              <select id="volumeAlertFilter" onchange="loadVolumeAlerts(document.getElementById('country')?.value||'US')">
+                <option value="">All instruments</option>
+                <option value="Stock">Stocks</option>
+                <option value="ETF">ETFs</option>
+              </select>
+            </label>
           </div>
           <div class="portfolio-status" id="volumeAlertsStatus"></div>
           <div class="portfolio-summary" id="volumeAlertsSummary"></div>
@@ -316,6 +385,13 @@ DASHBOARD_TEMPLATE = r'''
         <div class="portfolio-section hidden" id="breakoutAlertsSection">
           <div class="portfolio-toolbar">
             <button type="button" class="portfolio-add-transaction" onclick="toggleBreakoutAlertForm()">Add 30-Day Breakout Alert</button>
+            <label>Rule View
+              <select id="breakoutAlertFilter" onchange="loadBreakoutAlerts(document.getElementById('country')?.value||'US')">
+                <option value="">All instruments</option>
+                <option value="Stock">Stocks</option>
+                <option value="ETF">ETFs</option>
+              </select>
+            </label>
           </div>
           <form class="portfolio-form hidden" id="breakoutAlertForm" onsubmit="saveBreakoutAlert(event)">
             <label>Instrument Type
@@ -348,6 +424,13 @@ DASHBOARD_TEMPLATE = r'''
         <div class="portfolio-section hidden" id="yearWeekAlertsSection">
           <div class="portfolio-toolbar">
             <button type="button" class="portfolio-add-transaction" onclick="toggleYearWeekAlertForm()">Add 52-Week High/Low Alert</button>
+            <label>Rule View
+              <select id="yearWeekAlertFilter" onchange="loadYearWeekAlerts(document.getElementById('country')?.value||'US')">
+                <option value="">All instruments</option>
+                <option value="Stock">Stocks</option>
+                <option value="ETF">ETFs</option>
+              </select>
+            </label>
           </div>
           <form class="portfolio-form hidden" id="yearWeekAlertForm" onsubmit="saveYearWeekAlert(event)">
             <label>Instrument Type
@@ -380,6 +463,13 @@ DASHBOARD_TEMPLATE = r'''
         <div class="portfolio-section hidden" id="rsiAlertsSection">
           <div class="portfolio-toolbar">
             <button type="button" class="portfolio-add-transaction" onclick="toggleRsiAlertForm()">Add RSI Alert</button>
+            <label>Rule View
+              <select id="rsiAlertFilter" onchange="loadRsiAlerts(document.getElementById('country')?.value||'US')">
+                <option value="">All instruments</option>
+                <option value="Stock">Stocks</option>
+                <option value="ETF">ETFs</option>
+              </select>
+            </label>
           </div>
           <form class="portfolio-form hidden" id="rsiAlertForm" onsubmit="saveRsiAlert(event)">
             <label>Instrument Type
@@ -412,6 +502,13 @@ DASHBOARD_TEMPLATE = r'''
         <div class="portfolio-section hidden" id="customPriceAlertsSection">
           <div class="portfolio-toolbar">
             <button type="button" class="portfolio-add-transaction" onclick="toggleCustomPriceAlertForm()">Add Custom Price-Target Alert</button>
+            <label>Rule View
+              <select id="customPriceAlertFilter" onchange="loadCustomPriceAlerts(document.getElementById('country')?.value||'US')">
+                <option value="">All instruments</option>
+                <option value="Stock">Stocks</option>
+                <option value="ETF">ETFs</option>
+              </select>
+            </label>
           </div>
           <form class="portfolio-form hidden" id="customPriceAlertForm" onsubmit="saveCustomPriceAlert(event)">
             <label>Instrument Type
@@ -441,7 +538,47 @@ DASHBOARD_TEMPLATE = r'''
             </table>
           </div>
         </div>
+        <div class="portfolio-section hidden" id="emailPreferencesSection">
+          <form class="portfolio-form" onsubmit="saveEmailPreferences(event)">
+            <label>Email Alerts Enabled
+              <select id="emailAlertsEnabled">
+                <option value="true">Enabled</option>
+                <option value="false">Disabled</option>
+              </select>
+            </label>
+            <label>Timezone
+              <select id="emailPreferencesTimezone">
+                <option value="America/New_York">America/New_York</option>
+                <option value="America/Toronto">America/Toronto</option>
+                <option value="Asia/Kolkata">Asia/Kolkata</option>
+                <option value="Europe/London">Europe/London</option>
+                <option value="UTC">UTC</option>
+              </select>
+            </label>
+            <label>Quiet Hours Start<input id="emailQuietStart" type="time" value="22:00" required></label>
+            <label>Quiet Hours End<input id="emailQuietEnd" type="time" value="07:00" required></label>
+            <label>Once Per Alert Per Day
+              <select id="oncePerAlertPerDay">
+                <option value="true">Enabled</option>
+                <option value="false">Disabled</option>
+              </select>
+            </label>
+            <label>Maximum Alert Emails Per Day<input id="maxAlertEmailsPerDay" type="number" min="1" max="500" value="20" required></label>
+            <label>Email Frequency
+              <select id="emailPreferencesFrequency">
+                <option value="instant">Instant</option>
+                <option value="hourly">Hourly</option>
+                <option value="daily">Daily</option>
+              </select>
+            </label>
+            <button type="submit" class="portfolio-save">Save Email Preferences</button>
+          </form>
+          <div class="portfolio-status" id="emailPreferencesStatus"></div>
+        </div>
       </div>
+    </div>
+    <div id="marketOverview" class="market-overview">
+      <div class="market-overview-loading">Loading index movements...</div>
     </div>
   </main>
   <script src="/static/dashboard-core.js"></script>

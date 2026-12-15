@@ -14,7 +14,8 @@ function toggleVolumeAlertForm() {
 
 async function loadVolumeAlerts(country) {
   try {
-    const response = await fetch(`/api/volume-alerts?country=${encodeURIComponent(country)}`, {redirect:'follow'});
+    const instrumentType = document.getElementById('volumeAlertFilter')?.value || '';
+    const response = await fetch(`/api/volume-alerts?country=${encodeURIComponent(country)}&instrument_type=${encodeURIComponent(instrumentType)}`, {redirect:'follow'});
     const data = await response.json();
     if (!response.ok || !data.success) {
       document.getElementById('volumeAlertStatus').textContent = data.message || 'Unable to load volume alerts.';

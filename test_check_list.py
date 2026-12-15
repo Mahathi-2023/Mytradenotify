@@ -9,6 +9,8 @@ from check_list import (
     regression_inventory_check,
     smoke_route_check,
     module_size_check,
+    chart_browser_runtime_check,
+    country_dropdown_runtime_check,
 )
 
 
@@ -62,6 +64,14 @@ class CheckListTests(unittest.TestCase):
 
         self.assertTrue(live_runs)
         self.assertTrue(all(result.passed for result in results))
+
+    def test_chart_browser_runtime_contract_passes(self):
+        result = chart_browser_runtime_check()
+        self.assertTrue(result.passed, result.details)
+
+    def test_country_dropdown_runtime_contract_passes(self):
+        result = country_dropdown_runtime_check()
+        self.assertTrue(result.passed, result.details)
 
 
 if __name__ == '__main__':

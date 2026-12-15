@@ -49,7 +49,7 @@ def _save_all(data):
     temporary.replace(DATA_FILE)
 
 
-def get_year_week_alerts(account, country=None):
+def get_year_week_alerts(account, country=None, instrument_type=None):
     key = account_key(account)
     with DATA_LOCK:
         all_data = _load_all()
@@ -59,6 +59,9 @@ def get_year_week_alerts(account, country=None):
         alerts = [dict(item) for item in state.get('year_week_alerts', [])]
     if country:
         alerts = [item for item in alerts if item.get('country') == normalize_country(country)]
+    if instrument_type:
+        instrument_type = 'ETF' if str(instrument_type).strip().upper() == 'ETF' else 'Stock'
+        alerts = [item for item in alerts if item.get('instrument_type') == instrument_type]
     alerts.sort(key=lambda item: (str(item.get('symbol') or ''), str(item.get('created_at') or '')))
     return alerts
 

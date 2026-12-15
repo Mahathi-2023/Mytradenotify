@@ -1,6 +1,7 @@
 from datetime import datetime
 
 import percentage_alert_store as AlertStore
+import alert_preferences_store as AlertPreferences
 
 
 def run_percentage_move_alerts(check_time, get_country_schedule, get_country_report_module, service_status, logger):
@@ -17,7 +18,8 @@ def run_percentage_move_alerts(check_time, get_country_schedule, get_country_rep
             continue
         if not (schedule['open_hour'] <= now.hour <= schedule['close_hour']):
             continue
-        if str(alert.get('last_triggered_date') or '') == today:
+        if (AlertPreferences.once_per_alert_per_day_enabled(account_email)
+                and str(alert.get('last_triggered_date') or '') == today):
             continue
 
         quote = AlertStore_quote(alert.get('symbol'))
@@ -44,6 +46,8 @@ def run_percentage_move_alerts(check_time, get_country_schedule, get_country_rep
           <p>Current price: {float(quote.get('price') or 0):,.2f}</p>
         </body></html>'''
         try:
+            if not AlertPreferences.should_send_alert_email(account_email, 'percentage', check_time):
+                continue
             country_module = get_country_report_module(country)
             country_module.send_alert_email(
                 html=html,
@@ -51,6 +55,7 @@ def run_percentage_move_alerts(check_time, get_country_schedule, get_country_rep
                 subject=f'Percentage-Move Alert - {name} ({change_percent:+.2f}%)',
             )
             AlertStore.mark_percentage_alert_triggered(account_email, alert.get('id'), today)
+            AlertPreferences.mark_alert_email_sent(account_email, 'percentage', check_time)
             sent_count += 1
         except Exception as exc:
             service_status['last_error'] = f'{type(exc).__name__}: {exc}'

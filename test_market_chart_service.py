@@ -1,6 +1,7 @@
 import unittest
 from datetime import date, timedelta
 from unittest.mock import patch
+from pathlib import Path
 
 import market_chart_service as charts
 
@@ -41,6 +42,79 @@ class MarketChartServiceTests(unittest.TestCase):
             frame = charts.get_direct_stock_data('AAPL', date.today() - timedelta(days=2), date.today())
         self.assertTrue(frame.empty)
         self.assertEqual(list(frame.columns), ['Date','Open','High','Low','Close','Volume'])
+
+    def test_candlestick_chart_controls_and_renderer_are_present(self):
+        root = Path(__file__).resolve().parent
+        template = (root / 'MSH100005.py').read_text(encoding='utf-8')
+        source = (root / 'static' / 'stock-chart.js').read_text(encoding='utf-8')
+        self.assertIn('id="chartType"', template)
+        self.assertIn("chartType === 'candlestick'", source)
+        self.assertIn('<rect', source)
+
+    def test_chart_range_selector_contains_required_ranges(self):
+        root = Path(__file__).resolve().parent
+        template = (root / 'MSH100005.py').read_text(encoding='utf-8')
+        route = (root / 'market_data_routes.py').read_text(encoding='utf-8')
+        for option in ('value="1d"', 'value="1w"', 'value="1mo"', 'value="3mo"', 'value="6mo"', 'value="1y"', 'value="5y"'):
+            self.assertIn(option, template)
+        self.assertIn("'1d':1,'1w':7,'1mo':30,'3mo':90,'6mo':180,'1y':365,'5y':1825", route)
+
+    def test_moving_average_overlay_controls_and_renderer_are_present(self):
+        root = Path(__file__).resolve().parent
+        template = (root / 'MSH100005.py').read_text(encoding='utf-8')
+        source = (root / 'static' / 'stock-chart.js').read_text(encoding='utf-8')
+        self.assertIn('id="chartSma20"', template)
+        self.assertIn('id="chartSma50"', template)
+        self.assertIn('id="chartSma200"', template)
+        self.assertIn('calculateSimpleMovingAverage(points, period)', source)
+        self.assertIn('appendMovingAverageOverlays(', source)
+
+    def test_volume_and_vwap_controls_and_renderer_are_present(self):
+        root = Path(__file__).resolve().parent
+        template = (root / 'MSH100005.py').read_text(encoding='utf-8')
+        route = (root / 'market_data_routes.py').read_text(encoding='utf-8')
+        source = (root / 'static' / 'stock-chart.js').read_text(encoding='utf-8')
+        self.assertIn('id="chartVolume"', template)
+        self.assertIn('id="chartVwap"', template)
+        self.assertIn("'Close', 'Volume'", route)
+        self.assertIn("'v':", route)
+        self.assertIn('calculateVwap(points)', source)
+        self.assertIn('appendVolumeAndVwapOverlays(', source)
+
+    def test_bollinger_and_rsi_controls_and_calculators_are_present(self):
+        root = Path(__file__).resolve().parent
+        template = (root / 'MSH100005.py').read_text(encoding='utf-8')
+        source = (root / 'static' / 'stock-chart.js').read_text(encoding='utf-8')
+        self.assertIn('id="chartBollinger"', template)
+        self.assertIn('id="chartRsi"', template)
+        self.assertIn('id="stockRsiBox"', template)
+        self.assertIn('calculateBollingerBands(points', source)
+        self.assertIn('calculateRsi(points', source)
+        self.assertIn('renderRsiPanel(points)', source)
+
+    def test_country_index_comparison_controls_and_benchmarks_are_present(self):
+        root = Path(__file__).resolve().parent
+        template = (root / 'MSH100005.py').read_text(encoding='utf-8')
+        route = (root / 'market_data_routes.py').read_text(encoding='utf-8')
+        source = (root / 'static' / 'stock-chart.js').read_text(encoding='utf-8')
+        self.assertIn('id="chartCountryIndex"', template)
+        self.assertIn("'/api/index-history'", route)
+        self.assertIn("'US': {'symbol': '^GSPC'", route)
+        self.assertIn("'IN': {'symbol': '^NSEI'", route)
+        self.assertIn("'CA': {'symbol': '^GSPTSE'", route)
+        self.assertIn('appendCountryIndexComparison(', source)
+
+    def test_market_overview_index_mapping_and_ui_are_present(self):
+        root = Path(__file__).resolve().parent
+        route = (root / 'market_data_routes.py').read_text(encoding='utf-8')
+        template = (root / 'MSH100005.py').read_text(encoding='utf-8')
+        source = (root / 'static' / 'dashboard-core.js').read_text(encoding='utf-8')
+        self.assertIn("'/api/market-overview'", route)
+        self.assertIn("'US':", route)
+        self.assertIn("'IN':", route)
+        self.assertIn("'CA':", route)
+        self.assertIn('id="marketOverview"', template)
+        self.assertIn('loadMarketOverview', source)
 
 
 if __name__ == '__main__':

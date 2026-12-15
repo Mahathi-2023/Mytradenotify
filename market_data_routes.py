@@ -14,6 +14,30 @@ from flask import jsonify, request
 from dashboard_countries import get_country_market, get_country_market_data, normalize_country
 import country_symbol_service as symbols
 import yfinance as yf
+from market_chart_service import _fetch_chart
+
+
+COUNTRY_INDEX_BENCHMARKS = {
+    'US': {'symbol': '^GSPC', 'name': 'S&P 500'},
+    'IN': {'symbol': '^NSEI', 'name': 'NIFTY 50'},
+    'CA': {'symbol': '^GSPTSE', 'name': 'S&P/TSX Composite'},
+}
+MARKET_OVERVIEW_INDEXES = {
+    'US': (
+        {'symbol': '^GSPC', 'name': 'S&P 500'},
+        {'symbol': '^IXIC', 'name': 'NASDAQ Composite'},
+        {'symbol': '^DJI', 'name': 'Dow Jones'},
+    ),
+    'IN': (
+        {'symbol': '^NSEI', 'name': 'NIFTY 50'},
+        {'symbol': '^BSESN', 'name': 'SENSEX'},
+    ),
+    'CA': (
+        {'symbol': '^GSPTSE', 'name': 'S&P/TSX Composite'},
+    ),
+}
+MARKET_OVERVIEW_CACHE = {'loaded_at': 0, 'country': '', 'indexes': []}
+MARKET_OVERVIEW_TTL_SECONDS = 60
 
 
 def register_market_data_routes(bp, login_required, service_status):
@@ -85,12 +109,12 @@ def register_market_data_routes(bp, login_required, service_status):
             return jsonify({'success': False, 'message': 'Choose a stock symbol first.'}), 400
         period = str(request.args.get('period', '1mo')).strip().lower()
         interval = str(request.args.get('interval', '1d')).strip().lower()
-        if period not in {'1d','5d','1mo','3mo','6mo','1y','2y'}: period = '1mo'
+        if period not in {'1d','1w','1mo','3mo','6mo','1y','5y'}: period = '1mo'
         if interval not in {'1m','5m','15m','30m','1h','1d','1wk'}: interval = '1d'
         try:
             country = normalize_country(request.args.get('country') or service_status.get('selected_country'), default='US')
             market_data = get_country_market_data(country)
-            period_days = {'1d':1,'5d':5,'1mo':30,'3mo':90,'6mo':180,'1y':365,'2y':730}
+            period_days = {'1d':1,'1w':7,'1mo':30,'3mo':90,'6mo':180,'1y':365,'5y':1825}
             end_date = date.today()
             start_date = end_date - timedelta(days=period_days.get(period,30))
             if interval in {'1m','5m','15m','30m','1h'}:
@@ -102,9 +126,9 @@ def register_market_data_routes(bp, login_required, service_status):
         except Exception:
             return jsonify({'success': False, 'message': 'Chart provider error. Try a larger range or different interval.'}), 502
         time_col = 'Datetime' if 'Datetime' in frame.columns else 'Date'
-        sampled = frame[[time_col, 'Open', 'High', 'Low', 'Close']].dropna()
+        sampled = frame[[time_col, 'Open', 'High', 'Low', 'Close', 'Volume']].dropna()
         if len(sampled) > 360: sampled = sampled.iloc[::max(1, len(sampled)//360)]
-        points = [{'t': str(row[time_col])[:16], 'o': round(float(row['Open']),4), 'h': round(float(row['High']),4), 'l': round(float(row['Low']),4), 'c': round(float(row['Close']),4)} for _, row in sampled.iterrows()]
+        points = [{'t': str(row[time_col])[:16], 'o': round(float(row['Open']),4), 'h': round(float(row['High']),4), 'l': round(float(row['Low']),4), 'c': round(float(row['Close']),4), 'v': round(float(row['Volume'] or 0),4)} for _, row in sampled.iterrows()]
         return jsonify({'success': True, 'symbol': symbol, 'period': period, 'interval': interval, 'points': points})
 
     @bp.route('/api/stock-company-info')
@@ -145,3 +169,72 @@ def register_market_data_routes(bp, login_required, service_status):
         records = [{'symbol': s, 'name': market.get_stock_name(s) or s, 'exchange': 'NSE' if s.endswith('.NS') else 'BSE' if s.endswith('.BO') else 'TSX' if s.endswith('.TO') else 'TSX Venture' if s.endswith('.V') else 'CSE' if s.endswith('.CN') else 'NASDAQ/NYSE', 'instrument_type':'ETF'} for s in dict.fromkeys(values) if s not in stock_symbols]
         records.sort(key=lambda item: str(item['name']).upper())
         return jsonify({'success':True,'country':country,'etfs':records})
+
+    @bp.route('/api/index-history')
+    @login_required
+    def index_history():
+        country = normalize_country(request.args.get('country') or service_status.get('selected_country'), default='US')
+        period = str(request.args.get('period', '1mo')).strip().lower()
+        interval = str(request.args.get('interval', '1d')).strip().lower()
+        if period not in {'1d','1w','1mo','3mo','6mo','1y','5y'}:
+            period = '1mo'
+        if interval not in {'1m','5m','15m','30m','1h','1d','1wk'}:
+            interval = '1d'
+        benchmark = COUNTRY_INDEX_BENCHMARKS[country]
+        period_days = {'1d':1,'1w':7,'1mo':30,'3mo':90,'6mo':180,'1y':365,'5y':1825}
+        end_date = date.today()
+        start_date = end_date - timedelta(days=period_days.get(period,30))
+        try:
+            frame = yf.Ticker(benchmark['symbol']).history(start=start_date.isoformat(), end=(end_date + timedelta(days=1)).isoformat(), interval=interval)
+            if frame is None or frame.empty:
+                return jsonify({'success': False, 'message': 'Country index data is temporarily unavailable.'}), 404
+            frame = frame.reset_index()
+            time_col = 'Datetime' if 'Datetime' in frame.columns else 'Date'
+            frame = frame[[time_col, 'Close']].dropna()
+            if len(frame) > 360:
+                frame = frame.iloc[::max(1, len(frame)//360)]
+            points = [{'t': str(row[time_col])[:16], 'c': round(float(row['Close']),4)} for _, row in frame.iterrows()]
+            return jsonify({'success': True, 'symbol': benchmark['symbol'], 'name': benchmark['name'], 'country': country, 'period': period, 'interval': interval, 'points': points})
+        except Exception:
+            return jsonify({'success': False, 'message': 'Country index provider error.'}), 502
+
+    @bp.route('/api/market-overview')
+    @login_required
+    def market_overview():
+        country = normalize_country(request.args.get('country') or service_status.get('selected_country'), default='US')
+        now = time.time()
+        if (MARKET_OVERVIEW_CACHE['country'] == country
+                and now - float(MARKET_OVERVIEW_CACHE['loaded_at'] or 0) < MARKET_OVERVIEW_TTL_SECONDS
+                and MARKET_OVERVIEW_CACHE['indexes']):
+            return jsonify({'success': True, 'country': country, 'indexes': MARKET_OVERVIEW_CACHE['indexes']})
+
+        indexes = []
+        for benchmark in MARKET_OVERVIEW_INDEXES[country]:
+            rows = _fetch_chart(benchmark['symbol'], range_value='5d', interval='1d')
+            if not rows:
+                try:
+                    frame = yf.Ticker(benchmark['symbol']).history(period='5d', interval='1d')
+                    if frame is not None and not frame.empty:
+                        closes = frame['Close'].dropna().tolist()
+                        rows = [{'close': float(value)} for value in closes]
+                except Exception:
+                    rows = []
+            if len(rows) < 2:
+                continue
+            latest_row = rows[-1]
+            previous_row = rows[-2]
+            latest = float(latest_row.get('close') if 'close' in latest_row else latest_row.get('Close'))
+            previous = float(previous_row.get('close') if 'close' in previous_row else previous_row.get('Close'))
+            change = latest - previous
+            change_percent = (change / previous * 100) if previous else 0
+            indexes.append({
+                'symbol': benchmark['symbol'],
+                'name': benchmark['name'],
+                'price': round(latest, 2),
+                'change': round(change, 2),
+                'change_percent': round(change_percent, 2),
+            })
+
+        if indexes:
+            MARKET_OVERVIEW_CACHE.update(loaded_at=now, country=country, indexes=indexes)
+        return jsonify({'success': True, 'country': country, 'indexes': indexes})

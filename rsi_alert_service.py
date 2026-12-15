@@ -1,5 +1,6 @@
 from datetime import date, datetime, timedelta
 
+import alert_preferences_store as AlertPreferences
 import rsi_alert_store as AlertStore
 from market_chart_service import get_direct_stock_data
 
@@ -60,7 +61,8 @@ def run_rsi_alerts(check_time, get_country_schedule, get_country_report_module, 
             continue
         if not (schedule['open_hour'] <= now.hour <= schedule['close_hour']):
             continue
-        if str(alert.get('last_triggered_date') or '') == today:
+        if (AlertPreferences.once_per_alert_per_day_enabled(account_email)
+                and str(alert.get('last_triggered_date') or '') == today):
             continue
 
         frame = get_direct_stock_data(alert.get('symbol'), start_date, end_date)
@@ -86,6 +88,8 @@ def run_rsi_alerts(check_time, get_country_schedule, get_country_report_module, 
         </body></html>'''
 
         try:
+            if not AlertPreferences.should_send_alert_email(account_email, 'rsi', check_time):
+                continue
             country_module = get_country_report_module(country)
             country_module.send_alert_email(
                 html=html,
@@ -93,6 +97,7 @@ def run_rsi_alerts(check_time, get_country_schedule, get_country_report_module, 
                 subject=f'RSI Alert - {name} ({rsi:.2f})',
             )
             AlertStore.mark_rsi_alert_triggered(account_email, alert.get('id'), today)
+            AlertPreferences.mark_alert_email_sent(account_email, 'rsi', check_time)
             sent_count += 1
         except Exception as exc:
             service_status['last_error'] = f'{type(exc).__name__}: {exc}'

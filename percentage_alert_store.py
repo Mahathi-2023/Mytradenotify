@@ -50,7 +50,7 @@ def _save_all(data):
     temporary.replace(DATA_FILE)
 
 
-def get_percentage_alerts(account, country=None):
+def get_percentage_alerts(account, country=None, instrument_type=None):
     key = account_key(account)
     with DATA_LOCK:
         all_data = _load_all()
@@ -61,6 +61,9 @@ def get_percentage_alerts(account, country=None):
     if country:
         country = normalize_country(country)
         alerts = [item for item in alerts if item.get('country') == country]
+    if instrument_type:
+        instrument_type = 'ETF' if str(instrument_type).strip().upper() == 'ETF' else 'Stock'
+        alerts = [item for item in alerts if item.get('instrument_type') == instrument_type]
     alerts.sort(key=lambda item: (str(item.get('symbol') or ''), str(item.get('created_at') or '')))
     return alerts
 
@@ -152,7 +155,7 @@ def get_all_percentage_alert_accounts():
     return result
 
 
-def get_volume_alerts(account, country=None):
+def get_volume_alerts(account, country=None, instrument_type=None):
     key = account_key(account)
     with DATA_LOCK:
         all_data = _load_all()
@@ -163,6 +166,9 @@ def get_volume_alerts(account, country=None):
     if country:
         country = normalize_country(country)
         alerts = [item for item in alerts if item.get('country') == country]
+    if instrument_type:
+        instrument_type = 'ETF' if str(instrument_type).strip().upper() == 'ETF' else 'Stock'
+        alerts = [item for item in alerts if item.get('instrument_type') == instrument_type]
     alerts.sort(key=lambda item: (str(item.get('symbol') or ''), str(item.get('created_at') or '')))
     return alerts
 

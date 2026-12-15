@@ -38,9 +38,9 @@ All additions must preserve existing functionality. The checklist is not a subst
 
 ## 2. Search and filtering
 
-- [ ] Search by ticker or company name.
-- [ ] Filter by exchange, sector, market capitalization, and price movement.
-- [ ] Sort by gain, loss, volume, volatility, and 30-day performance.
+- [x] Search by ticker or company name.
+- [x] Filter by exchange, sector, market capitalization, and price movement.
+- [x] Sort by gain, loss, volume, volatility, and 30-day performance.
 
 ## 3. Alert preferences — Implementation order
 
@@ -50,22 +50,22 @@ All additions must preserve existing functionality. The checklist is not a subst
 4. [x] 52-week high/low alerts.
 5. [x] RSI alerts.
 6. [x] Custom price-target alerts.
-7. [ ] Separate Stock and ETF alert rules.
-8. [ ] Quiet hours and email frequency settings.
-9. [ ] Once-per-day alert limits.
+7. [x] Separate Stock and ETF alert rules.
+8. [x] Quiet hours and email frequency settings.
+9. [x] Once-per-day alert limits.
 
 ## 4. Better charting
 
-- [ ] Add candlestick charts.
-- [ ] Add 1D, 1W, 1M, 3M, 6M, 1Y, and 5Y ranges.
-- [ ] Overlay moving averages.
-- [ ] Overlay volume and VWAP.
-- [ ] Add Bollinger Bands and RSI.
-- [ ] Compare instruments with their country index.
+- [x] Add candlestick charts.
+- [x] Add 1D, 1W, 1M, 3M, 6M, 1Y, and 5Y ranges.
+- [x] Overlay moving averages.
+- [x] Overlay volume and VWAP.
+- [x] Add Bollinger Bands and RSI.
+- [x] Compare instruments with their country index.
 
 ## 5. Market overview
 
-- [ ] Show index movements.
+- [x] Show index movements.
 - [ ] Show advances versus declines.
 - [ ] Show market volatility.
 - [ ] Add top gainers and losers.
@@ -133,7 +133,7 @@ All additions must preserve existing functionality. The checklist is not a subst
 
 - [x] 1. Watchlist
 - [x] 2. Portfolio tracker
-- [ ] 3. Custom alert rules
+- [x] 3. Custom alert rules
 - [ ] 4. Search and advanced filtering
 - [ ] 5. Improved charting
 - [ ] 6. Market overview and sector heatmaps

@@ -138,13 +138,13 @@ def regression_inventory_check() -> CheckResult:
     required_routes = (
         '/', '/api/status', '/api/country', '/api/stocks', '/api/bse-category-details',
         '/api/nse-category-details', '/api/stock-details', '/api/stock-history',
-        '/api/stock-company-info', '/api/trigger/<action>', '/api/feedback',
+        '/api/stock-company-info', '/api/index-history', '/api/market-overview', '/api/trigger/<action>', '/api/feedback',
         '/api/us-exchange-category', '/api/canada-exchange-category', '/api/etfs',
         '/api/watchlist-portfolio', '/api/watchlist', '/api/portfolio/transactions',
-        '/api/portfolio/transactions/<transaction_id>', '/api/percentage-alerts', '/api/volume-alerts', '/api/breakout-alerts', '/api/year-high-low-alerts', '/api/rsi-alerts', '/api/custom-price-alerts',
+        '/api/portfolio/transactions/<transaction_id>', '/api/percentage-alerts', '/api/volume-alerts', '/api/breakout-alerts', '/api/year-high-low-alerts', '/api/rsi-alerts', '/api/custom-price-alerts', '/api/alert-preferences',
     )
     required_ui_ids = (
-        'country', 'stockSymbol', 'etfSymbol', 'stockDetails', 'stockChartBox',
+        'country', 'stockSymbol', 'etfSymbol', 'stockDetails', 'stockChartBox', 'marketOverview',
         'companyInfoBox', 'portfolioPanel', 'watchlistTable', 'portfolioTable',
         'transactionForm', 'transactionTable', 'alertsSection', 'percentageAlertForm',
         'volumeAlertsSection', 'volumeAlertForm', 'volumeAlertTable',
@@ -152,6 +152,8 @@ def regression_inventory_check() -> CheckResult:
         'yearWeekAlertsSection', 'yearWeekAlertForm', 'yearWeekAlertTable',
         'rsiAlertsSection', 'rsiAlertForm', 'rsiAlertTable',
         'customPriceAlertsSection', 'customPriceAlertForm', 'customPriceAlertTable',
+        'chartRange', 'chartType', 'chartSma20', 'chartSma50', 'chartSma200',
+        'chartVolume', 'chartVwap', 'chartBollinger', 'chartRsi', 'stockRsiBox', 'chartCountryIndex',
     )
     required_javascript = (
         'function clearEtfSelection()', 'function isEtfSelection()',
@@ -163,6 +165,15 @@ def regression_inventory_check() -> CheckResult:
         'function saveYearWeekAlert(event)', 'function loadYearWeekAlerts(country)',
         'function saveRsiAlert(event)', 'function loadRsiAlerts(country)',
         'function saveCustomPriceAlert(event)', 'function loadCustomPriceAlerts(country)',
+        'function renderStockChart(points)',
+        'function calculateSimpleMovingAverage(points, period)',
+        'function appendMovingAverageOverlays(',
+        'function calculateVwap(points)',
+        'function appendVolumeAndVwapOverlays(',
+        'function calculateBollingerBands(',
+        'function calculateRsi(',
+        'function renderRsiPanel(points)',
+        'function appendCountryIndexComparison(',
     )
 
     try:
@@ -180,7 +191,7 @@ def regression_inventory_check() -> CheckResult:
 
         combined_route_source = dashboard_source + '\n' + split_route_source + '\n' + route_source + '\n' + volume_route_source + '\n' + breakout_route_source + '\n' + year_week_route_source + '\n' + rsi_route_source + '\n' + custom_price_route_source + '\n' + '\n'.join(
             (ROOT_DIR / name).read_text(encoding='utf-8')
-            for name in ('watchlist_portfolio_routes.py','instrument_search_routes.py','market_data_routes.py','category_routes.py','admin_routes.py')
+            for name in ('watchlist_portfolio_routes.py','instrument_search_routes.py','market_data_routes.py','category_routes.py','admin_routes.py','alert_preferences_routes.py')
         )
         combined_javascript_source = dashboard_javascript_source + '\n' + static_alert_source
 
@@ -287,11 +298,11 @@ def full_feature_regression_check() -> CheckResult:
             '/', '/api/status', '/api/country', '/api/stocks',
             '/api/bse-category-details', '/api/nse-category-details',
             '/api/stock-details', '/api/stock-history', '/api/stock-company-info',
-            '/api/trigger/<action>', '/api/feedback', '/api/us-exchange-category',
+            '/api/index-history', '/api/market-overview', '/api/trigger/<action>', '/api/feedback', '/api/us-exchange-category',
             '/api/canada-exchange-category', '/api/etfs',
             '/api/watchlist-portfolio', '/api/watchlist',
             '/api/portfolio/transactions', '/api/portfolio/transactions/<transaction_id>',
-            '/api/instrument-search', '/api/percentage-alerts', '/api/volume-alerts', '/api/breakout-alerts', '/api/year-high-low-alerts', '/api/rsi-alerts', '/api/custom-price-alerts',
+            '/api/instrument-search', '/api/percentage-alerts', '/api/volume-alerts', '/api/breakout-alerts', '/api/year-high-low-alerts', '/api/rsi-alerts', '/api/custom-price-alerts', '/api/alert-preferences',
         )
         registered = {rule.rule for rule in app.url_map.iter_rules()}
         missing_routes = [route for route in expected_routes if route not in registered]
@@ -309,10 +320,10 @@ def full_feature_regression_check() -> CheckResult:
 
         dashboard_js = '\n'.join((static_dir / name).read_text(encoding='utf-8') for name in required_static)
         required_handlers = (
-            'refreshStatus', 'setCountry', 'loadStocks', 'loadEtfs',
+            'refreshStatus', 'loadMarketOverview', 'setCountry', 'loadStocks', 'loadEtfs',
             'onPrimaryStockChange', 'onEtfChange', 'onBseCategoryChange',
             'onNseCategoryChange', 'onUsExchangeCategoryChange',
-            'onCanadaExchangeCategoryChange', 'showStockChart', 'loadCompanyInfo',
+            'onCanadaExchangeCategoryChange', 'getSelectedSymbol', 'showStockChart', 'loadCompanyInfo',
             'scheduleInstrumentSearch', 'selectInstrument', 'togglePortfolioPanel',
             'togglePortfolioTab', 'loadWatchlistPortfolio', 'savePortfolioTransaction',
             'savePercentageAlert', 'loadPercentageAlerts', 'removePercentageAlert',
@@ -346,6 +357,67 @@ def full_feature_regression_check() -> CheckResult:
         return CheckResult('Full feature regression', False, f'{type(exc).__name__}: {exc}')
 
 
+def chart_browser_runtime_check() -> CheckResult:
+    """Verify browser chart selection and rendering contracts that caused prior false approvals."""
+    try:
+        market_stock = (ROOT_DIR / 'static' / 'market-stock.js').read_text(encoding='utf-8')
+        stock_chart = (ROOT_DIR / 'static' / 'stock-chart.js').read_text(encoding='utf-8')
+
+        failures = []
+
+        if 'function getSelectedSymbol()' not in market_stock:
+            failures.append('Stock/ETF getSelectedSymbol handler is missing.')
+        if 'const etf=document.getElementById(\'etfSymbol\')' not in market_stock:
+            failures.append('getSelectedSymbol does not resolve the ETF dropdown.')
+        if 'document.getElementById(\'stockSymbol\')?.value' not in market_stock:
+            failures.append('getSelectedSymbol does not resolve the stock dropdown.')
+
+        if 'renderStockChart(data.points)' not in stock_chart:
+            failures.append('Stock chart data is not passed to the chart renderer.')
+        if "if (status) status.textContent = `${data.symbol} • ${data.period} • ${data.interval}`" not in stock_chart:
+            failures.append('Stock chart loaded status is not set after successful rendering.')
+        if 'polyline' not in stock_chart or 'innerHTML' not in stock_chart:
+            failures.append('Stock chart SVG rendering output is missing.')
+
+        if "document.getElementById('stockSymbol')?.value" not in stock_chart:
+            failures.append('Chart stale-response guard does not validate the stock dropdown.')
+        if "document.getElementById('etfSymbol')?.value" not in stock_chart:
+            failures.append('Chart stale-response guard does not validate the ETF dropdown.')
+
+        if failures:
+            return CheckResult('Chart browser runtime contracts', False, ' '.join(failures))
+        return CheckResult(
+            'Chart browser runtime contracts',
+            True,
+            'Verified Stock/ETF symbol resolution, chart render/status, and stale-selection guards.',
+        )
+    except Exception as exc:
+        return CheckResult('Chart browser runtime contracts', False, f'{type(exc).__name__}: {exc}')
+
+
+def country_dropdown_runtime_check() -> CheckResult:
+    """Prevent country switching from leaving Stock and ETF dropdowns empty."""
+    try:
+        market_stock = (ROOT_DIR / 'static' / 'market-stock.js').read_text(encoding='utf-8')
+        failures = []
+        if 'async function loadStocks(country)' not in market_stock:
+            failures.append('Stock dropdown loader is missing.')
+        if 'async function loadEtfs(country)' not in market_stock:
+            failures.append('ETF dropdown loader is missing.')
+        set_country_section = market_stock.split('function setCountry(country)', 1)[1].split('  const panel=', 1)[0] if 'function setCountry(country)' in market_stock else ''
+        if 'loadStocks(country)' not in set_country_section:
+            failures.append('setCountry does not call loadStocks(country).')
+        if 'loadEtfs(country)' not in set_country_section:
+            failures.append('setCountry does not call loadEtfs(country).')
+        if 'stockLoadSequence' not in market_stock or 'etfLoadSequence' not in market_stock:
+            failures.append('Country dropdown stale-response protection is missing.')
+        if failures:
+            return CheckResult('Country dropdown runtime contracts', False, ' '.join(failures))
+        return CheckResult('Country dropdown runtime contracts', True, 'Verified setCountry populates Stock and ETF dropdowns with stale-response protection.')
+    except Exception as exc:
+        return CheckResult('Country dropdown runtime contracts', False, f'{type(exc).__name__}: {exc}')
+
+
 def default_pre_live_checks() -> list[Callable[[], CheckResult]]:
     # Regression protection is deliberately first. A feature cannot reach syntax,
     # tests, or live smoke validation if existing dashboard contracts are missing.
@@ -358,6 +430,8 @@ def default_pre_live_checks() -> list[Callable[[], CheckResult]]:
         country_registry_check,
         stock_etf_helper_check,
         module_size_check,
+        chart_browser_runtime_check,
+        country_dropdown_runtime_check,
         smoke_route_check,
     ]
 

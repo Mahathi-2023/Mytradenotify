@@ -14,7 +14,8 @@ function toggleYearWeekAlertForm() {
 
 async function loadYearWeekAlerts(country) {
   try {
-    const response = await fetch(`/api/year-high-low-alerts?country=${encodeURIComponent(country)}`, {redirect:'follow'});
+    const instrumentType = document.getElementById('yearWeekAlertFilter')?.value || '';
+    const response = await fetch(`/api/year-high-low-alerts?country=${encodeURIComponent(country)}&instrument_type=${encodeURIComponent(instrumentType)}`, {redirect:'follow'});
     const data = await response.json();
     if (!response.ok || !data.success) {
       document.getElementById('yearWeekAlertStatus').textContent = data.message || 'Unable to load 52-week alerts.';

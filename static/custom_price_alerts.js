@@ -14,7 +14,8 @@ function toggleCustomPriceAlertForm() {
 
 async function loadCustomPriceAlerts(country) {
   try {
-    const response = await fetch(`/api/custom-price-alerts?country=${encodeURIComponent(country)}`, {redirect:'follow'});
+    const instrumentType = document.getElementById('customPriceAlertFilter')?.value || '';
+    const response = await fetch(`/api/custom-price-alerts?country=${encodeURIComponent(country)}&instrument_type=${encodeURIComponent(instrumentType)}`, {redirect:'follow'});
     const data = await response.json();
     if (!response.ok || !data.success) {
       document.getElementById('customPriceAlertStatus').textContent = data.message || 'Unable to load custom price-target alerts.';

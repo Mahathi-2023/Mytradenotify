@@ -14,7 +14,8 @@ function toggleRsiAlertForm() {
 
 async function loadRsiAlerts(country) {
   try {
-    const response = await fetch(`/api/rsi-alerts?country=${encodeURIComponent(country)}`, {redirect:'follow'});
+    const instrumentType = document.getElementById('rsiAlertFilter')?.value || '';
+    const response = await fetch(`/api/rsi-alerts?country=${encodeURIComponent(country)}&instrument_type=${encodeURIComponent(instrumentType)}`, {redirect:'follow'});
     const data = await response.json();
     if (!response.ok || !data.success) {
       document.getElementById('rsiAlertStatus').textContent = data.message || 'Unable to load RSI alerts.';

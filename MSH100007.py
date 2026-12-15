@@ -31,6 +31,7 @@ from breakout_alert_service import run_breakout_alerts as run_breakout_alert_ser
 from year_week_alert_service import run_year_week_alerts as run_year_week_alert_service
 from rsi_alert_service import run_rsi_alerts as run_rsi_alert_service
 from custom_price_alert_service import run_custom_price_alerts as run_custom_price_alert_service
+import alert_preferences_store as AlertPreferences
 
 ROOT_DIR = Path(__file__).resolve().parent
 INDIA_LOG_FILE = ROOT_DIR / 'India' / 'M1000009.log'
@@ -296,13 +297,25 @@ def run_live_alert_jobs():
                         alerts.append(alert)
 
                 if alerts:
-                    country_module.send_alert_email(
-                        html=country_module.build_intraday_alert_html(alerts),
-                        receiver_email=country_module.get_receiver_emails(),
-                        subject=f'URGENT: Live Unusual Stock Movement Alert - {market_name}',
-                    )
-                    service_status['last_unusual_alert'] = check_time
-                    logger.info('Live unusual-movement alert sent for %s market.', selected_country)
+                    receivers = country_module.get_receiver_emails()
+                    if isinstance(receivers, str):
+                        receivers = [receivers]
+                    allowed_receivers = [
+                        receiver for receiver in (receivers or [])
+                        if AlertPreferences.should_send_alert_email(receiver, 'live', check_time)
+                    ]
+                    if allowed_receivers:
+                        country_module.send_alert_email(
+                            html=country_module.build_intraday_alert_html(alerts),
+                            receiver_email=allowed_receivers,
+                            subject=f'URGENT: Live Unusual Stock Movement Alert - {market_name}',
+                        )
+                        for receiver in allowed_receivers:
+                            AlertPreferences.mark_alert_email_sent(receiver, 'live', check_time)
+                        service_status['last_unusual_alert'] = check_time
+                        logger.info('Live unusual-movement alert sent for %s market.', selected_country)
+                    else:
+                        logger.info('Live alert suppressed by quiet hours or email frequency for %s market.', selected_country)
 
                 total_symbols += len(stock_symbols)
                 total_alerts += len(alerts)

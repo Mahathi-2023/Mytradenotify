@@ -85,9 +85,13 @@ def update_etf_file(limit=100):
 
 
 def run_daily_etf_updates(limit=100):
+    from daily_update_guard import updated_today
     last_update_date = None
     while True:
         today = datetime.now().date().isoformat()
+        if last_update_date != today and updated_today(ETF_FILE):
+            last_update_date = today
+            logger.info('Canada ETF update skipped: ETF_CA.txt was already updated today.')
         if last_update_date != today:
             update_etf_file(limit)
             last_update_date = today

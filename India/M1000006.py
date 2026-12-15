@@ -56,13 +56,65 @@ def _fetch_nse_most_active_by_index(index='volume', limit=100):
     return symbols
 
 
-def _fetch_india_most_active(limit=100):
+VOLUME_BATCH_SIZE = 200
+VOLUME_BATCH_PAUSE_SECONDS = 1.0
+MAX_EMPTY_VOLUME_BATCHES = 2
+
+
+def _download_volume_batch(batch):
+    """Latest daily volume for a batch of symbols from a single Yahoo download."""
+    import contextlib
+    import io
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        frame = yf.download(batch, period='5d', interval='1d', group_by='ticker',
+                            progress=False, threads=True, auto_adjust=False)
+    rows = []
+    if frame is None or frame.empty:
+        return rows
+    for symbol in batch:
+        try:
+            data = frame[symbol] if len(batch) > 1 else frame
+            volumes = data['Volume'].dropna()
+            if len(volumes):
+                rows.append((symbol, int(float(volumes.iloc[-1]))))
+        except Exception:
+            continue
+    return rows
+
+
+def _rank_by_latest_volume(universe, download=None, pause=VOLUME_BATCH_PAUSE_SECONDS):
+    """Volume ranking from a few batched downloads, stopping early if Yahoo keeps returning nothing."""
+    import yahoo_guard
+    download = download or _download_volume_batch
+    ranked, empty_batches = [], 0
+    for start in range(0, len(universe), VOLUME_BATCH_SIZE):
+        batch = universe[start:start + VOLUME_BATCH_SIZE]
+        try:
+            rows = download(batch)
+        except Exception as exc:
+            logger.warning('Volume batch failed: %s', exc)
+            rows = []
+        if rows:
+            empty_batches = 0
+            ranked.extend(row for row in rows if row[1] > 0)
+        else:
+            empty_batches += 1
+            if empty_batches >= MAX_EMPTY_VOLUME_BATCHES:
+                yahoo_guard.start_cooldown()
+                logger.warning('Stopping volume ranking: Yahoo returned no data for %d batches in a row.', empty_batches)
+                break
+        if pause and start + VOLUME_BATCH_SIZE < len(universe):
+            time.sleep(pause)
+    return ranked
+
+
+def _fetch_india_most_active(limit=100, include_bse=True):
     try:
         nse_records = read_universe_records('NSE')
     except Exception:
         nse_records = _download_nse_fallback_rows()
     try:
-        bse_records = read_universe_records('BSE')
+        bse_records = read_universe_records('BSE') if include_bse else []
     except Exception:
         bse_records = []
 
@@ -71,21 +123,7 @@ def _fetch_india_most_active(limit=100):
         for record in nse_records + bse_records
         if str(record.get('symbol') or '').strip()
     ))
-    ranked = []
-
-    def fetch(symbol):
-        try:
-            ticker = yf.Ticker(symbol)
-            fast = getattr(ticker, 'fast_info', None)
-            volume = fast.get('last_volume') if fast is not None else None
-            if volume is None:
-                volume = ticker.info.get('volume')
-            return (symbol, int(float(volume or 0)))
-        except Exception:
-            return (symbol, 0)
-
-    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as executor:
-        ranked = [row for row in executor.map(fetch, universe) if row[1] > 0]
+    ranked = _rank_by_latest_volume(universe)
     ranked.sort(key=lambda item: item[1], reverse=True)
 
     symbols = []
@@ -184,7 +222,11 @@ def update_most_active_files(limit=100):
         india_symbols = list(dict.fromkeys(live_volume + live_value))
 
         if len(india_symbols) < limit:
-            live_index = _fetch_nse_live_index(limit)
+            try:
+                live_index = _fetch_nse_live_index(limit)
+            except Exception as index_exc:
+                logger.warning('NSE index endpoint unavailable (%s); ranking NSE universe by Yahoo volume.', index_exc)
+                live_index = _fetch_india_most_active(limit, include_bse=False)
             india_symbols = list(dict.fromkeys(india_symbols + live_index))
 
         if len(india_symbols) < 50:
@@ -196,9 +238,13 @@ def update_most_active_files(limit=100):
 
 
 def run_daily_most_active_updates(limit=100):
+    from daily_update_guard import updated_today
     last_update_date = None
     while True:
         today = datetime.now().date().isoformat()
+        if last_update_date != today and updated_today(IN_FILE):
+            last_update_date = today
+            logger.info('India most-active update skipped: Stock_IN.txt was already updated today.')
         if last_update_date != today:
             try:
                 results = update_most_active_files(limit=limit)

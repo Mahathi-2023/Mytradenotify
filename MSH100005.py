@@ -580,6 +580,35 @@ DASHBOARD_TEMPLATE = r'''
     <div id="marketOverview" class="market-overview">
       <div class="market-overview-loading">Loading index movements...</div>
     </div>
+    <div id="marketStatus" style="margin:10px 0">
+      <div class="market-overview-loading">Loading market status...</div>
+    </div>
+    <div id="marketBreadth" class="market-index-card" style="margin:10px 0">
+      <div class="market-overview-loading">Loading advances and declines...</div>
+    </div>
+    <div id="marketVolatility" class="market-index-card" style="margin:10px 0">
+      <div class="market-overview-loading">Loading market volatility...</div>
+    </div>
+    <div id="marketMovers" class="market-index-card" style="margin:10px 0">
+      <div class="market-overview-loading">Loading top gainers and losers...</div>
+    </div>
+    <div id="marketActiveVolume" class="market-index-card" style="margin:10px 0">
+      <div class="market-overview-loading">Loading active-volume rankings...</div>
+    </div>
+    <div id="sectorHeatmap" class="market-index-card" style="margin:10px 0">
+      <div class="market-overview-loading">Loading sector heatmap...</div>
+    </div>
+    <details id="serviceHealthSection" style="margin-top:16px">
+      <summary style="cursor:pointer;font-weight:bold">Service Health</summary>
+      <div id="serviceHealthSummary" style="margin:8px 0">Loading...</div>
+      <div id="serviceHealthWarnings"></div>
+      <h4>Schedulers</h4>
+      <table><tbody id="serviceHealthSchedulers"></tbody></table>
+      <h4>Data freshness</h4>
+      <table><thead><tr><th>Type</th><th>Country</th><th>Last updated</th><th>State</th></tr></thead><tbody id="serviceHealthFreshness"></tbody></table>
+      <h4>Recent errors</h4>
+      <div id="serviceHealthErrors" style="font-size:13px"></div>
+    </details>
   </main>
   <script src="/static/dashboard-core.js"></script>
   <script src="/static/market-stock.js"></script>
@@ -592,6 +621,14 @@ DASHBOARD_TEMPLATE = r'''
   <script src="/static/year_high_low_alerts.js"></script>
   <script src="/static/rsi_alerts.js"></script>
   <script src="/static/custom_price_alerts.js"></script>
+  <script src="/static/service_health.js"></script>
+  <script src="/static/market_stale.js"></script>
+  <script src="/static/market_breadth.js"></script>
+  <script src="/static/market_volatility.js"></script>
+  <script src="/static/market_movers.js"></script>
+  <script src="/static/market_volume.js"></script>
+  <script src="/static/market_status.js"></script>
+  <script src="/static/sector_heatmap.js"></script>
 </body>
 </html>
 '''

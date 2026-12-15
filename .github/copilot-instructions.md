@@ -19,6 +19,10 @@
 - Before every live enhancement, run `python check_list.py "Feature name"` and require every check to pass.
 - Verify all 20 dashboard route contracts, US/India/Canada stock and ETF loading, partial-name search, watchlist add/remove, portfolio transaction add/remove, percentage-alert add/remove, service status and started-at display, chart and company-info handlers, and stale country ETF-response protection.
 - Run the full unittest suite and browser smoke tests; do not rely only on route presence or syntax checks.
+- Passing the checklist is not proof that panels show data: confirm live data for US, India, and Canada (`python check_list.py` runs a live market-data check and a service-log check; do not skip them unless offline).
+- Every market panel must use `market_panels.get_panel` (saved-data fallback) and show `marketStaleNote(data)`; register new panels in `PANEL_ROUTES` in `check_list.py`.
+- Yahoo Finance rate-limits easily: share downloads, back off with `yahoo_guard`, never loop per-symbol requests over large universes, and give every `run_daily_*` updater an `updated_today` guard so restarts do not re-run it.
+- Do not restart the dashboard repeatedly; each restart and test run makes live Yahoo requests.
 - Restart the dashboard and verify login plus every changed flow in the browser before declaring completion.
 
 ## Change discipline

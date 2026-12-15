@@ -21,6 +21,13 @@ from year_week_alert_routes import register_year_week_alert_routes
 from rsi_alert_routes import register_rsi_alert_routes
 from custom_price_alert_routes import register_custom_price_alert_routes
 from alert_preferences_routes import register_alert_preferences_routes
+from service_health_routes import register_service_health_routes
+from market_breadth_routes import register_market_breadth_routes
+from market_volatility_routes import register_market_volatility_routes
+from market_movers_routes import register_market_movers_routes
+from market_volume_routes import register_market_volume_routes
+from market_status_routes import register_market_status_routes
+from sector_heatmap_routes import register_sector_heatmap_routes
 
 
 def _hydrate_persisted_service_state(service_status):
@@ -44,51 +51,22 @@ def create_dashboard_blueprint(service_status):
     _hydrate_persisted_service_state(service_status)
 
     register_admin_routes(dashboard_bp, login_required, service_status)
+    register_service_health_routes(dashboard_bp, login_required, service_status)
+    register_market_breadth_routes(dashboard_bp, login_required, service_status)
+    register_market_volatility_routes(dashboard_bp, login_required, service_status)
+    register_market_movers_routes(dashboard_bp, login_required, service_status)
+    register_market_volume_routes(dashboard_bp, login_required, service_status)
+    register_market_status_routes(dashboard_bp, login_required, service_status)
+    register_sector_heatmap_routes(dashboard_bp, login_required, service_status)
     register_market_data_routes(dashboard_bp, login_required, service_status)
     register_category_routes(dashboard_bp, login_required)
     register_watchlist_portfolio_routes(dashboard_bp, login_required, service_status)
     register_instrument_search_routes(dashboard_bp, login_required, service_status)
-    register_percentage_alert_routes(
-        dashboard_bp,
-        login_required,
-        current_account,
-        normalize_country,
-        lambda: service_status.get('selected_country'),
-    )
-    register_volume_alert_routes(
-        dashboard_bp,
-        login_required,
-        current_account,
-        normalize_country,
-        lambda: service_status.get('selected_country'),
-    )
-    register_breakout_alert_routes(
-        dashboard_bp,
-        login_required,
-        current_account,
-        normalize_country,
-        lambda: service_status.get('selected_country'),
-    )
-    register_year_week_alert_routes(
-        dashboard_bp,
-        login_required,
-        current_account,
-        normalize_country,
-        lambda: service_status.get('selected_country'),
-    )
-    register_rsi_alert_routes(
-        dashboard_bp,
-        login_required,
-        current_account,
-        normalize_country,
-        lambda: service_status.get('selected_country'),
-    )
-    register_custom_price_alert_routes(
-        dashboard_bp,
-        login_required,
-        current_account,
-        normalize_country,
-        lambda: service_status.get('selected_country'),
-    )
+    selected_country = lambda: service_status.get('selected_country')
+    for register_alert_routes in (
+        register_percentage_alert_routes, register_volume_alert_routes, register_breakout_alert_routes,
+        register_year_week_alert_routes, register_rsi_alert_routes, register_custom_price_alert_routes,
+    ):
+        register_alert_routes(dashboard_bp, login_required, current_account, normalize_country, selected_country)
     register_alert_preferences_routes(dashboard_bp, login_required, current_account)
     return dashboard_bp

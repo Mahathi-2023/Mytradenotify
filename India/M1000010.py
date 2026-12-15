@@ -57,7 +57,8 @@ def _fetch_india_most_active_etfs(limit=100):
             ticker = yf.Ticker(symbol)
             info = ticker.info or {}
             quote_type = str(info.get('quoteType') or '').strip().upper()
-            if quote_type not in {'ETF', 'ETP'}:
+            # Yahoo reports many Indian ETFs as EQUITY; candidates are already name-filtered.
+            if quote_type not in {'ETF', 'ETP', 'EQUITY'}:
                 return symbol, 0
             fast = getattr(ticker, 'fast_info', None)
             volume = fast.get('last_volume') if fast is not None else None
@@ -97,9 +98,13 @@ def update_etf_file(limit=100):
 
 
 def run_daily_etf_updates(limit=100):
+    from daily_update_guard import updated_today
     last_update_date = None
     while True:
         today = datetime.now().date().isoformat()
+        if last_update_date != today and updated_today(ETF_FILE):
+            last_update_date = today
+            logger.info('India ETF update skipped: ETF_IN.txt was already updated today.')
         if last_update_date != today:
             update_etf_file(limit)
             last_update_date = today

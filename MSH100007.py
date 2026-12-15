@@ -32,6 +32,7 @@ from year_week_alert_service import run_year_week_alerts as run_year_week_alert_
 from rsi_alert_service import run_rsi_alerts as run_rsi_alert_service
 from custom_price_alert_service import run_custom_price_alerts as run_custom_price_alert_service
 import alert_preferences_store as AlertPreferences
+from service_health_service import install_error_capture
 
 ROOT_DIR = Path(__file__).resolve().parent
 INDIA_LOG_FILE = ROOT_DIR / 'India' / 'M1000009.log'
@@ -43,6 +44,7 @@ logging.basicConfig(
     datefmt='%Y-%m-%d %H:%M:%S',
 )
 logger = logging.getLogger('MyTradeNotify')
+install_error_capture()
 
 app = Flask(__name__)
 load_environment_file()

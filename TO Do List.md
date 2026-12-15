@@ -26,6 +26,20 @@ python check_list.py "Feature name"
 
 The PRIMARY pre-live gate verifies that every existing dashboard route, UI control, critical JavaScript function, country adapter, login flow, and protected-route redirect remains working. It also runs the complete unittest regression suite before live smoke validation. If any existing feature is impacted or any gate fails, startup or release is blocked and the new feature code must be revised.
 
+### Live-data and Yahoo Finance gates (added after empty market panels)
+
+Passing route/UI/unit checks does not prove panels show data. These gates close that gap:
+
+- **Market panel saved-data fallback** (runs at every startup): every market panel route must go through `market_panels.get_panel`, every panel script must show the saved-data notice, and the checklist drives each route through live data, a simulated Yahoo outage with saved data, and an outage with nothing saved.
+- **Yahoo load guards** (runs at every startup): panel services must keep their rate-limit back-off, and every `run_daily_*` updater must call `updated_today` so a service restart does not re-run it and flood Yahoo.
+- **Live market data and service health** (command line only, so a Yahoo outage cannot block startup): `python check_list.py "Feature name"` also confirms every panel returns data for US, India and Canada, and fails if the service log shows more than 100 Yahoo crumb/rate-limit errors in the last 10 minutes. Use `--skip-live-data` only when offline.
+
+Rules for new features:
+
+- Any new market panel must be added to `PANEL_ROUTES` in `check_list.py`, `market_panels.PANELS` and the panel route/script pattern (`get_panel`, `marketStaleNote(data)`).
+- Any new daily updater (`run_daily_*`) must call `updated_today` before its first run.
+- Avoid restarting the dashboard repeatedly; each restart makes live Yahoo requests.
+
 All additions must preserve existing functionality. The checklist is not a substitute for feature-specific tests, but no feature may reach live status until the regression inventory, full unit suite, authentication smoke, syntax checks, and all country checks pass.
 
 ## 1. Watchlist and portfolio — Completed
@@ -66,12 +80,12 @@ All additions must preserve existing functionality. The checklist is not a subst
 ## 5. Market overview
 
 - [x] Show index movements.
-- [ ] Show advances versus declines.
-- [ ] Show market volatility.
-- [ ] Add top gainers and losers.
-- [ ] Add active-volume rankings.
-- [ ] Add open, pre-open, closed, and holiday market statuses.
-- [ ] Add sector heatmaps for the US, India, and Canada.
+- [x] Show advances versus declines.
+- [x] Show market volatility.
+- [x] Add top gainers and losers.
+- [x] Add active-volume rankings.
+- [x] Add open, pre-open, closed, and holiday market statuses.
+- [x] Add sector heatmaps for the US, India, and Canada.
 
 ## 6. Fundamentals and valuation
 
@@ -101,11 +115,11 @@ All additions must preserve existing functionality. The checklist is not a subst
 
 ## 9. Reliability improvements
 
-- [ ] Add a scheduler and service health dashboard.
-- [ ] Show the last successful stock-update time.
-- [ ] Show the last successful ETF-update time.
-- [ ] Add API-failure monitoring.
-- [ ] Show stale-data warnings.
+- [x] Add a scheduler and service health dashboard.
+- [x] Show the last successful stock-update time.
+- [x] Show the last successful ETF-update time.
+- [x] Add API-failure monitoring.
+- [x] Show stale-data warnings.
 - [ ] Add retry status and service uptime.
 
 ## 10. Mobile and user experience

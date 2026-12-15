@@ -281,3 +281,6 @@ body { margin:0; background:#f4f7fb; color:#172033; font-family:Arial,sans-serif
     .market-index-price { margin-top:5px; font-size:18px; font-weight:bold; }
     .market-index-change-positive { color:#15803d; }
     .market-index-change-negative { color:#b91c1c; }
+    .market-breadth-bar { display:flex; height:10px; margin:8px 0; border-radius:5px; overflow:hidden; background:#e2e8f0; }
+    .market-breadth-bar span { display:block; height:100%; }
+    .market-breadth-counts { display:flex; justify-content:space-between; gap:12px; font-size:13px; font-weight:bold; }

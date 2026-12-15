@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 .DS_Store
 MSH100009_watchlist_portfolio.json
+sector_cache.json
+market_snapshots.json

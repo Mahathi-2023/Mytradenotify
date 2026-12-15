@@ -137,9 +137,13 @@ def update_most_active_files(limit=100):
 
 
 def run_daily_most_active_updates(limit=100):
+    from daily_update_guard import updated_today
     last_update_date = None
     while True:
         today = datetime.now().date().isoformat()
+        if last_update_date != today and updated_today(CA_FILE):
+            last_update_date = today
+            logger.info('Canada most-active update skipped: Stock_CA.txt was already updated today.')
         if last_update_date != today:
             results = update_most_active_files(limit=limit)
             last_update_date = today

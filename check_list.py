@@ -6,10 +6,13 @@ The module is intentionally independent of the dashboard server.
 
 from __future__ import annotations
 
+import ast
+import re
 import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Callable, Iterable, Optional
 
@@ -141,7 +144,7 @@ def regression_inventory_check() -> CheckResult:
         '/api/stock-company-info', '/api/index-history', '/api/market-overview', '/api/trigger/<action>', '/api/feedback',
         '/api/us-exchange-category', '/api/canada-exchange-category', '/api/etfs',
         '/api/watchlist-portfolio', '/api/watchlist', '/api/portfolio/transactions',
-        '/api/portfolio/transactions/<transaction_id>', '/api/percentage-alerts', '/api/volume-alerts', '/api/breakout-alerts', '/api/year-high-low-alerts', '/api/rsi-alerts', '/api/custom-price-alerts', '/api/alert-preferences',
+        '/api/portfolio/transactions/<transaction_id>', '/api/percentage-alerts', '/api/volume-alerts', '/api/breakout-alerts', '/api/year-high-low-alerts', '/api/rsi-alerts', '/api/custom-price-alerts', '/api/alert-preferences', '/api/service-health', '/api/market-breadth', '/api/market-volatility', '/api/market-movers', '/api/market-active-volume', '/api/market-status', '/api/sector-heatmap',
     )
     required_ui_ids = (
         'country', 'stockSymbol', 'etfSymbol', 'stockDetails', 'stockChartBox', 'marketOverview',
@@ -154,6 +157,7 @@ def regression_inventory_check() -> CheckResult:
         'customPriceAlertsSection', 'customPriceAlertForm', 'customPriceAlertTable',
         'chartRange', 'chartType', 'chartSma20', 'chartSma50', 'chartSma200',
         'chartVolume', 'chartVwap', 'chartBollinger', 'chartRsi', 'stockRsiBox', 'chartCountryIndex',
+        'serviceHealthSection', 'serviceHealthSummary', 'marketBreadth', 'marketVolatility', 'marketMovers', 'marketActiveVolume', 'marketStatus', 'sectorHeatmap',
     )
     required_javascript = (
         'function clearEtfSelection()', 'function isEtfSelection()',
@@ -174,6 +178,14 @@ def regression_inventory_check() -> CheckResult:
         'function calculateRsi(',
         'function renderRsiPanel(points)',
         'function appendCountryIndexComparison(',
+        'function loadServiceHealth()',
+        'function loadMarketBreadth(country)',
+        'function loadMarketVolatility(country)',
+        'function loadMarketMovers(country)',
+        'function loadMarketActiveVolume(country)',
+        'function loadMarketStatus(country)',
+        'function loadSectorHeatmap(country)',
+        'function marketStaleNote(data)',
     )
 
     try:
@@ -191,7 +203,7 @@ def regression_inventory_check() -> CheckResult:
 
         combined_route_source = dashboard_source + '\n' + split_route_source + '\n' + route_source + '\n' + volume_route_source + '\n' + breakout_route_source + '\n' + year_week_route_source + '\n' + rsi_route_source + '\n' + custom_price_route_source + '\n' + '\n'.join(
             (ROOT_DIR / name).read_text(encoding='utf-8')
-            for name in ('watchlist_portfolio_routes.py','instrument_search_routes.py','market_data_routes.py','category_routes.py','admin_routes.py','alert_preferences_routes.py')
+            for name in ('watchlist_portfolio_routes.py','instrument_search_routes.py','market_data_routes.py','category_routes.py','admin_routes.py','alert_preferences_routes.py','service_health_routes.py','market_breadth_routes.py','market_volatility_routes.py','market_movers_routes.py','market_volume_routes.py','market_status_routes.py','sector_heatmap_routes.py')
         )
         combined_javascript_source = dashboard_javascript_source + '\n' + static_alert_source
 
@@ -302,7 +314,7 @@ def full_feature_regression_check() -> CheckResult:
             '/api/canada-exchange-category', '/api/etfs',
             '/api/watchlist-portfolio', '/api/watchlist',
             '/api/portfolio/transactions', '/api/portfolio/transactions/<transaction_id>',
-            '/api/instrument-search', '/api/percentage-alerts', '/api/volume-alerts', '/api/breakout-alerts', '/api/year-high-low-alerts', '/api/rsi-alerts', '/api/custom-price-alerts', '/api/alert-preferences',
+            '/api/instrument-search', '/api/percentage-alerts', '/api/volume-alerts', '/api/breakout-alerts', '/api/year-high-low-alerts', '/api/rsi-alerts', '/api/custom-price-alerts', '/api/alert-preferences', '/api/service-health', '/api/market-breadth', '/api/market-volatility', '/api/market-movers', '/api/market-active-volume', '/api/market-status', '/api/sector-heatmap',
         )
         registered = {rule.rule for rule in app.url_map.iter_rules()}
         missing_routes = [route for route in expected_routes if route not in registered]
@@ -418,6 +430,217 @@ def country_dropdown_runtime_check() -> CheckResult:
         return CheckResult('Country dropdown runtime contracts', False, f'{type(exc).__name__}: {exc}')
 
 
+# (route, panel name in market_panels.PANELS, route module, browser script)
+PANEL_ROUTES = (
+    ('/api/market-breadth', 'breadth', 'market_breadth_routes.py', 'market_breadth.js'),
+    ('/api/market-volatility', 'volatility', 'market_volatility_routes.py', 'market_volatility.js'),
+    ('/api/market-movers', 'movers', 'market_movers_routes.py', 'market_movers.js'),
+    ('/api/market-active-volume', 'active_volume', 'market_volume_routes.py', 'market_volume.js'),
+    ('/api/sector-heatmap', 'sector_heatmap', 'sector_heatmap_routes.py', 'sector_heatmap.js'),
+)
+YAHOO_GUARDED_SERVICES = (
+    ('market_breadth_service.py', 'yahoo_guard'),
+    ('market_volatility_service.py', 'yahoo_guard'),
+    ('sector_heatmap_service.py', 'RATE_LIMIT_COOLDOWN_SECONDS'),
+)
+YAHOO_ERROR_PATTERN = re.compile(r'Invalid Crumb|rate-limited|Rate limited|Too Many Requests|HTTP Error 429')
+
+
+def _read_text(path: Path) -> str:
+    try:
+        return Path(path).read_text(encoding='utf-8')
+    except OSError:
+        return ''
+
+
+def _panel_fallback_behaviour() -> list[str]:
+    """Drive every market-panel route through live data, a Yahoo outage with saved data, and an outage with none."""
+    from unittest import mock
+
+    from flask import Blueprint, Flask
+
+    import market_panels
+    import market_snapshot_store
+    from market_breadth_routes import register_market_breadth_routes
+    from market_movers_routes import register_market_movers_routes
+    from market_volatility_routes import register_market_volatility_routes
+    from market_volume_routes import register_market_volume_routes
+    from sector_heatmap_routes import register_sector_heatmap_routes
+
+    names = {panel for _, panel, _, _ in PANEL_ROUTES}
+    if set(market_panels.PANELS) != names:
+        return [f'market_panels.PANELS {sorted(market_panels.PANELS)} does not match the checklist panels {sorted(names)}.']
+
+    app = Flask('panel-fallback-contract')
+    blueprint = Blueprint('panel_fallback_contract', __name__)
+    for register in (register_market_breadth_routes, register_market_volatility_routes, register_market_movers_routes,
+                     register_market_volume_routes, register_sector_heatmap_routes):
+        register(blueprint, lambda view: view, {'selected_country': 'US'})
+    app.register_blueprint(blueprint)
+    client = app.test_client()
+
+    saved = {'saved_at': '2026-01-01T00:00:00', 'data': {'total': 1}}
+    live = {name: (lambda country: {'total': 1}) for name in names}
+    dead = {name: (lambda country: None) for name in names}
+    scenarios = (
+        ('live data', live, None, 200, False),
+        ('Yahoo outage with saved data', dead, saved, 200, True),
+        ('Yahoo outage with nothing saved', dead, None, 503, None),
+    )
+    problems = []
+    with mock.patch.object(market_snapshot_store, 'save') as save:
+        for label, panels, loaded, expected_status, expected_stale in scenarios:
+            with mock.patch.object(market_panels, 'PANELS', panels), \
+                    mock.patch.object(market_snapshot_store, 'load', return_value=loaded):
+                for route, _, _, _ in PANEL_ROUTES:
+                    response = client.get(f'{route}?country=US')
+                    body = response.get_json(silent=True) or {}
+                    if response.status_code != expected_status or (
+                            expected_stale is not None and bool(body.get('stale')) != expected_stale):
+                        problems.append(f'{route} [{label}]: HTTP {response.status_code}, stale={body.get("stale")}')
+        if not save.called:
+            problems.append('Live panel data is not being saved for the outage fallback.')
+    return problems
+
+
+def market_panel_fallback_check(root_dir=ROOT_DIR, behaviour=True) -> CheckResult:
+    """Market panels must fall back to saved data (never an empty panel) when Yahoo Finance is unavailable."""
+    root_dir = Path(root_dir)
+    problems = []
+    for route, _, route_file, script in PANEL_ROUTES:
+        route_source = _read_text(root_dir / route_file)
+        if 'get_panel(' not in route_source:
+            problems.append(f'{route_file} does not use market_panels.get_panel (no saved-data fallback).')
+        if 'yfinance' in route_source:
+            problems.append(f'{route_file} calls Yahoo directly instead of going through market_panels.')
+        if 'marketStaleNote(data)' not in _read_text(root_dir / 'static' / script):
+            problems.append(f'static/{script} does not show the saved-data notice.')
+    if 'function marketStaleNote(' not in _read_text(root_dir / 'static' / 'market_stale.js'):
+        problems.append('static/market_stale.js is missing marketStaleNote().')
+    if 'market_stale.js' not in _read_text(root_dir / 'MSH100005.py'):
+        problems.append('The dashboard template does not load market_stale.js.')
+
+    if behaviour and not problems:
+        try:
+            problems.extend(_panel_fallback_behaviour())
+        except Exception as exc:
+            problems.append(f'{type(exc).__name__}: {exc}')
+
+    if problems:
+        return CheckResult('Market panel saved-data fallback', False, '; '.join(problems))
+    return CheckResult('Market panel saved-data fallback', True,
+                       f'{len(PANEL_ROUTES)} panels return live data, saved data during an outage, and a clear error when neither exists.')
+
+
+def yahoo_load_guard_check(root_dir=ROOT_DIR) -> CheckResult:
+    """Guard against overloading Yahoo Finance: back-off in panel services, and no daily updater re-running on restart."""
+    root_dir = Path(root_dir)
+    problems = []
+    for file_name, marker in YAHOO_GUARDED_SERVICES:
+        if marker not in _read_text(root_dir / file_name):
+            problems.append(f'{file_name} no longer uses the Yahoo back-off ({marker}).')
+
+    updaters = 0
+    for folder in ('US', 'India', 'Canada'):
+        for path in sorted((root_dir / folder).glob('M*.py')):
+            try:
+                tree = ast.parse(_read_text(path))
+            except SyntaxError:
+                continue
+            for node in ast.walk(tree):
+                if isinstance(node, ast.FunctionDef) and node.name.startswith('run_daily_'):
+                    updaters += 1
+                    called = {call.func.id for call in ast.walk(node)
+                              if isinstance(call, ast.Call) and isinstance(call.func, ast.Name)}
+                    if 'updated_today' not in called:
+                        problems.append(f'{folder}/{path.name}: {node.name} re-runs on every restart (missing updated_today guard).')
+    if updaters == 0:
+        problems.append('No daily updater loops (run_daily_*) were found to verify.')
+
+    if problems:
+        return CheckResult('Yahoo load guards', False, '; '.join(problems))
+    return CheckResult('Yahoo load guards', True,
+                       f'{len(YAHOO_GUARDED_SERVICES)} panel services back off on rate limits; {updaters} daily updaters skip when already updated today.')
+
+
+def service_log_health_check(log_path=None, now=None, window_minutes=10, max_errors=100) -> CheckResult:
+    """Fail when the running service is flooding Yahoo Finance (crumb/rate-limit errors in its recent log)."""
+    path = Path(log_path) if log_path else ROOT_DIR / 'M1000009.log'
+    if not path.exists():
+        return CheckResult('Service log health', True, 'No service log found; skipped.')
+    now = now or datetime.now()
+    cutoff = now - timedelta(minutes=window_minutes)
+    try:
+        with path.open('rb') as handle:
+            handle.seek(0, 2)
+            handle.seek(max(0, handle.tell() - 2_000_000))
+            text = handle.read().decode('utf-8', errors='replace')
+    except OSError as exc:
+        return CheckResult('Service log health', False, f'Could not read {path.name}: {exc}')
+
+    errors = 0
+    for line in text.splitlines():
+        try:
+            moment = datetime.strptime(line[:19], '%Y-%m-%d %H:%M:%S')
+        except ValueError:
+            continue
+        if moment >= cutoff and YAHOO_ERROR_PATTERN.search(line):
+            errors += 1
+    if errors > max_errors:
+        return CheckResult('Service log health', False,
+                           f'{errors} Yahoo rate-limit/crumb errors in the last {window_minutes} minutes (limit {max_errors}). '
+                           'The service is overloading Yahoo Finance; reduce load or wait before releasing.')
+    return CheckResult('Service log health', True, f'{errors} Yahoo errors in the last {window_minutes} minutes (limit {max_errors}).')
+
+
+def live_release_check() -> CheckResult:
+    """Command-line-only release checks that need live Yahoo data and the running service log."""
+    results = [market_data_live_check(), service_log_health_check()]
+    return CheckResult('Live market data and service health', all(result.passed for result in results),
+                       ' | '.join(f'{result.name}: {result.details}' for result in results))
+
+
+def market_data_live_check(get_panel=None, panels=None, countries=None) -> CheckResult:
+    """Confirm every market-overview panel returns data for every country (live or saved).
+
+    Run from the command line only; it is not part of the startup gate, so a Yahoo outage
+    cannot stop the dashboard from starting.
+    """
+    try:
+        if get_panel is None or panels is None:
+            from market_panels import PANELS, get_panel as default_get_panel
+            get_panel, panels = get_panel or default_get_panel, panels or PANELS
+        if countries is None:
+            from dashboard_countries import COUNTRIES
+            countries = list(COUNTRIES)
+
+        missing, saved, loading, live = [], [], [], 0
+        for country in countries:
+            for name in panels:
+                data = get_panel(name, country)
+                label = f'{name}/{country}'
+                if not data:
+                    missing.append(label)
+                elif data.get('stale'):
+                    saved.append(label)
+                elif data.get('loading') and not data.get('sectors'):
+                    loading.append(label)
+                else:
+                    live += 1
+
+        total = len(countries) * len(panels)
+        details = f'{live} of {total} panels returned live data.'
+        if saved:
+            details += ' Showing saved data for: ' + ', '.join(saved) + '.'
+        if loading:
+            details += ' Still loading: ' + ', '.join(loading) + '.'
+        if missing:
+            return CheckResult('Live market data panels', False, 'No live or saved data for: ' + ', '.join(missing) + '. ' + details)
+        return CheckResult('Live market data panels', True, details)
+    except Exception as exc:
+        return CheckResult('Live market data panels', False, f'{type(exc).__name__}: {exc}')
+
+
 def default_pre_live_checks() -> list[Callable[[], CheckResult]]:
     # Regression protection is deliberately first. A feature cannot reach syntax,
     # tests, or live smoke validation if existing dashboard contracts are missing.
@@ -432,6 +655,8 @@ def default_pre_live_checks() -> list[Callable[[], CheckResult]]:
         module_size_check,
         chart_browser_runtime_check,
         country_dropdown_runtime_check,
+        market_panel_fallback_check,
+        yahoo_load_guard_check,
         smoke_route_check,
     ]
 
@@ -484,6 +709,7 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description="Run the My Trade Notify pre-live feature checklist.")
     parser.add_argument("feature", nargs="?", default="Dashboard startup", help="Feature name to approve")
+    parser.add_argument("--skip-live-data", action="store_true", help="Skip the live market-data panel check (offline use only)")
     args = parser.parse_args()
 
-    run_pre_live_feature_check(args.feature)
+    run_pre_live_feature_check(args.feature, live_check=None if args.skip_live_data else live_release_check)

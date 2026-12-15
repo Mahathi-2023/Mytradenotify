@@ -205,9 +205,13 @@ def read_universe_records(exchange):
 
 
 def run_daily_universe_refresh():
+    from daily_update_guard import updated_today
     last_date = None
     while True:
         today = datetime.now().date().isoformat()
+        if last_date != today and updated_today(WORKBOOK_FILE):
+            last_date = today
+            logger.info('India stock universe workbook refresh skipped: already refreshed today.')
         if last_date != today:
             try:
                 result = write_universe_workbook(force_refresh=True)

@@ -35,6 +35,12 @@ function setCountry(country){
   if(typeof hideCompanyInfo==='function')hideCompanyInfo();
   fetch('/api/country',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({country}),redirect:'follow'}).catch(()=>{});
   if(typeof loadMarketOverview==='function')loadMarketOverview(country);
+  if(typeof loadMarketBreadth==='function')loadMarketBreadth(country);
+  if(typeof loadMarketVolatility==='function')loadMarketVolatility(country);
+  if(typeof loadMarketMovers==='function')loadMarketMovers(country);
+  if(typeof loadMarketActiveVolume==='function')loadMarketActiveVolume(country);
+  if(typeof loadMarketStatus==='function')loadMarketStatus(country);
+  if(typeof loadSectorHeatmap==='function')loadSectorHeatmap(country);
   loadStocks(country);
   loadEtfs(country);
 }

@@ -50,6 +50,10 @@ def _current_quote(symbol):
                 continue
             current = float(current)
             previous = float(previous) if previous is not None else current
+            volumes = [float(value) for value in (quote.get('volume') or []) if value is not None]
+            current_volume = volumes[-1] if volumes else 0
+            prior_volumes = volumes[:-1]
+            average_volume = sum(prior_volumes) / len(prior_volumes) if prior_volumes else current_volume
             result_quote = {
                 'price': round(current, 4),
                 'previous_close': round(previous, 4),
@@ -57,13 +61,8 @@ def _current_quote(symbol):
                 'change_percent': round(((current - previous) / previous * 100) if previous else 0, 4),
                 'volume': round(current_volume, 4),
                 'average_volume': round(average_volume, 4),
+                'current_volume': round(current_volume, 4),
             }
-            volumes = [float(value) for value in (quote.get('volume') or []) if value is not None]
-            current_volume = volumes[-1] if volumes else 0
-            prior_volumes = volumes[:-1]
-            average_volume = sum(prior_volumes) / len(prior_volumes) if prior_volumes else current_volume
-            result_quote['current_volume'] = round(current_volume, 4)
-            result_quote['average_volume'] = round(average_volume, 4)
             with QUOTE_CACHE_LOCK:
                 QUOTE_CACHE[cache_key] = dict(result_quote, loaded_at=now)
                 if len(QUOTE_CACHE) > 1000:

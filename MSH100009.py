@@ -4,6 +4,7 @@ from watchlist_portfolio_store import (
     DATA_FILE, DATA_LOCK, VALID_COUNTRIES, VALID_INSTRUMENT_TYPES,
     VALID_TRANSACTION_TYPES, normalize_country, instrument_key, get_state,
     save_watchlist, remove_watchlist, add_transaction, remove_transaction,
+    add_favorite, remove_favorite, record_recent_instrument,
 )
 from quote_service import _current_quote
 
@@ -117,5 +118,6 @@ def build_summary(account, country=None):
 __all__ = [
     "DATA_FILE", "normalize_country", "instrument_key", "get_state",
     "save_watchlist", "remove_watchlist", "add_transaction",
-    "remove_transaction", "build_summary",
+    "remove_transaction", "add_favorite", "remove_favorite",
+    "record_recent_instrument", "build_summary",
 ]

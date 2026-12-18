@@ -1,4 +1,6 @@
 let portfolioLoadSequence=0;
+let companyNewsRequestSequence=0;
+function resetCompanyNewsFiltersAndLoad(){document.getElementById('companyNewsSymbol').value='';document.getElementById('companyNewsSector').value='';loadCompanyWatchlistNews();}
 
 function countryCurrency(country) {
   return country === 'IN' ? 'INR' : country === 'CA' ? 'CAD' : 'USD';
@@ -108,32 +110,152 @@ async function removeWatchlistItem(key){const country=document.getElementById('c
 function toggleTransactionForm(){const form=document.getElementById('transactionForm');if(!form)return;form.classList.toggle('hidden');if(!form.classList.contains('hidden')){const selected=getSelectedInstrument();if(selected){document.getElementById('transactionSymbol').value=selected.symbol;document.getElementById('transactionName').value=selected.name;document.getElementById('transactionInstrumentType').value=selected.instrument_type;}document.getElementById('transactionDate').value=new Date().toISOString().slice(0,10);}}
 async function savePortfolioTransaction(event){event.preventDefault();const country=document.getElementById('country')?.value||'US';const payload={country,transaction_type:document.getElementById('transactionType').value,instrument_type:document.getElementById('transactionInstrumentType').value,symbol:document.getElementById('transactionSymbol').value,name:document.getElementById('transactionName').value,quantity:document.getElementById('transactionQuantity').value,price:document.getElementById('transactionPrice').value,fees:document.getElementById('transactionFees').value,transaction_date:document.getElementById('transactionDate').value};const response=await fetch('/api/portfolio/transactions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await response.json();document.getElementById('portfolioStatus').textContent=data.message||'Transaction updated.';if(data.success){event.target.reset();event.target.classList.add('hidden');loadWatchlistPortfolio(country);}}
 async function removePortfolioTransaction(transactionId){if(!transactionId)return;const country=document.getElementById('country')?.value||'US';const response=await fetch(`/api/portfolio/transactions/${encodeURIComponent(transactionId)}`,{method:'DELETE'});const data=await response.json();document.getElementById('portfolioStatus').textContent=data.message||'Transaction deleted.';if(data.success)loadWatchlistPortfolio(country);}
+
+async function loadPerformanceAttribution() {
+  const status = document.getElementById('performanceAttributionStatus');
+  const panel = document.getElementById('performanceAttributionPanels');
+  try {
+    status.textContent = 'Calculating current portfolio attribution…';
+    const response = await fetch('/api/portfolio/performance-attribution', {redirect:'follow'});
+    const data = await response.json();
+    if (!response.ok || !data.success) throw new Error(data.message || 'Unable to calculate attribution.');
+    const totals = data.totals || {};
+    document.getElementById('performanceAttributionSummary').innerHTML = `<div class="portfolio-summary-card">Realized Gain<strong>${formatNumber(totals.realized_gain,2)}</strong></div><div class="portfolio-summary-card">Unrealized Gain<strong>${formatNumber(totals.unrealized_gain,2)}</strong></div><div class="portfolio-summary-card">Dividends<strong>${formatNumber(totals.dividends,2)}</strong></div><div class="portfolio-summary-card">Total Gain<strong>${formatNumber(totals.total_gain,2)}</strong></div>`;
+    const sections = [['By Instrument',data.by_instrument],['By Asset Type',data.by_asset_type],['By Sector',data.by_sector],['By Country',data.by_country]];
+    panel.innerHTML = sections.map(([title, rows], index) => `<h3>${title}</h3><div class="portfolio-table-wrap"><table class="portfolio-table"><thead><tr><th>${title.replace('By ','')}</th><th>Realized Gain</th><th>Unrealized Gain</th><th>Dividends</th><th>Total Gain</th></tr></thead><tbody>${(rows || []).length ? rows.map(row => `<tr><td>${escapeHtml(row.name)}</td><td>${formatNumber(row.realized_gain,2)}</td><td>${formatNumber(row.unrealized_gain,2)}</td><td>${formatNumber(row.dividends,2)}</td><td>${formatNumber(row.total_gain,2)}</td></tr>`).join('') : '<tr><td colspan="5">No portfolio activity.</td></tr>'}</tbody></table></div>`).join('') + `<div class="company-note">${escapeHtml(data.method)}</div>`;
+    panel.classList.remove('hidden');
+    status.textContent = `${(data.instruments || []).length} instruments included. Values use each instrument’s reported currency; the total combines currencies and is not converted.`;
+  } catch (error) {
+    status.textContent = error.message || 'Unable to load performance attribution.';
+  }
+}
+
+async function loadPortfolioPerformanceChart() {
+  const period = document.getElementById('portfolioPerformancePeriod').value;
+  const countrySelect = document.getElementById('portfolioPerformanceCountry');
+  if (!countrySelect.dataset.initialized) {
+    countrySelect.value = document.getElementById('country')?.value || 'US';
+    countrySelect.dataset.initialized = 'true';
+    document.getElementById('portfolioPerformanceBaseCurrency').value = ({US:'USD',IN:'INR',CA:'CAD'})[countrySelect.value] || 'USD';
+  }
+  const country = countrySelect.value;
+  const baseCurrency = document.getElementById('portfolioPerformanceBaseCurrency').value;
+  const status = document.getElementById('portfolioPerformanceStatus');
+  const wrap = document.getElementById('portfolioPerformanceChartWrap');
+  const svg = document.getElementById('portfolioPerformanceChart');
+  try {
+    status.textContent = 'Loading portfolio history and benchmark…';
+    const response = await fetch(`/api/portfolio/performance-chart?period=${encodeURIComponent(period)}&country=${encodeURIComponent(country)}&base_currency=${encodeURIComponent(baseCurrency)}`, {redirect:'follow'});
+    const data = await response.json();
+    if (!response.ok || !data.success) throw new Error(data.message || 'Historical performance is unavailable.');
+    const points = Array.isArray(data.points) ? data.points : [];
+    if (!points.length) throw new Error('No historical prices are available for this period.');
+    const left=58,right=790,top=22,bottom=274;
+    const values=points.flatMap(point=>[point.portfolio_change_percent,point.benchmark_change_percent]).filter(value=>value!==null&&Number.isFinite(Number(value))).map(Number);
+    let min=Math.min(0,...values),max=Math.max(0,...values);
+    if(min===max){min-=1;max+=1;}
+    const x=index=>left+(right-left)*(points.length<2?0:index/(points.length-1));
+    const y=value=>bottom-(Number(value)-min)/(max-min)*(bottom-top);
+    const makePath=key=>points.map((point,index)=>({point,index})).filter(item=>item.point[key]!==null&&Number.isFinite(Number(item.point[key]))).map(({point,index},pathIndex)=>`${pathIndex?'L':'M'}${x(index).toFixed(1)},${y(point[key]).toFixed(1)}`).join(' ');
+    const zeroY=y(0);
+    svg.innerHTML=`<line x1="${left}" y1="${zeroY}" x2="${right}" y2="${zeroY}" stroke="#94a3b8" stroke-dasharray="4 4"/><line x1="${left}" y1="${top}" x2="${left}" y2="${bottom}" stroke="#94a3b8"/><line x1="${left}" y1="${bottom}" x2="${right}" y2="${bottom}" stroke="#94a3b8"/><text x="4" y="${top+4}" font-size="12" fill="currentColor">${max.toFixed(1)}%</text><text x="4" y="${bottom}" font-size="12" fill="currentColor">${min.toFixed(1)}%</text><path d="${makePath('portfolio_change_percent')}" fill="none" stroke="#2563eb" stroke-width="3"/><path d="${makePath('benchmark_change_percent')}" fill="none" stroke="#f97316" stroke-width="3"/><text x="${left}" y="307" font-size="12" fill="currentColor">${escapeHtml(points[0].date)}</text><text x="${right}" y="307" text-anchor="end" font-size="12" fill="currentColor">${escapeHtml(points[points.length-1].date)}</text>`;
+    wrap.classList.remove('hidden');
+    document.getElementById('portfolioPerformanceMethod').textContent = data.method || '';
+    status.textContent = `${points.length} daily points · Values in ${data.base_currency} · Benchmark: ${data.benchmark}.`;
+  } catch (error) {
+    status.textContent = error.message || 'Unable to load portfolio performance.';
+  }
+}
+
+async function loadCompanyWatchlistNews() {
+  const sequence = ++companyNewsRequestSequence;
+  const country = document.getElementById('companyNewsCountry').value || 'ALL';
+  const symbolSelect = document.getElementById('companyNewsSymbol');
+  const sectorSelect = document.getElementById('companyNewsSector');
+  const status = document.getElementById('companyWatchlistNewsStatus');
+  const feed = document.getElementById('companyWatchlistNewsFeed');
+  const params = new URLSearchParams({country, symbol:symbolSelect.value, sector:sectorSelect.value, limit:'40'});
+  try {
+    status.textContent = 'Loading recent company news…';
+    const response = await fetch(`/api/company-watchlist-news?${params}`, {redirect:'follow'});
+    const data = await response.json();
+    if (sequence !== companyNewsRequestSequence) return;
+    if (!response.ok || !data.success) throw new Error(data.message || 'Unable to load company news.');
+    const selectedSymbol = symbolSelect.value;
+    const symbols = [...new Map((data.instruments || []).map(item => [item.symbol, item])).values()];
+    symbolSelect.innerHTML = '<option value="">All instruments</option>' + symbols.map(item => `<option value="${escapeHtml(item.symbol)}">${escapeHtml(item.country)} · ${escapeHtml(item.symbol)} · ${escapeHtml(item.name)}</option>`).join('');
+    symbolSelect.value = symbols.some(item => item.symbol === selectedSymbol) ? selectedSymbol : '';
+    const selectedSector = sectorSelect.value;
+    sectorSelect.innerHTML = '<option value="">All sectors</option>' + (data.sectors || []).map(item => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join('');
+    sectorSelect.value = (data.sectors || []).includes(selectedSector) ? selectedSector : '';
+    const rows = Array.isArray(data.news) ? data.news : [];
+    feed.innerHTML = rows.length ? rows.map(item => `<article class="company-news-item"><div class="company-news-meta">${escapeHtml(item.country)} · ${escapeHtml(item.symbol)} · ${escapeHtml(item.sector)}${item.publisher ? ` · ${escapeHtml(item.publisher)}` : ''}${item.published_at ? ` · ${escapeHtml(item.published_at)}` : ''}</div><a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.title)}</a>${item.summary ? `<p>${escapeHtml(item.summary)}</p>` : ''}</article>`).join('') : '<div class="portfolio-empty">No recent news found for the selected watchlist instruments.</div>';
+    const suffix = data.truncated ? ' Only the first 20 matching instruments were searched; filter by country, sector, or symbol to narrow results.' : '';
+    status.textContent = `${rows.length} headlines from ${data.scanned_symbols || 0} tracked instruments.${suffix}`;
+  } catch (error) {
+    if (sequence === companyNewsRequestSequence) status.textContent = error.message || 'Unable to load company news.';
+  }
+}
 async function loadEmailPreferences() {
   try {
     const response = await fetch('/api/alert-preferences', {redirect:'follow'});
     const data = await response.json();
     if (!response.ok || !data.success) return;
     const preferences = data.preferences || {};
+    const digestSelect = document.getElementById('dailyDigestInstruments');
+    const selectedDigestKeys = new Set(preferences.daily_digest_instrument_keys || []);
+    if (digestSelect) {
+      digestSelect.innerHTML = (data.watchlist_instruments || []).map(item => `<option value="${escapeHtml(item.key)}" ${selectedDigestKeys.has(item.key) ? 'selected' : ''}>${escapeHtml(item.country)} · ${escapeHtml(item.instrument_type)} · ${escapeHtml(item.symbol)} — ${escapeHtml(item.name)}</option>`).join('');
+      digestSelect.onchange = limitDigestSelection;
+    }
     document.getElementById('emailAlertsEnabled').value = preferences.enabled === false ? 'false' : 'true';
+    document.getElementById('watchlistAlertsEnabled').value = preferences.watchlist_alerts_enabled === true ? 'true' : 'false';
+    document.getElementById('watchlistAlertThreshold').value = preferences.watchlist_alert_threshold || 5;
     document.getElementById('emailPreferencesTimezone').value = preferences.timezone || 'America/New_York';
     document.getElementById('emailQuietStart').value = preferences.quiet_start || '22:00';
     document.getElementById('emailQuietEnd').value = preferences.quiet_end || '07:00';
     document.getElementById('emailPreferencesFrequency').value = preferences.frequency || 'instant';
+    document.getElementById('dailyDigestEnabled').value = preferences.daily_digest_enabled === true ? 'true' : 'false';
+    document.getElementById('dailyDigestTime').value = preferences.daily_digest_time || '08:00';
+    document.getElementById('weeklySummaryEnabled').value = preferences.weekly_summary_enabled === true ? 'true' : 'false';
+    document.getElementById('monthlySummaryEnabled').value = preferences.monthly_summary_enabled === true ? 'true' : 'false';
     document.getElementById('oncePerAlertPerDay').value = preferences.once_per_alert_per_day === false ? 'false' : 'true';
     document.getElementById('maxAlertEmailsPerDay').value = preferences.max_alert_emails_per_day || 20;
+    updateDigestSelectionCount();
   } catch (error) {
     document.getElementById('emailPreferencesStatus').textContent = 'Unable to load email preferences.';
   }
+}
+
+function limitDigestSelection() {
+  const select = document.getElementById('dailyDigestInstruments');
+  const selected = [...select.options].filter(option => option.selected);
+  if (selected.length > 10) selected[selected.length - 1].selected = false;
+  updateDigestSelectionCount();
+}
+
+function updateDigestSelectionCount() {
+  const select = document.getElementById('dailyDigestInstruments');
+  const count = select ? [...select.options].filter(option => option.selected).length : 0;
+  const status = document.getElementById('dailyDigestSelectionCount');
+  if (status) status.textContent = `${count} selected. Choose 5–10 instruments across your US, Canada, and India watchlists.`;
 }
 
 async function saveEmailPreferences(event) {
   event.preventDefault();
   const payload = {
     enabled: document.getElementById('emailAlertsEnabled').value === 'true',
+    watchlist_alerts_enabled: document.getElementById('watchlistAlertsEnabled').value === 'true',
+    watchlist_alert_threshold: document.getElementById('watchlistAlertThreshold').value,
     timezone: document.getElementById('emailPreferencesTimezone').value,
     quiet_start: document.getElementById('emailQuietStart').value,
     quiet_end: document.getElementById('emailQuietEnd').value,
     frequency: document.getElementById('emailPreferencesFrequency').value,
+    daily_digest_enabled: document.getElementById('dailyDigestEnabled').value === 'true',
+    daily_digest_time: document.getElementById('dailyDigestTime').value,
+    daily_digest_instrument_keys: [...document.getElementById('dailyDigestInstruments').selectedOptions].map(option => option.value),
+    weekly_summary_enabled: document.getElementById('weeklySummaryEnabled').value === 'true',
+    monthly_summary_enabled: document.getElementById('monthlySummaryEnabled').value === 'true',
     once_per_alert_per_day: document.getElementById('oncePerAlertPerDay').value === 'true',
     max_alert_emails_per_day: document.getElementById('maxAlertEmailsPerDay').value,
   };
@@ -146,4 +268,27 @@ async function saveEmailPreferences(event) {
   } catch (error) {
     document.getElementById('emailPreferencesStatus').textContent = 'Unable to save email preferences.';
   }
+}
+
+async function loadAlertHistory() {
+  const panel = document.getElementById('alertHistoryPanel');
+  const status = document.getElementById('emailPreferencesStatus');
+  const tbody = document.querySelector('#alertHistoryTable tbody');
+  try {
+    const response = await fetch('/api/alert-history?limit=100', {redirect:'follow'});
+    const data = await response.json();
+    if (!response.ok || !data.success) throw new Error(data.message || 'Unable to load history.');
+    const rows = Array.isArray(data.history) ? data.history : [];
+    tbody.innerHTML = rows.length ? rows.map(item => `<tr><td>${escapeHtml(item.sent_at)}</td><td>${escapeHtml(item.category)}</td><td>${escapeHtml(item.subject)}</td><td>${escapeHtml(item.preview || '')}</td><td>${escapeHtml(item.status)}</td></tr>`).join('') : '<tr><td colspan="5"><div class="portfolio-empty">No delivered alerts or notifications yet.</div></td></tr>';
+    panel.classList.remove('hidden');
+    status.textContent = `Showing ${rows.length} recent delivered notifications.`;
+  } catch (error) {
+    status.textContent = 'Unable to load alert history.';
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => loadCompanyWatchlistNews(), {once:true});
+} else {
+  setTimeout(() => loadCompanyWatchlistNews(), 0);
 }

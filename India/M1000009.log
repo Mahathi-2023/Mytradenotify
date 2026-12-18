@@ -1,494 +1,3 @@
-2026-12-05 00:04:38 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 00:04:38 [INFO] Most-active daily update completed: India=0
-2026-12-05 00:08:12 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 00:08:12 [INFO] Most-active daily update completed: India=0
-2026-12-05 00:11:43 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 00:11:43 [INFO] Most-active daily update completed: India=0
-2026-12-05 00:13:19 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 00:13:19 [INFO] Most-active daily update completed: India=0
-2026-12-05 00:20:54 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 00:20:54 [INFO] Most-active daily update completed: India=0
-2026-12-05 00:25:00 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 00:25:00 [INFO] Most-active daily update completed: India=0
-2026-12-05 00:26:53 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 00:26:53 [INFO] Most-active daily update completed: India=0
-2026-12-05 00:28:48 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 00:28:48 [INFO] Most-active daily update completed: India=0
-2026-12-05 00:32:22 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 00:32:22 [INFO] Most-active daily update completed: India=0
-2026-12-05 00:35:22 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 00:35:22 [INFO] Most-active daily update completed: India=0
-2026-12-05 00:36:14 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 00:36:14 [INFO] Most-active daily update completed: India=0
-2026-12-05 00:39:21 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 00:39:21 [INFO] Most-active daily update completed: India=0
-2026-12-05 00:40:54 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 00:40:54 [INFO] Most-active daily update completed: India=0
-2026-12-05 00:46:38 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 00:46:38 [INFO] Most-active daily update completed: India=0
-2026-12-05 00:51:08 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 00:51:08 [INFO] Most-active daily update completed: India=0
-2026-12-05 00:55:41 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 00:55:41 [INFO] Most-active daily update completed: India=0
-2026-12-05 00:57:32 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 00:57:32 [INFO] Most-active daily update completed: India=0
-2026-12-05 00:59:50 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 00:59:50 [INFO] Most-active daily update completed: India=0
-2026-12-05 01:00:46 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 01:00:46 [INFO] Most-active daily update completed: India=0
-2026-12-05 01:01:21 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 01:01:21 [INFO] Most-active daily update completed: India=0
-2026-12-05 01:02:50 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 01:02:50 [INFO] Most-active daily update completed: India=0
-2026-12-05 01:09:36 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 01:09:36 [INFO] Most-active daily update completed: India=0
-2026-12-05 01:18:38 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 01:18:38 [INFO] Most-active daily update completed: India=0
-2026-12-05 01:25:29 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 01:25:29 [INFO] Most-active daily update completed: India=0
-2026-12-05 01:31:01 [ERROR] India most-active update failed; preserving Stock_IN.txt: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 107, in update_most_active_files
-    return {'IN': _atomic_write_symbols(IN_FILE, india_symbols)}
-                  ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 84, in _atomic_write_symbols
-    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live symbols found; at least 50 are required.')
-RuntimeError: Refusing to replace Stock_IN.txt: only 20 live symbols found; at least 50 are required.
-2026-12-05 01:31:01 [INFO] Most-active daily update completed: India=0
-2026-12-05 01:47:17 [INFO] Most-active daily update completed: India=100
-2026-12-05 01:54:24 [ERROR] India most-active update failed; preserving Stock_IN.txt: Only 37 live India symbols found; at least 50 required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 163, in update_most_active_files
-    raise RuntimeError(f'Only {len(india_symbols)} live India symbols found; at least 50 required.')
-RuntimeError: Only 37 live India symbols found; at least 50 required.
-2026-12-05 01:54:24 [INFO] Most-active daily update completed: India=0
-2026-12-05 01:54:41 [ERROR] India most-active update failed; preserving Stock_IN.txt: Only 37 live India symbols found; at least 50 required.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 163, in update_most_active_files
-    raise RuntimeError(f'Only {len(india_symbols)} live India symbols found; at least 50 required.')
-RuntimeError: Only 37 live India symbols found; at least 50 required.
-2026-12-05 01:56:03 [ERROR] India most-active update failed; preserving Stock_IN.txt: HTTP Error 404: Not Found
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 170, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 141, in _fetch_nse_live_index
-    with urllib.request.urlopen(request, timeout=30) as response:
-         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 187, in urlopen
-    return opener.open(url, data, timeout)
-           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
-  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 495, in open
-    response = meth(req, response)
-  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 604, in http_response
-    response = self.parent.error(
-        'http', request, response, code, msg, hdrs)
-  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 527, in error
-    result = self._call_chain(*args)
-  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 466, in _call_chain
-    result = func(*args)
-  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 720, in http_error_302
-    return self.parent.open(new, timeout=req.timeout)
-           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 495, in open
-    response = meth(req, response)
-  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 604, in http_response
-    response = self.parent.error(
-        'http', request, response, code, msg, hdrs)
-  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 527, in error
-    result = self._call_chain(*args)
-  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 466, in _call_chain
-    result = func(*args)
-  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 720, in http_error_302
-    return self.parent.open(new, timeout=req.timeout)
-           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 495, in open
-    response = meth(req, response)
-  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 604, in http_response
-    response = self.parent.error(
-        'http', request, response, code, msg, hdrs)
-  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 533, in error
-    return self._call_chain(*args)
-           ~~~~~~~~~~~~~~~~^^^^^^^
-  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 466, in _call_chain
-    result = func(*args)
-  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 613, in http_error_default
-    raise HTTPError(req.full_url, code, msg, hdrs, fp)
-urllib.error.HTTPError: HTTP Error 404: Not Found
-2026-12-05 01:57:06 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 15:00:55 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 15:00:55 [INFO] Most-active daily update completed: India=0
-2026-12-05 15:05:24 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 15:05:24 [INFO] Most-active daily update completed: India=0
-2026-12-05 15:09:24 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 15:09:24 [INFO] Most-active daily update completed: India=0
-2026-12-05 15:15:25 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 15:15:25 [INFO] Most-active daily update completed: India=0
-2026-12-05 15:21:16 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 15:21:16 [INFO] Most-active daily update completed: India=0
-2026-12-05 15:28:47 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 15:28:47 [INFO] Most-active daily update completed: India=0
-2026-12-05 15:33:53 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 15:33:53 [INFO] Most-active daily update completed: India=0
-2026-12-05 15:39:59 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 15:39:59 [INFO] Most-active daily update completed: India=0
-2026-12-05 15:49:22 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 15:49:22 [INFO] Most-active daily update completed: India=0
-2026-12-05 16:11:25 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 16:11:25 [INFO] Most-active daily update completed: India=0
-2026-12-05 16:19:58 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 16:19:58 [INFO] Most-active daily update completed: India=0
-2026-12-05 16:30:01 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 16:30:01 [INFO] Most-active daily update completed: India=0
-2026-12-05 16:33:16 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 16:33:16 [INFO] Most-active daily update completed: India=0
-2026-12-05 17:05:15 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 17:05:15 [INFO] Most-active daily update completed: India=0
-2026-12-05 17:07:50 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 17:07:50 [INFO] Most-active daily update completed: India=0
-2026-12-05 17:19:51 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 17:19:51 [INFO] Most-active daily update completed: India=0
-2026-12-05 17:22:32 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 17:22:32 [INFO] Most-active daily update completed: India=0
-2026-12-05 17:27:20 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 17:27:20 [INFO] Most-active daily update completed: India=0
-2026-12-05 17:32:25 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 17:32:25 [INFO] Most-active daily update completed: India=0
-2026-12-05 18:11:12 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 18:11:12 [INFO] Most-active daily update completed: India=0
-2026-12-05 18:19:13 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 18:19:13 [INFO] Most-active daily update completed: India=0
-2026-12-05 18:20:00 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 18:20:00 [INFO] Most-active daily update completed: India=0
-2026-12-05 18:21:02 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 18:21:02 [INFO] Most-active daily update completed: India=0
-2026-12-05 18:28:30 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 18:28:30 [INFO] Most-active daily update completed: India=0
-2026-12-05 18:28:54 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
-Traceback (most recent call last):
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
-    live_index = _fetch_nse_live_index(limit)
-  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 152, in _fetch_nse_live_index
-    raise RuntimeError('No live NSE index market data returned.')
-RuntimeError: No live NSE index market data returned.
-2026-12-05 18:28:54 [INFO] Most-active daily update completed: India=0
 2026-12-12 14:33:00 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
 Traceback (most recent call last):
   File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 180, in update_most_active_files
@@ -721,3 +230,996 @@ Traceback (most recent call last):
     raise RuntimeError('No live NSE index market data returned.')
 RuntimeError: No live NSE index market data returned.
 2026-12-12 23:34:50 [INFO] Most-active daily update completed: India=0
+2026-12-13 19:11:42 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-13 19:11:42 [INFO] Most-active daily update completed: India=0
+2026-12-13 19:15:10 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-13 19:15:10 [INFO] Most-active daily update completed: India=0
+2026-12-13 19:23:05 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-13 19:23:05 [INFO] Most-active daily update completed: India=0
+2026-12-13 19:24:54 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-13 19:24:54 [INFO] Most-active daily update completed: India=0
+2026-12-13 19:28:13 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-13 19:28:13 [INFO] Most-active daily update completed: India=0
+2026-12-13 19:29:07 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-13 19:29:07 [INFO] Most-active daily update completed: India=0
+2026-12-13 19:43:33 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-13 19:43:33 [INFO] Most-active daily update completed: India=0
+2026-12-13 19:52:24 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-13 19:52:24 [INFO] Most-active daily update completed: India=0
+2026-12-13 19:53:16 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-13 19:53:16 [INFO] Most-active daily update completed: India=0
+2026-12-13 19:59:43 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-13 19:59:43 [INFO] Most-active daily update completed: India=0
+2026-12-13 20:03:07 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-13 20:03:07 [INFO] Most-active daily update completed: India=0
+2026-12-13 20:17:51 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-13 20:17:51 [INFO] Most-active daily update completed: India=0
+2026-12-13 20:28:22 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-13 20:28:22 [INFO] Most-active daily update completed: India=0
+2026-12-13 20:42:33 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-13 20:42:33 [INFO] Most-active daily update completed: India=0
+2026-12-13 20:50:39 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-13 20:50:39 [INFO] Most-active daily update completed: India=0
+2026-12-13 20:58:25 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-13 20:58:25 [INFO] Most-active daily update completed: India=0
+2026-12-13 20:59:14 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-13 20:59:14 [INFO] Most-active daily update completed: India=0
+2026-12-14 22:00:31 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-14 22:00:31 [INFO] Most-active daily update completed: India=0
+2026-12-14 22:21:07 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-14 22:21:07 [INFO] Most-active daily update completed: India=0
+2026-12-14 22:31:17 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-14 22:31:17 [INFO] Most-active daily update completed: India=0
+2026-12-14 22:37:38 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-14 22:37:38 [INFO] Most-active daily update completed: India=0
+2026-12-14 22:42:12 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-14 22:42:12 [INFO] Most-active daily update completed: India=0
+2026-12-14 22:50:20 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-14 22:50:20 [INFO] Most-active daily update completed: India=0
+2026-12-14 22:55:44 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-14 22:55:44 [INFO] Most-active daily update completed: India=0
+2026-12-14 23:00:39 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-14 23:00:39 [INFO] Most-active daily update completed: India=0
+2026-12-14 23:04:03 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-14 23:04:03 [INFO] Most-active daily update completed: India=0
+2026-12-14 23:07:36 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-14 23:07:36 [INFO] Most-active daily update completed: India=0
+2026-12-14 23:13:22 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-14 23:13:22 [INFO] Most-active daily update completed: India=0
+2026-12-14 23:18:14 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-14 23:18:14 [INFO] Most-active daily update completed: India=0
+2026-12-14 23:24:07 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-14 23:24:07 [INFO] Most-active daily update completed: India=0
+2026-12-14 23:45:51 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-14 23:45:51 [INFO] Most-active daily update completed: India=0
+2026-12-14 23:52:01 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-14 23:52:01 [INFO] Most-active daily update completed: India=0
+2026-12-15 09:19:36 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-15 09:19:36 [INFO] Most-active daily update completed: India=0
+2026-12-15 09:27:06 [ERROR] India most-active update failed; preserving Stock_IN.txt: No live NSE index market data returned.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 187, in update_most_active_files
+    live_index = _fetch_nse_live_index(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 159, in _fetch_nse_live_index
+    raise RuntimeError('No live NSE index market data returned.')
+RuntimeError: No live NSE index market data returned.
+2026-12-15 09:27:06 [INFO] Most-active daily update completed: India=0
+2026-12-15 09:38:04 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 09:38:24 [WARNING] NSE index endpoint unavailable (No live NSE index market data returned.); ranking NSE universe by Yahoo volume.
+2026-12-15 09:39:06 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 09:39:07 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 09:39:14 [WARNING] NSE index endpoint unavailable (No live NSE index market data returned.); ranking NSE universe by Yahoo volume.
+2026-12-15 09:39:42 [ERROR] India most-active update failed; preserving Stock_IN.txt: Only 35 live India symbols found; at least 50 required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 195, in update_most_active_files
+    raise RuntimeError(f'Only {len(india_symbols)} live India symbols found; at least 50 required.')
+RuntimeError: Only 35 live India symbols found; at least 50 required.
+2026-12-15 09:39:42 [INFO] Most-active daily update completed: India=0
+2026-12-15 09:41:52 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 09:41:58 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 09:42:09 [WARNING] NSE index endpoint unavailable (No live NSE index market data returned.); ranking NSE universe by Yahoo volume.
+2026-12-15 09:43:20 [INFO] Most-active daily update completed: India=100
+2026-12-15 09:46:42 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 09:46:47 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 09:46:54 [WARNING] NSE index endpoint unavailable (No live NSE index market data returned.); ranking NSE universe by Yahoo volume.
+2026-12-15 09:47:27 [INFO] Most-active daily update completed: India=100
+2026-12-15 09:49:57 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 09:50:34 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 09:50:40 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 09:50:47 [WARNING] NSE index endpoint unavailable (No live NSE index market data returned.); ranking NSE universe by Yahoo volume.
+2026-12-15 09:51:25 [INFO] Most-active daily update completed: India=100
+2026-12-15 09:53:41 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 09:53:55 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 09:54:01 [WARNING] NSE index endpoint unavailable (No live NSE index market data returned.); ranking NSE universe by Yahoo volume.
+2026-12-15 09:54:28 [ERROR] India most-active update failed; preserving Stock_IN.txt: Only 35 live India symbols found; at least 50 required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 195, in update_most_active_files
+    raise RuntimeError(f'Only {len(india_symbols)} live India symbols found; at least 50 required.')
+RuntimeError: Only 35 live India symbols found; at least 50 required.
+2026-12-15 09:54:28 [INFO] Most-active daily update completed: India=0
+2026-12-15 10:00:48 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 10:00:54 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 10:01:00 [WARNING] NSE index endpoint unavailable (No live NSE index market data returned.); ranking NSE universe by Yahoo volume.
+2026-12-15 10:01:34 [INFO] Most-active daily update completed: India=100
+2026-12-15 10:24:24 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 10:24:30 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 10:24:38 [WARNING] NSE index endpoint unavailable (No live NSE index market data returned.); ranking NSE universe by Yahoo volume.
+2026-12-15 10:25:47 [INFO] Most-active daily update completed: India=100
+2026-12-15 10:33:33 [WARNING] Volume batch failed: boom
+2026-12-15 10:33:33 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-15 10:33:33 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-15 10:33:33 [INFO] Most-active daily update completed: India=0
+2026-12-15 10:33:33 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 10:33:40 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 10:33:40 [WARNING] Volume batch failed: boom
+2026-12-15 10:33:40 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-15 10:33:40 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-15 10:33:40 [INFO] Most-active daily update completed: India=0
+2026-12-15 10:34:05 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 10:34:05 [WARNING] Volume batch failed: boom
+2026-12-15 10:34:05 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-15 10:34:05 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-15 10:34:05 [INFO] Most-active daily update completed: India=0
+2026-12-15 10:34:59 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 10:35:00 [WARNING] Volume batch failed: boom
+2026-12-15 10:35:00 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-15 10:35:00 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-15 10:35:00 [INFO] Most-active daily update completed: India=0
+2026-12-15 10:35:00 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-15 10:38:54 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 10:38:54 [WARNING] Volume batch failed: boom
+2026-12-15 10:38:54 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-15 10:38:54 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-15 10:38:54 [INFO] Most-active daily update completed: India=0
+2026-12-15 10:39:20 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-15 10:39:20 [WARNING] Volume batch failed: boom
+2026-12-15 10:39:20 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-15 10:39:20 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-15 10:39:20 [INFO] Most-active daily update completed: India=0
+2026-12-15 10:39:20 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 16:07:01 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 16:07:01 [WARNING] Volume batch failed: boom
+2026-12-17 16:07:01 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 16:07:01 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 16:07:01 [INFO] Most-active daily update completed: India=0
+2026-12-17 16:07:01 [ERROR] India most-active update failed; preserving Stock_IN.txt: <urlopen error [Errno 8] nodename nor servname provided, or not known>
+Traceback (most recent call last):
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 1335, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encode_chunked=req.has_header('Transfer-encoding'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/client.py", line 1398, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/client.py", line 1444, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/client.py", line 1393, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/client.py", line 1153, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/client.py", line 1097, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/client.py", line 1536, in connect
+    super().connect()
+    ~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/http/client.py", line 1063, in connect
+    self.sock = self._create_connection(
+                ~~~~~~~~~~~~~~~~~~~~~~~^
+        (self.host,self.port), self.timeout, self.source_address)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socket.py", line 859, in create_connection
+    for res in getaddrinfo(host, port, 0, SOCK_STREAM):
+               ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/socket.py", line 998, in getaddrinfo
+    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+               ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+socket.gaierror: [Errno 8] nodename nor servname provided, or not known
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 220, in update_most_active_files
+    live_volume = _fetch_nse_most_active_by_index('volume', limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/India/M1000006.py", line 46, in _fetch_nse_most_active_by_index
+    with urllib.request.urlopen(request, timeout=30) as response:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 489, in open
+    response = self._open(req, data)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 506, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 1383, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        context=self._context)
+                        ^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/urllib/request.py", line 1338, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [Errno 8] nodename nor servname provided, or not known>
+2026-12-17 16:07:01 [INFO] Most-active daily update completed: India=0
+2026-12-17 16:36:39 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 16:36:49 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 16:36:49 [WARNING] Volume batch failed: boom
+2026-12-17 16:36:49 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 16:36:49 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 16:36:49 [INFO] Most-active daily update completed: India=0
+2026-12-17 16:36:54 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 16:36:54 [WARNING] Volume batch failed: boom
+2026-12-17 16:36:54 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 16:36:54 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 16:36:54 [INFO] Most-active daily update completed: India=0
+2026-12-17 16:37:07 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 16:37:07 [WARNING] Volume batch failed: boom
+2026-12-17 16:37:07 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 16:37:07 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 16:37:07 [INFO] Most-active daily update completed: India=0
+2026-12-17 16:38:27 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 16:38:27 [WARNING] Volume batch failed: boom
+2026-12-17 16:38:27 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 16:38:27 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 16:38:27 [INFO] Most-active daily update completed: India=0
+2026-12-17 16:39:32 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 16:39:33 [WARNING] Volume batch failed: boom
+2026-12-17 16:39:33 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 16:39:33 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 16:39:33 [INFO] Most-active daily update completed: India=0
+2026-12-17 16:41:44 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 16:41:44 [WARNING] Volume batch failed: boom
+2026-12-17 16:41:44 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 16:41:44 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 16:41:44 [INFO] Most-active daily update completed: India=0
+2026-12-17 16:42:06 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 16:42:06 [WARNING] Volume batch failed: boom
+2026-12-17 16:42:06 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 16:42:06 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 16:42:06 [INFO] Most-active daily update completed: India=0
+2026-12-17 16:44:40 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 16:44:41 [WARNING] Volume batch failed: boom
+2026-12-17 16:44:41 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 16:44:41 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 16:44:41 [INFO] Most-active daily update completed: India=0
+2026-12-17 16:46:34 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 16:46:34 [WARNING] Volume batch failed: boom
+2026-12-17 16:46:34 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 16:46:34 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 16:46:34 [INFO] Most-active daily update completed: India=0
+2026-12-17 16:48:23 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 16:48:23 [WARNING] Volume batch failed: boom
+2026-12-17 16:48:23 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 16:48:23 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 16:48:23 [INFO] Most-active daily update completed: India=0
+2026-12-17 16:49:03 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 16:49:04 [WARNING] Volume batch failed: boom
+2026-12-17 16:49:04 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 16:49:04 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 16:49:04 [INFO] Most-active daily update completed: India=0
+2026-12-17 16:51:56 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 16:51:56 [WARNING] Volume batch failed: boom
+2026-12-17 16:51:56 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 16:51:56 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 16:51:56 [INFO] Most-active daily update completed: India=0
+2026-12-17 16:56:24 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 16:56:24 [WARNING] Volume batch failed: boom
+2026-12-17 16:56:24 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 16:56:24 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 16:56:24 [INFO] Most-active daily update completed: India=0
+2026-12-17 16:57:13 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 16:57:13 [WARNING] Volume batch failed: boom
+2026-12-17 16:57:13 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 16:57:13 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 16:57:13 [INFO] Most-active daily update completed: India=0
+2026-12-17 16:57:24 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 16:57:24 [WARNING] Volume batch failed: boom
+2026-12-17 16:57:24 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 16:57:24 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 16:57:24 [INFO] Most-active daily update completed: India=0
+2026-12-17 16:59:04 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 16:59:04 [WARNING] Volume batch failed: boom
+2026-12-17 16:59:04 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 16:59:04 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 16:59:04 [INFO] Most-active daily update completed: India=0
+2026-12-17 17:02:58 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 17:02:58 [WARNING] Volume batch failed: boom
+2026-12-17 17:02:58 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 17:02:58 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 17:02:58 [INFO] Most-active daily update completed: India=0
+2026-12-17 17:04:57 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 17:04:57 [WARNING] Volume batch failed: boom
+2026-12-17 17:04:57 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 17:04:57 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 17:04:57 [INFO] Most-active daily update completed: India=0
+2026-12-17 17:08:03 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 17:08:03 [WARNING] Volume batch failed: boom
+2026-12-17 17:08:03 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 17:08:03 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 17:08:03 [INFO] Most-active daily update completed: India=0
+2026-12-17 17:08:54 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 17:08:54 [WARNING] Volume batch failed: boom
+2026-12-17 17:08:54 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 17:08:54 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 17:08:55 [INFO] Most-active daily update completed: India=0
+2026-12-17 17:10:38 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 17:10:38 [WARNING] Volume batch failed: boom
+2026-12-17 17:10:38 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 17:10:38 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 17:10:38 [INFO] Most-active daily update completed: India=0
+2026-12-17 17:11:58 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 17:11:58 [WARNING] Volume batch failed: boom
+2026-12-17 17:11:58 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 17:11:58 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 17:11:58 [INFO] Most-active daily update completed: India=0
+2026-12-17 17:14:04 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 17:14:04 [WARNING] Volume batch failed: boom
+2026-12-17 17:14:04 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 17:14:04 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 17:14:04 [INFO] Most-active daily update completed: India=0
+2026-12-17 17:21:05 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 17:21:05 [WARNING] Volume batch failed: boom
+2026-12-17 17:21:05 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 17:21:05 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 17:21:05 [INFO] Most-active daily update completed: India=0
+2026-12-17 17:24:26 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 17:24:26 [WARNING] Volume batch failed: boom
+2026-12-17 17:24:26 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 17:24:26 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 17:24:26 [INFO] Most-active daily update completed: India=0
+2026-12-17 17:29:37 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 17:29:37 [WARNING] Volume batch failed: boom
+2026-12-17 17:29:37 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 17:29:37 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 17:29:37 [INFO] Most-active daily update completed: India=0
+2026-12-17 17:30:07 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 17:30:07 [WARNING] Volume batch failed: boom
+2026-12-17 17:30:07 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 17:30:07 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 17:30:07 [INFO] Most-active daily update completed: India=0
+2026-12-17 17:31:07 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 17:31:07 [WARNING] Volume batch failed: boom
+2026-12-17 17:31:07 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 17:31:07 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 17:31:07 [INFO] Most-active daily update completed: India=0
+2026-12-17 17:33:36 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 17:33:36 [WARNING] Volume batch failed: boom
+2026-12-17 17:33:36 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 17:33:36 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 17:33:36 [INFO] Most-active daily update completed: India=0
+2026-12-17 17:36:30 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 17:36:31 [WARNING] Volume batch failed: boom
+2026-12-17 17:36:31 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 17:36:31 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 17:36:31 [INFO] Most-active daily update completed: India=0
+2026-12-17 17:42:30 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 17:42:30 [WARNING] Volume batch failed: boom
+2026-12-17 17:42:30 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 17:42:30 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 17:42:30 [INFO] Most-active daily update completed: India=0
+2026-12-17 17:43:21 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 17:43:21 [WARNING] Volume batch failed: boom
+2026-12-17 17:43:21 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 17:43:21 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 17:43:21 [INFO] Most-active daily update completed: India=0
+2026-12-17 17:48:45 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 17:48:45 [WARNING] Volume batch failed: boom
+2026-12-17 17:48:45 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 17:48:45 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 17:48:45 [INFO] Most-active daily update completed: India=0
+2026-12-17 17:52:29 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 17:52:29 [WARNING] Volume batch failed: boom
+2026-12-17 17:52:29 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 17:52:29 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 17:52:29 [INFO] Most-active daily update completed: India=0
+2026-12-17 17:57:50 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 17:57:51 [WARNING] Volume batch failed: boom
+2026-12-17 17:57:51 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 17:57:51 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 17:57:51 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:00:16 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:00:16 [WARNING] Volume batch failed: boom
+2026-12-17 18:00:16 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:00:16 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:00:16 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:02:02 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:02:02 [WARNING] Volume batch failed: boom
+2026-12-17 18:02:02 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:02:02 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:02:02 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:06:13 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:06:13 [WARNING] Volume batch failed: boom
+2026-12-17 18:06:13 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:06:13 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:06:13 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:08:53 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:08:54 [WARNING] Volume batch failed: boom
+2026-12-17 18:08:54 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:08:54 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:08:54 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:08:57 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:08:58 [WARNING] Volume batch failed: boom
+2026-12-17 18:08:58 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:08:58 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:08:58 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:09:02 [WARNING] NSE index endpoint unavailable (No live NSE index market data returned.); ranking NSE universe by Yahoo volume.
+2026-12-17 18:10:10 [INFO] Most-active daily update completed: India=100
+2026-12-17 18:13:07 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:13:07 [WARNING] Volume batch failed: boom
+2026-12-17 18:13:07 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:13:07 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:13:07 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:20:10 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:20:10 [WARNING] Volume batch failed: boom
+2026-12-17 18:20:10 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:20:10 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:20:10 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:20:49 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:20:49 [WARNING] Volume batch failed: boom
+2026-12-17 18:20:49 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:20:49 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:20:49 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:21:14 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:21:14 [WARNING] Volume batch failed: boom
+2026-12-17 18:21:14 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:21:14 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:21:14 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:21:32 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:21:32 [WARNING] Volume batch failed: boom
+2026-12-17 18:21:32 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:21:33 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:21:33 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:21:33 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:21:36 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:21:36 [WARNING] Volume batch failed: boom
+2026-12-17 18:21:36 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:21:36 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:21:36 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:25:01 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:25:02 [WARNING] Volume batch failed: boom
+2026-12-17 18:25:02 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:25:02 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:25:02 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:26:27 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:26:27 [WARNING] Volume batch failed: boom
+2026-12-17 18:26:27 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:26:27 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:26:27 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:26:38 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:26:38 [WARNING] Volume batch failed: boom
+2026-12-17 18:26:38 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:26:38 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:26:38 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:26:38 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:26:40 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:26:40 [WARNING] Volume batch failed: boom
+2026-12-17 18:26:40 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:26:40 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:26:40 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:26:40 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:30:22 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:30:22 [WARNING] Volume batch failed: boom
+2026-12-17 18:30:22 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:30:22 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:30:22 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:32:12 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:32:12 [WARNING] Volume batch failed: boom
+2026-12-17 18:32:12 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:32:12 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:32:12 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:32:30 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:32:30 [WARNING] Volume batch failed: boom
+2026-12-17 18:32:30 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:32:30 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:32:30 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:32:31 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:32:34 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:32:34 [WARNING] Volume batch failed: boom
+2026-12-17 18:32:34 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:32:34 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:32:34 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:32:34 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:37:00 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:37:00 [WARNING] Volume batch failed: boom
+2026-12-17 18:37:00 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:37:00 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:37:00 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:37:18 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:37:18 [WARNING] Volume batch failed: boom
+2026-12-17 18:37:18 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:37:18 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:37:18 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:40:44 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:40:44 [WARNING] Volume batch failed: boom
+2026-12-17 18:40:44 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:40:44 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:40:44 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:41:01 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:41:01 [WARNING] Volume batch failed: boom
+2026-12-17 18:41:01 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:41:01 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:41:01 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:42:21 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:42:21 [WARNING] Volume batch failed: boom
+2026-12-17 18:42:21 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:42:21 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:42:22 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:45:01 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:45:01 [WARNING] Volume batch failed: boom
+2026-12-17 18:45:01 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:45:02 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:45:02 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:45:36 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:45:36 [WARNING] Volume batch failed: boom
+2026-12-17 18:45:36 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:45:36 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:45:36 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:45:47 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:45:47 [WARNING] Volume batch failed: boom
+2026-12-17 18:45:47 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:45:47 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:45:47 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:45:50 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:45:50 [WARNING] Volume batch failed: boom
+2026-12-17 18:45:50 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:45:50 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:45:50 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:45:50 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:48:14 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:48:15 [WARNING] Volume batch failed: boom
+2026-12-17 18:48:15 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:48:15 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:48:15 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:48:31 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:48:32 [WARNING] Volume batch failed: boom
+2026-12-17 18:48:32 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:48:32 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:48:32 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:48:34 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:48:34 [WARNING] Volume batch failed: boom
+2026-12-17 18:48:34 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:48:34 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:48:34 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:48:35 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:51:09 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:51:10 [WARNING] Volume batch failed: boom
+2026-12-17 18:51:10 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:51:10 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:51:10 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:54:26 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:54:26 [WARNING] Volume batch failed: boom
+2026-12-17 18:54:26 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:54:26 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:54:26 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:54:44 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:54:44 [WARNING] Volume batch failed: boom
+2026-12-17 18:54:44 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:54:44 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:54:44 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:54:58 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:54:58 [WARNING] Volume batch failed: boom
+2026-12-17 18:54:58 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:54:58 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:54:58 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:55:01 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:55:02 [WARNING] Volume batch failed: boom
+2026-12-17 18:55:02 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:55:02 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:55:02 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:56:07 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:56:07 [WARNING] Volume batch failed: boom
+2026-12-17 18:56:07 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:56:07 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:56:07 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:58:15 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:58:15 [WARNING] Volume batch failed: boom
+2026-12-17 18:58:15 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:58:15 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:58:15 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:58:28 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:58:28 [WARNING] Volume batch failed: boom
+2026-12-17 18:58:28 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:58:29 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:58:29 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:58:44 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:58:44 [WARNING] Volume batch failed: boom
+2026-12-17 18:58:44 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:58:44 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:58:44 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:58:47 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 18:58:47 [WARNING] Volume batch failed: boom
+2026-12-17 18:58:47 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 18:58:47 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 18:58:47 [INFO] Most-active daily update completed: India=0
+2026-12-17 18:58:48 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:00:09 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:00:09 [WARNING] Volume batch failed: boom
+2026-12-17 19:00:09 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:00:09 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:00:09 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:02:16 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:02:16 [WARNING] Volume batch failed: boom
+2026-12-17 19:02:16 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:02:16 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:02:16 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:02:33 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:02:33 [WARNING] Volume batch failed: boom
+2026-12-17 19:02:33 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:02:33 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:02:33 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:04:25 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:04:25 [WARNING] Volume batch failed: boom
+2026-12-17 19:04:25 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:04:25 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:04:25 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:06:20 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:06:21 [WARNING] Volume batch failed: boom
+2026-12-17 19:06:21 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:06:21 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:06:21 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:06:43 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:06:43 [WARNING] Volume batch failed: boom
+2026-12-17 19:06:43 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:06:43 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:06:43 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:07:30 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:07:31 [WARNING] Volume batch failed: boom
+2026-12-17 19:07:31 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:07:31 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:07:31 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:08:12 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:08:13 [WARNING] Volume batch failed: boom
+2026-12-17 19:08:13 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:08:13 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:08:13 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:10:16 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:10:17 [WARNING] Volume batch failed: boom
+2026-12-17 19:10:17 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:10:17 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:10:17 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:10:31 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:10:32 [WARNING] Volume batch failed: boom
+2026-12-17 19:10:32 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:10:32 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:10:32 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:12:09 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:12:09 [WARNING] Volume batch failed: boom
+2026-12-17 19:12:09 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:12:09 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:12:09 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:15:45 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:15:45 [WARNING] Volume batch failed: boom
+2026-12-17 19:15:45 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:15:45 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:15:45 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:15:59 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:16:00 [WARNING] Volume batch failed: boom
+2026-12-17 19:16:00 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:16:00 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:16:00 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:16:16 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:16:16 [WARNING] Volume batch failed: boom
+2026-12-17 19:16:16 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:16:16 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:16:16 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:16:18 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:16:18 [WARNING] Volume batch failed: boom
+2026-12-17 19:16:18 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:16:18 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:16:18 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:16:19 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:17:54 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:17:55 [WARNING] Volume batch failed: boom
+2026-12-17 19:17:55 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:17:55 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:17:55 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:18:36 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:18:36 [WARNING] Volume batch failed: boom
+2026-12-17 19:18:36 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:18:36 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:18:36 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:19:50 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:19:50 [WARNING] Volume batch failed: boom
+2026-12-17 19:19:50 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:19:50 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:19:50 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:20:11 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:20:11 [WARNING] Volume batch failed: boom
+2026-12-17 19:20:11 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:20:11 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:20:11 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:22:09 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:22:09 [WARNING] Volume batch failed: boom
+2026-12-17 19:22:09 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:22:09 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:22:09 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:23:34 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:23:35 [WARNING] Volume batch failed: boom
+2026-12-17 19:23:35 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:23:35 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:23:35 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:25:30 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:25:30 [WARNING] Volume batch failed: boom
+2026-12-17 19:25:30 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:25:30 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:25:30 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:28:18 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:28:18 [WARNING] Volume batch failed: boom
+2026-12-17 19:28:18 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:28:18 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:28:18 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:34:27 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:34:27 [WARNING] Volume batch failed: boom
+2026-12-17 19:34:27 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:34:27 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:34:27 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:52:11 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:52:11 [WARNING] Volume batch failed: boom
+2026-12-17 19:52:11 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:52:11 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:52:11 [INFO] Most-active daily update completed: India=0
+2026-12-17 19:52:30 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 19:52:30 [WARNING] Volume batch failed: boom
+2026-12-17 19:52:30 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 19:52:30 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 19:52:30 [INFO] Most-active daily update completed: India=0
+2026-12-17 20:00:38 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 20:00:38 [WARNING] Volume batch failed: boom
+2026-12-17 20:00:38 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 20:00:38 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 20:00:38 [INFO] Most-active daily update completed: India=0
+2026-12-17 20:04:55 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 20:04:56 [WARNING] Volume batch failed: boom
+2026-12-17 20:04:56 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 20:04:56 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 20:04:56 [INFO] Most-active daily update completed: India=0
+2026-12-17 20:08:31 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 20:08:32 [WARNING] Volume batch failed: boom
+2026-12-17 20:08:32 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 20:08:32 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 20:08:32 [INFO] Most-active daily update completed: India=0
+2026-12-17 20:11:54 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 20:11:54 [WARNING] Volume batch failed: boom
+2026-12-17 20:11:54 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 20:11:54 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 20:11:54 [INFO] Most-active daily update completed: India=0
+2026-12-17 20:12:24 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 20:12:24 [WARNING] Volume batch failed: boom
+2026-12-17 20:12:24 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 20:12:24 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 20:12:24 [INFO] Most-active daily update completed: India=0
+2026-12-17 20:13:17 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 20:13:17 [WARNING] Volume batch failed: boom
+2026-12-17 20:13:17 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 20:13:17 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 20:13:17 [INFO] Most-active daily update completed: India=0
+2026-12-17 20:15:45 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 20:15:45 [WARNING] Volume batch failed: boom
+2026-12-17 20:15:45 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 20:15:45 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 20:15:45 [INFO] Most-active daily update completed: India=0
+2026-12-17 20:15:45 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 20:17:41 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 20:17:41 [WARNING] Volume batch failed: boom
+2026-12-17 20:17:41 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 20:17:41 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 20:17:41 [INFO] Most-active daily update completed: India=0
+2026-12-17 20:17:56 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 20:17:57 [WARNING] Volume batch failed: boom
+2026-12-17 20:17:57 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 20:17:57 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 20:17:57 [INFO] Most-active daily update completed: India=0
+2026-12-17 20:18:07 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 20:18:07 [WARNING] Volume batch failed: boom
+2026-12-17 20:18:07 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 20:18:07 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 20:18:07 [INFO] Most-active daily update completed: India=0
+2026-12-17 20:20:42 [WARNING] NSE index endpoint unavailable (404); ranking NSE universe by Yahoo volume.
+2026-12-17 20:20:43 [WARNING] Volume batch failed: boom
+2026-12-17 20:20:43 [WARNING] Stopping volume ranking: Yahoo returned no data for 2 batches in a row.
+2026-12-17 20:20:43 [INFO] India most-active update skipped: Stock_IN.txt was already updated today.
+2026-12-17 20:20:43 [INFO] Most-active daily update completed: India=0

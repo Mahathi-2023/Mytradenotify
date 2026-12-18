@@ -32,7 +32,7 @@ function renderMarketStatus(data){
     const next=market.next_event?escapeStatusText(market.next_event.label)+' in '+formatStatusDuration(market.next_event.seconds):'';
     const holiday=market.next_holiday?'Next holiday: '+formatStatusDate(market.next_holiday.date)+' - '+escapeStatusText(market.next_holiday.name):'';
     const note=market.calendar_note?'<div style="color:#b45309;font-size:12px">&#9888; '+escapeStatusText(market.calendar_note)+'</div>':'';
-    return '<div style="border:1px solid '+(selected?'#2563eb':'#d8e1ef')+';border-radius:8px;padding:8px 10px;background:#fff">'
+    return '<div class="market-status-card" style="border:1px solid '+(selected?'#2563eb':'#d8e1ef')+';border-radius:8px;padding:8px 10px;background:#fff">'
       +'<div class="market-index-name">'+escapeStatusText(market.name)+' - '+escapeStatusText(market.exchange)+'</div>'
       +'<div style="font-size:18px;font-weight:bold;color:'+color+'">'+escapeStatusText(market.status)+reason+'</div>'
       +'<div style="font-size:12px;color:#475569">'+next+'</div>'

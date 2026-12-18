@@ -54,6 +54,42 @@ class ServiceHealthTests(unittest.TestCase):
         snapshot = health.build_health_snapshot({}, active_thread_names=set(), root_dir=self._make_root(1))
         self.assertTrue(any('boom-marker' in item['message'] for item in snapshot['recent_errors']))
 
+    def test_retry_status_tracks_failures_and_next_retry_time(self):
+        now = datetime(2026, 12, 17, 12, 0, 0)
+        status = {}
+        health.record_job_attempt(status, 'daily_reports', now=now)
+        health.record_job_failure(status, 'daily_reports', RuntimeError('provider timeout'), 60, now=now)
+        snapshot = health.build_health_snapshot(
+            {'started_at': now.isoformat(), **status}, now=now,
+            active_thread_names={name for name, _label in health.SCHEDULER_THREADS},
+            root_dir=self._make_root(1),
+        )
+        job = next(item for item in snapshot['retry_jobs'] if item['key'] == 'daily_reports')
+        self.assertEqual(job['state'], 'retry scheduled')
+        self.assertEqual(job['attempt_count'], 1)
+        self.assertEqual(job['consecutive_failures'], 1)
+        self.assertEqual(job['next_retry_at'], '2026-12-17T12:01:00')
+        self.assertEqual(job['last_error'], 'RuntimeError: provider timeout')
+
+    def test_retry_status_resets_after_success(self):
+        now = datetime(2026, 12, 17, 12, 0, 0)
+        status = {}
+        health.record_job_attempt(status, 'live_alerts', now=now)
+        health.record_job_failure(status, 'live_alerts', RuntimeError('temporary'), 300, now=now)
+        health.record_job_attempt(status, 'live_alerts', now=now + timedelta(minutes=5))
+        health.record_job_success(status, 'live_alerts', now=now + timedelta(minutes=6))
+        snapshot = health.build_health_snapshot(
+            {'started_at': now.isoformat(), **status}, now=now + timedelta(minutes=6),
+            active_thread_names={name for name, _label in health.SCHEDULER_THREADS},
+            root_dir=self._make_root(1),
+        )
+        job = next(item for item in snapshot['retry_jobs'] if item['key'] == 'live_alerts')
+        self.assertEqual(job['state'], 'completed')
+        self.assertEqual(job['attempt_count'], 2)
+        self.assertEqual(job['consecutive_failures'], 0)
+        self.assertIsNone(job['next_retry_at'])
+        self.assertIsNone(job['last_error'])
+
 
 if __name__ == '__main__':
     unittest.main()

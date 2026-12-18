@@ -4,6 +4,7 @@ import concurrent.futures
 import contextlib
 import io
 import json
+import math
 import time
 import urllib.parse
 import urllib.request
@@ -38,6 +39,78 @@ MARKET_OVERVIEW_INDEXES = {
 }
 MARKET_OVERVIEW_CACHE = {'loaded_at': 0, 'country': '', 'indexes': []}
 MARKET_OVERVIEW_TTL_SECONDS = 60
+
+
+def _get_forward_eps_growth(ticker):
+    """Return Yahoo's analyst +1y EPS growth estimate as a decimal, when available."""
+    try:
+        estimates = ticker.get_earnings_estimate()
+        if estimates is None or estimates.empty or '+1y' not in estimates.index or 'growth' not in estimates.columns:
+            return None
+        growth = float(estimates.loc['+1y', 'growth'])
+        return growth if math.isfinite(growth) else None
+    except Exception:
+        return None
+
+
+def _get_fund_operation_value(fund_data, label, symbol):
+    try:
+        operations = fund_data.fund_operations
+        if operations is None or operations.empty or label not in operations.index:
+            return None
+        column = symbol if symbol in operations.columns else next(
+            (name for name in operations.columns if name != 'Category Average'), None
+        )
+        return math_value(operations.loc[label, column]) if column is not None else None
+    except Exception:
+        return None
+
+
+def _get_etf_fund_details(ticker, symbol):
+    """Extract expense ratio, net assets, and top holdings from yfinance fund data."""
+    details = {
+        'expense_ratio': None,
+        'assets_under_management': None,
+        'top_holdings': [],
+        'top_five_concentration': None,
+    }
+    try:
+        fund_data = ticker.funds_data
+        if fund_data is None:
+            return details
+        details['expense_ratio'] = _get_fund_operation_value(fund_data, 'Annual Report Expense Ratio', symbol)
+        details['assets_under_management'] = _get_fund_operation_value(fund_data, 'Total Net Assets', symbol)
+        holdings = fund_data.top_holdings
+        if holdings is None or holdings.empty:
+            return details
+        top_five_weights = []
+        missing_top_five_weight = False
+        for index, (holding_symbol, row) in enumerate(holdings.head(10).iterrows()):
+            weight = math_value(row.get('Holding Percent'))
+            if index < 5:
+                if weight is None or weight < 0:
+                    missing_top_five_weight = True
+                else:
+                    top_five_weights.append(weight)
+            details['top_holdings'].append({
+                'symbol': str(holding_symbol),
+                'name': str(row.get('Name') or holding_symbol),
+                'weight': weight,
+            })
+        if top_five_weights and not missing_top_five_weight:
+            details['top_five_concentration'] = sum(top_five_weights)
+    except Exception:
+        return details
+    return details
+
+
+def math_value(value):
+    """Convert provider numeric values, including pandas NA values, to finite floats."""
+    try:
+        number = float(value)
+        return number if math.isfinite(number) else None
+    except (TypeError, ValueError):
+        return None
 
 
 def register_market_data_routes(bp, login_required, service_status):
@@ -137,15 +210,23 @@ def register_market_data_routes(bp, login_required, service_status):
         symbol = str(request.args.get('symbol', '')).strip().upper()
         if not symbol:
             return jsonify({'success': False, 'message': 'Choose a stock symbol first.'}), 400
+        instrument_type = 'ETF' if str(request.args.get('instrument_type') or '').strip().upper() == 'ETF' else 'Stock'
+        forward_eps_growth = None
+        fund_details = {}
         try:
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
-                info = yf.Ticker(symbol).info or {}
+                ticker = yf.Ticker(symbol)
+                info = ticker.info or {}
+                if instrument_type == 'ETF':
+                    fund_details = _get_etf_fund_details(ticker, symbol)
+                else:
+                    forward_eps_growth = _get_forward_eps_growth(ticker)
         except Exception:
             info = {}
         country = normalize_country(request.args.get('country') or service_status.get('selected_country'), default='US')
         market = get_country_market(country)
         details = symbols._extract_business_details(info)
-        return jsonify({'success': True, 'symbol': symbol, 'company_name': market.get_stock_name(symbol), 'ceo': info.get('ceo') or info.get('CEO') or 'Not available', 'sector': info.get('sector'), 'industry': info.get('industry'), 'country': info.get('country'), 'city': info.get('city'), 'state': info.get('state'), 'exchange': info.get('exchange') or info.get('fullExchangeName'), 'currency': info.get('currency'), 'website': info.get('website'), 'market_cap': info.get('marketCap'), 'enterprise_value': info.get('enterpriseValue'), 'employees': info.get('fullTimeEmployees'), 'beta': info.get('beta'), 'trailing_pe': info.get('trailingPE'), 'forward_pe': info.get('forwardPE'), 'dividend_yield': info.get('dividendYield'), 'fifty_two_week_low': info.get('fiftyTwoWeekLow'), 'fifty_two_week_high': info.get('fiftyTwoWeekHigh'), 'previous_close': info.get('previousClose'), 'open_price': info.get('open'), 'volume': info.get('volume'), 'average_volume': info.get('averageVolume'), 'business_summary': info.get('longBusinessSummary'), **details})
+        return jsonify({'success': True, 'symbol': symbol, 'instrument_type': instrument_type, 'company_name': market.get_stock_name(symbol), 'ceo': info.get('ceo') or info.get('CEO') or 'Not available', 'sector': info.get('sector'), 'industry': info.get('industry'), 'country': info.get('country'), 'city': info.get('city'), 'state': info.get('state'), 'exchange': info.get('exchange') or info.get('fullExchangeName'), 'currency': info.get('currency') or info.get('financialCurrency'), 'website': info.get('website'), 'market_cap': info.get('marketCap'), 'enterprise_value': info.get('enterpriseValue'), 'employees': info.get('fullTimeEmployees'), 'beta': info.get('beta'), 'trailing_pe': info.get('trailingPE'), 'forward_pe': info.get('forwardPE'), 'price_to_book': info.get('priceToBook'), 'dividend_yield': info.get('dividendYield'), 'forward_eps_growth': forward_eps_growth, 'revenue_growth': info.get('revenueGrowth'), 'total_debt': info.get('totalDebt'), 'debt_to_equity': info.get('debtToEquity'), 'fifty_two_week_low': info.get('fiftyTwoWeekLow'), 'fifty_two_week_high': info.get('fiftyTwoWeekHigh'), 'previous_close': info.get('previousClose'), 'open_price': info.get('open'), 'volume': info.get('volume'), 'average_volume': info.get('averageVolume'), 'business_summary': info.get('longBusinessSummary'), **details, **fund_details})
 
     @bp.route('/api/most-active-stocks')
     @login_required

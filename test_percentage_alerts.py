@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+import json
 from pathlib import Path
 from unittest.mock import patch
 
@@ -64,6 +65,27 @@ class PercentageAlertTests(unittest.TestCase):
         alerts.mark_percentage_alert_triggered('user@example.com', alert['id'], '2026-12-13')
         updated = alerts.get_percentage_alerts(account, 'US')[0]
         self.assertEqual(updated['last_triggered_date'], '2026-12-13')
+
+    def test_legacy_alert_data_migrates_without_watchlist_or_portfolio_records(self):
+        account = {'email': 'legacy@example.com'}
+        legacy_file = Path(self.tempdir.name) / 'legacy.json'
+        isolated_file = Path(self.tempdir.name) / 'percentage.json'
+        old_state = {
+            'watchlist': [{'symbol': 'AAPL'}],
+            'transactions': [{'symbol': 'MSFT'}],
+            'percentage_alerts': [{'id': 'p1', 'country': 'US', 'instrument_type': 'Stock', 'symbol': 'AAPL'}],
+            'volume_alerts': [{'id': 'v1', 'country': 'US', 'instrument_type': 'Stock', 'symbol': 'MSFT'}],
+        }
+        legacy_file.write_text(json.dumps({'legacy@example.com': old_state}), encoding='utf-8')
+        with patch.object(alerts, 'DATA_FILE', isolated_file), \
+             patch.object(alerts, 'DEFAULT_DATA_FILE', isolated_file), \
+             patch.object(alerts, 'LEGACY_DATA_FILE', legacy_file):
+            rows = alerts.get_percentage_alerts(account, 'US')
+            self.assertEqual([item['id'] for item in rows], ['p1'])
+            migrated = json.loads(isolated_file.read_text(encoding='utf-8'))
+            self.assertEqual(set(migrated['legacy@example.com']), {'percentage_alerts', 'volume_alerts'})
+            self.assertNotIn('watchlist', migrated['legacy@example.com'])
+            self.assertNotIn('transactions', migrated['legacy@example.com'])
 
 
 if __name__ == '__main__':

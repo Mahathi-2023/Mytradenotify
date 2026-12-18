@@ -55,8 +55,9 @@ async function loadMarketOverview(country) {
 
 function initDashboard(){
   refreshStatus();
+  const savedCountry=typeof initDashboardPreferences==='function'?initDashboardPreferences():null;
   const countrySelect=document.getElementById('country');
-  const country=countrySelect?.value||'US';
+  const country=savedCountry||countrySelect?.value||'US';
   if(typeof setCountry==='function'){
     setTimeout(()=>setCountry(country),250);
     setTimeout(()=>setCountry(country),5000);

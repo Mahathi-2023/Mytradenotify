@@ -1,9 +1,14 @@
 {
-  "last_daily_report": "2026-11-22T21:29:01",
+  "last_daily_report": "2026-12-18T02:41:05+05:30",
   "last_monthly_report": "2026-11-22T19:12:47",
-  "last_live_alert_check": "2026-12-12T22:44:29",
-  "last_unusual_alert": "2026-12-12T22:33:18",
+  "last_live_alert_check": "2026-12-17T20:11:27",
+  "last_unusual_alert": "2026-12-17T19:21:16",
   "selected_country": "CA",
   "selected_country_name": "Canada",
-  "US:last_daily_close_key": "US:close:2026-12-04"
+  "US:last_daily_close_key": "US:close:2026-12-17",
+  "IN:last_daily_key": "IN:open:2026-12-18",
+  "US:last_daily_key": "US:open:2026-12-15",
+  "IN:last_daily_close_key": "IN:close:2026-12-15",
+  "CA:last_daily_key": "CA:open:2026-12-15",
+  "CA:last_daily_close_key": "CA:close:2026-12-17"
 }

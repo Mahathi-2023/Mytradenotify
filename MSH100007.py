@@ -17,7 +17,7 @@ from US import M2000001 as USM2000001
 from US import M2000006 as USM2000006
 from Canada import M3000001 as CanadaM3000001
 from Canada import M3000006 as CanadaM3000006
-from MSH100003 import ensure_admin, load_environment_file
+from MSH100003 import ensure_admin, load_environment_file, load_accounts
 from MSH100004 import login_bp
 from MSH100008 import create_dashboard_blueprint
 from India import M1000010 as IndiaM1000010
@@ -31,8 +31,14 @@ from breakout_alert_service import run_breakout_alerts as run_breakout_alert_ser
 from year_week_alert_service import run_year_week_alerts as run_year_week_alert_service
 from rsi_alert_service import run_rsi_alerts as run_rsi_alert_service
 from custom_price_alert_service import run_custom_price_alerts as run_custom_price_alert_service
+from daily_digest_service import dispatch_due_digests, dispatch_due_periodic_summaries
 import alert_preferences_store as AlertPreferences
-from service_health_service import install_error_capture
+from service_health_service import (
+    install_error_capture, record_job_attempt, record_job_failure,
+    record_job_success,
+)
+from live_alert_scheduler_service import run_live_alert_scheduler
+from watchlist_alert_service import run_watchlist_alerts as run_watchlist_alert_service
 
 ROOT_DIR = Path(__file__).resolve().parent
 INDIA_LOG_FILE = ROOT_DIR / 'India' / 'M1000009.log'
@@ -155,6 +161,33 @@ def run_daily_jobs():
                 service_status['last_error'] = f'{type(exc).__name__}: {exc}'
 
     while service_status['running']:
+        record_job_attempt(service_status, 'personalized_digests')
+        try:
+            digest_result = dispatch_due_digests(
+                load_accounts().values(), mail_sender=USM2000001.send_alert_email,
+            )
+            if digest_result['failures']:
+                raise RuntimeError(f"{len(digest_result['failures'])} personalized digest email(s) need retry.")
+            record_job_success(service_status, 'personalized_digests')
+        except Exception as exc:
+            service_status['last_error'] = f'{type(exc).__name__}: {exc}'
+            record_job_failure(service_status, 'personalized_digests', exc, retry_seconds=60)
+            logger.error('Personalized daily digest dispatch failed: %s', exc)
+
+        record_job_attempt(service_status, 'periodic_summaries')
+        try:
+            summary_result = dispatch_due_periodic_summaries(
+                load_accounts().values(), mail_sender=USM2000001.send_alert_email,
+            )
+            if summary_result['failures']:
+                raise RuntimeError(f"{len(summary_result['failures'])} weekly/monthly summary email(s) need retry.")
+            record_job_success(service_status, 'periodic_summaries')
+        except Exception as exc:
+            service_status['last_error'] = f'{type(exc).__name__}: {exc}'
+            record_job_failure(service_status, 'periodic_summaries', exc, retry_seconds=60)
+            logger.error('Weekly/monthly portfolio summary dispatch failed: %s', exc)
+
+        record_job_attempt(service_status, 'daily_reports')
         try:
             for selected_country in ('US', 'CA', 'IN'):
                 schedule = get_country_schedule(selected_country)
@@ -195,8 +228,10 @@ def run_daily_jobs():
                     save_service_state(persisted_state)
                     service_status['last_monthly_report'] = now.isoformat(timespec='seconds')
                     logger.info('Scheduled monthly report triggered for %s market.', selected_country)
+            record_job_success(service_status, 'daily_reports')
         except Exception as exc:
             service_status['last_error'] = f'{type(exc).__name__}: {exc}'
+            record_job_failure(service_status, 'daily_reports', exc, retry_seconds=60)
 
         time.sleep(60)
 
@@ -262,72 +297,22 @@ def run_custom_price_alerts(check_time):
 
 
 def run_live_alert_jobs():
-    sent_alert_keys = set()
-    first_run = True
+    def run_rule_alerts(check_time):
+        run_percentage_move_alerts(check_time)
+        run_volume_spike_alerts(check_time)
+        run_breakout_alerts(check_time)
+        run_year_week_alerts(check_time)
+        run_rsi_alerts(check_time)
+        run_custom_price_alerts(check_time)
+        run_watchlist_alert_service(
+            load_accounts().values(), check_time, get_country_schedule,
+            USM2000001.send_alert_email, service_status, logger,
+        )
 
-    while service_status['running']:
-        if first_run:
-            time.sleep(300)
-            first_run = False
-
-        check_time = datetime.now().isoformat(timespec='seconds')
-        try:
-            run_percentage_move_alerts(check_time)
-            run_volume_spike_alerts(check_time)
-            run_breakout_alerts(check_time)
-            run_year_week_alerts(check_time)
-            run_rsi_alerts(check_time)
-            run_custom_price_alerts(check_time)
-            total_symbols = 0
-            total_alerts = 0
-
-            for selected_country in ('US', 'CA', 'IN'):
-                market_name = 'India' if selected_country == 'IN' else 'US' if selected_country == 'US' else 'Canada'
-                country_module = get_country_report_module(selected_country)
-                stock_symbols = country_module.get_stock_symbols(selected_country)
-                alerts = []
-
-                for symbol in stock_symbols:
-                    df = country_module.get_intraday_stock_data(symbol, interval='5m')
-                    alert = country_module.detect_intraday_alert(symbol, df)
-                    if alert is None:
-                        continue
-
-                    key = (selected_country, alert['Symbol'], alert['Movement'], alert['Timestamp'])
-                    if key not in sent_alert_keys:
-                        sent_alert_keys.add(key)
-                        alerts.append(alert)
-
-                if alerts:
-                    receivers = country_module.get_receiver_emails()
-                    if isinstance(receivers, str):
-                        receivers = [receivers]
-                    allowed_receivers = [
-                        receiver for receiver in (receivers or [])
-                        if AlertPreferences.should_send_alert_email(receiver, 'live', check_time)
-                    ]
-                    if allowed_receivers:
-                        country_module.send_alert_email(
-                            html=country_module.build_intraday_alert_html(alerts),
-                            receiver_email=allowed_receivers,
-                            subject=f'URGENT: Live Unusual Stock Movement Alert - {market_name}',
-                        )
-                        for receiver in allowed_receivers:
-                            AlertPreferences.mark_alert_email_sent(receiver, 'live', check_time)
-                        service_status['last_unusual_alert'] = check_time
-                        logger.info('Live unusual-movement alert sent for %s market.', selected_country)
-                    else:
-                        logger.info('Live alert suppressed by quiet hours or email frequency for %s market.', selected_country)
-
-                total_symbols += len(stock_symbols)
-                total_alerts += len(alerts)
-
-            service_status['last_live_alert_check'] = check_time
-            logger.info('Live alert check completed: %d stock(s), %d unusual alert(s) across US, Canada, and India.', total_symbols, total_alerts)
-        except Exception as exc:
-            service_status['last_error'] = f'{type(exc).__name__}: {exc}'
-
-        time.sleep(300)
+    return run_live_alert_scheduler(
+        service_status, get_country_report_module, run_rule_alerts,
+        AlertPreferences, logger,
+    )
 
 
 def start_background_services():

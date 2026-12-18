@@ -10,7 +10,15 @@ from dashboard_countries import normalize_country
 import country_symbol_service as symbols
 
 from admin_routes import register_admin_routes
+from company_comparison_routes import register_company_comparison_routes
+from company_news_routes import register_company_news_routes
 from category_routes import register_category_routes
+from earnings_announcement_routes import register_earnings_announcement_routes
+from dividend_dates_routes import register_dividend_dates_routes
+from stock_split_routes import register_stock_split_routes
+from exchange_filings_routes import register_exchange_filing_routes
+from instrument_activity_routes import register_instrument_activity_routes
+from upcoming_events_routes import register_upcoming_events_routes
 from instrument_search_routes import register_instrument_search_routes
 from market_data_routes import register_market_data_routes
 from percentage_alert_routes import register_percentage_alert_routes
@@ -59,9 +67,17 @@ def create_dashboard_blueprint(service_status):
     register_market_status_routes(dashboard_bp, login_required, service_status)
     register_sector_heatmap_routes(dashboard_bp, login_required, service_status)
     register_market_data_routes(dashboard_bp, login_required, service_status)
+    register_company_comparison_routes(dashboard_bp, login_required, service_status)
+    register_earnings_announcement_routes(dashboard_bp, login_required, service_status)
+    register_dividend_dates_routes(dashboard_bp, login_required, service_status)
+    register_stock_split_routes(dashboard_bp, login_required, service_status)
+    register_exchange_filing_routes(dashboard_bp, login_required, service_status)
+    register_upcoming_events_routes(dashboard_bp, login_required, current_account, service_status)
     register_category_routes(dashboard_bp, login_required)
     register_watchlist_portfolio_routes(dashboard_bp, login_required, service_status)
+    register_instrument_activity_routes(dashboard_bp, login_required, current_account, service_status)
     register_instrument_search_routes(dashboard_bp, login_required, service_status)
+    register_company_news_routes(dashboard_bp, login_required, current_account)
     selected_country = lambda: service_status.get('selected_country')
     for register_alert_routes in (
         register_percentage_alert_routes, register_volume_alert_routes, register_breakout_alert_routes,

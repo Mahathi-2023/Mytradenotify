@@ -141,15 +141,15 @@ def regression_inventory_check() -> CheckResult:
     required_routes = (
         '/', '/api/status', '/api/country', '/api/stocks', '/api/bse-category-details',
         '/api/nse-category-details', '/api/stock-details', '/api/stock-history',
-        '/api/stock-company-info', '/api/index-history', '/api/market-overview', '/api/trigger/<action>', '/api/feedback',
+        '/api/stock-company-info', '/api/company-peer-comparison', '/api/earnings-announcement', '/api/dividend-dates', '/api/stock-splits', '/api/exchange-filings', '/api/upcoming-events', '/api/index-history', '/api/market-overview', '/api/trigger/<action>', '/api/feedback',
         '/api/us-exchange-category', '/api/canada-exchange-category', '/api/etfs',
-        '/api/watchlist-portfolio', '/api/watchlist', '/api/portfolio/transactions',
-        '/api/portfolio/transactions/<transaction_id>', '/api/percentage-alerts', '/api/volume-alerts', '/api/breakout-alerts', '/api/year-high-low-alerts', '/api/rsi-alerts', '/api/custom-price-alerts', '/api/alert-preferences', '/api/service-health', '/api/market-breadth', '/api/market-volatility', '/api/market-movers', '/api/market-active-volume', '/api/market-status', '/api/sector-heatmap',
+        '/api/watchlist-portfolio', '/api/watchlist', '/api/instrument-activity', '/api/instrument-activity/favorites', '/api/portfolio/transactions',
+        '/api/portfolio/transactions/<transaction_id>', '/api/portfolio/performance-attribution', '/api/portfolio/performance-chart', '/api/company-watchlist-news', '/api/percentage-alerts', '/api/volume-alerts', '/api/breakout-alerts', '/api/year-high-low-alerts', '/api/rsi-alerts', '/api/custom-price-alerts', '/api/alert-preferences', '/api/service-health', '/api/market-breadth', '/api/market-volatility', '/api/market-movers', '/api/market-active-volume', '/api/market-status', '/api/sector-heatmap',
     )
     required_ui_ids = (
-        'country', 'stockSymbol', 'etfSymbol', 'stockDetails', 'stockChartBox', 'marketOverview',
-        'companyInfoBox', 'portfolioPanel', 'watchlistTable', 'portfolioTable',
-        'transactionForm', 'transactionTable', 'alertsSection', 'percentageAlertForm',
+        'country', 'stockSymbol', 'etfSymbol', 'stockDetails', 'stockChartBox', 'marketOverview', 'themeToggleButton',
+        'companyInfoBox', 'etfFundInfo', 'companyCompareButton', 'companyPeerComparison', 'earningsAnnouncementButton', 'earningsAnnouncementInfo', 'dividendDatesButton', 'dividendDatesInfo', 'stockSplitsButton', 'stockSplitsInfo', 'exchangeFilingsButton', 'exchangeFilingsInfo', 'upcomingEventsPanel', 'upcomingEventsButton', 'upcomingEventsCalendar', 'instrumentActivityPanel', 'instrumentFavoriteButton', 'favoritePriceAlertButton', 'instrumentFavoritesSelect', 'recentInstrumentsSelect', 'instrumentActivityStatus', 'portfolioPanel', 'watchlistTable', 'portfolioTable',
+        'transactionForm', 'transactionTable', 'performanceAttributionStatus', 'performanceAttributionPanels', 'portfolioPerformancePeriod', 'portfolioPerformanceCountry', 'portfolioPerformanceBaseCurrency', 'portfolioPerformanceChart', 'portfolioPerformanceStatus', 'alertsSection', 'percentageAlertForm',
         'volumeAlertsSection', 'volumeAlertForm', 'volumeAlertTable',
         'breakoutAlertsSection', 'breakoutAlertForm', 'breakoutAlertTable',
         'yearWeekAlertsSection', 'yearWeekAlertForm', 'yearWeekAlertTable',
@@ -157,10 +157,11 @@ def regression_inventory_check() -> CheckResult:
         'customPriceAlertsSection', 'customPriceAlertForm', 'customPriceAlertTable',
         'chartRange', 'chartType', 'chartSma20', 'chartSma50', 'chartSma200',
         'chartVolume', 'chartVwap', 'chartBollinger', 'chartRsi', 'stockRsiBox', 'chartCountryIndex',
-        'serviceHealthSection', 'serviceHealthSummary', 'marketBreadth', 'marketVolatility', 'marketMovers', 'marketActiveVolume', 'marketStatus', 'sectorHeatmap',
+        'serviceHealthSection', 'serviceHealthSummary', 'serviceHealthRetries', 'dailyDigestEnabled', 'dailyDigestTime', 'watchlistAlertsEnabled', 'watchlistAlertThreshold', 'weeklySummaryEnabled', 'monthlySummaryEnabled', 'companyWatchlistNewsPanel', 'companyNewsCountry', 'companyNewsSymbol', 'companyNewsSector', 'companyWatchlistNewsStatus', 'companyWatchlistNewsFeed', 'marketBreadth', 'marketVolatility', 'marketMovers', 'marketActiveVolume', 'marketStatus', 'sectorHeatmap',
     )
     required_javascript = (
         'function clearEtfSelection()', 'function isEtfSelection()',
+        'function initDashboardPreferences()', 'function saveDashboardPreferences()',
         'function addSelectedToWatchlist()', 'function savePortfolioTransaction(event)',
         'function togglePortfolioPanel(button)', 'function loadWatchlistPortfolio(country)',
         'function savePercentageAlert(event)', 'function loadPercentageAlerts(country)',
@@ -169,7 +170,21 @@ def regression_inventory_check() -> CheckResult:
         'function saveYearWeekAlert(event)', 'function loadYearWeekAlerts(country)',
         'function saveRsiAlert(event)', 'function loadRsiAlerts(country)',
         'function saveCustomPriceAlert(event)', 'function loadCustomPriceAlerts(country)',
+        'function loadPortfolioPerformanceChart()',
+        'function loadCompanyWatchlistNews()',
         'function renderStockChart(points)',
+        'function loadCompanyPeerComparison()',
+        'function loadEarningsAnnouncement()',
+        'function loadDividendDates()',
+        'function loadStockSplits()',
+        'function loadExchangeFilings()',
+        'function loadUpcomingEventsCalendar()',
+        'function renderUpcomingEventsCalendar(data)',
+        'function loadInstrumentActivity(country)',
+        'function toggleSelectedInstrumentFavorite()',
+        'function openFavoritePriceAlert()',
+        'function openInstrumentActivityItem(select)',
+        'function recordInstrumentView(country, type, symbol, name)',
         'function calculateSimpleMovingAverage(points, period)',
         'function appendMovingAverageOverlays(',
         'function calculateVwap(points)',
@@ -179,6 +194,9 @@ def regression_inventory_check() -> CheckResult:
         'function renderRsiPanel(points)',
         'function appendCountryIndexComparison(',
         'function loadServiceHealth()',
+        'function renderRetryStatus(jobs)',
+        'function applyDashboardTheme(theme',
+        'function saveEmailPreferences(event)',
         'function loadMarketBreadth(country)',
         'function loadMarketVolatility(country)',
         'function loadMarketMovers(country)',
@@ -203,7 +221,7 @@ def regression_inventory_check() -> CheckResult:
 
         combined_route_source = dashboard_source + '\n' + split_route_source + '\n' + route_source + '\n' + volume_route_source + '\n' + breakout_route_source + '\n' + year_week_route_source + '\n' + rsi_route_source + '\n' + custom_price_route_source + '\n' + '\n'.join(
             (ROOT_DIR / name).read_text(encoding='utf-8')
-            for name in ('watchlist_portfolio_routes.py','instrument_search_routes.py','market_data_routes.py','category_routes.py','admin_routes.py','alert_preferences_routes.py','service_health_routes.py','market_breadth_routes.py','market_volatility_routes.py','market_movers_routes.py','market_volume_routes.py','market_status_routes.py','sector_heatmap_routes.py')
+            for name in ('watchlist_portfolio_routes.py','instrument_activity_routes.py','instrument_search_routes.py','market_data_routes.py','company_comparison_routes.py','company_news_routes.py','earnings_announcement_routes.py','dividend_dates_routes.py','stock_split_routes.py','exchange_filings_routes.py','upcoming_events_routes.py','category_routes.py','admin_routes.py','alert_preferences_routes.py','service_health_routes.py','market_breadth_routes.py','market_volatility_routes.py','market_movers_routes.py','market_volume_routes.py','market_status_routes.py','sector_heatmap_routes.py')
         )
         combined_javascript_source = dashboard_javascript_source + '\n' + static_alert_source
 
@@ -253,10 +271,15 @@ def smoke_route_check() -> CheckResult:
             if response.status_code != 200:
                 return CheckResult('Authentication and route smoke', False, f'{route} returned HTTP {response.status_code}.')
 
-        for route in ('/', '/api/status', '/api/stocks?country=US', '/api/etfs?country=US'):
+        protected_get_routes = ('/', '/api/status', '/api/stocks?country=US', '/api/etfs?country=US', '/api/company-peer-comparison?symbol=AAPL&country=US', '/api/earnings-announcement?symbol=AAPL&country=US', '/api/dividend-dates?symbol=AAPL&country=US', '/api/stock-splits?symbol=AAPL&country=US', '/api/exchange-filings?symbol=AAPL&country=US', '/api/upcoming-events?country=US', '/api/instrument-activity?country=US')
+        for route in protected_get_routes:
             response = client.get(route)
             if response.status_code not in (302, 303):
                 return CheckResult('Authentication and route smoke', False, f'Protected {route} should redirect unauthenticated users, got HTTP {response.status_code}.')
+
+        response = client.post('/api/instrument-activity/favorites', json={})
+        if response.status_code not in (302, 303):
+            return CheckResult('Authentication and route smoke', False, f'Protected /api/instrument-activity/favorites should redirect unauthenticated users, got HTTP {response.status_code}.')
 
         return CheckResult('Authentication and route smoke', True, 'Login/register/forgot routes and protected-route redirects passed.')
     except Exception as exc:
@@ -289,9 +312,60 @@ def module_size_check() -> CheckResult:
     return CheckResult('Module size', True, 'Python and static JavaScript modules remain within the 1,000-line limit.')
 
 
+def responsive_layout_check() -> CheckResult:
+    """Keep responsive breakpoints and mobile overflow handling in the dashboard contract."""
+    try:
+        template = (ROOT_DIR / 'MSH100005.py').read_text(encoding='utf-8')
+        stylesheet = (ROOT_DIR / 'static' / 'dashboard.css').read_text(encoding='utf-8')
+        required = (
+            'name="viewport"', '@media (max-width: 768px)', '@media (max-width: 420px)',
+            'main { box-sizing:border-box; width:100%',
+            '.header-bar { align-items:stretch; flex-direction:column',
+            '.portfolio-table-wrap { max-width:100%; overflow-x:auto',
+            '.header-buttons button { box-sizing:border-box; min-width:0; min-height:44px',
+        )
+        missing = [contract for contract in required if contract not in template + stylesheet]
+        if missing:
+            return CheckResult('Responsive dashboard layout', False, 'Missing mobile contracts: ' + ', '.join(missing))
+        if stylesheet.count('{') != stylesheet.count('}'):
+            return CheckResult('Responsive dashboard layout', False, 'Dashboard stylesheet has unbalanced CSS blocks.')
+        return CheckResult('Responsive dashboard layout', True, 'Phone and small-screen breakpoints, touch targets, and contained horizontal table scrolling are present.')
+    except Exception as exc:
+        return CheckResult('Responsive dashboard layout', False, f'{type(exc).__name__}: {exc}')
+
+
+def theme_support_check() -> CheckResult:
+    """Verify theme toggle, early preference restore, and dark styles for dashboard surfaces."""
+    try:
+        template = (ROOT_DIR / 'MSH100005.py').read_text(encoding='utf-8')
+        stylesheet = (ROOT_DIR / 'static' / 'dashboard.css').read_text(encoding='utf-8')
+        script = (ROOT_DIR / 'static' / 'theme.js').read_text(encoding='utf-8')
+        required = (
+            'id="themeToggleButton"',
+            '<script src="/static/theme.js"></script>\n  <link rel="stylesheet"',
+            'data-theme="dark"', 'mytradenotify-theme', 'aria-pressed',
+            '.portfolio-panel', '.stock-chart', '.market-index-card',
+            '.portfolio-table th', 'input:not([type="checkbox"])',
+        )
+        combined = template + '\n' + stylesheet + '\n' + script
+        missing = [contract for contract in required if contract not in combined]
+        if missing:
+            return CheckResult('Dashboard theme support', False, 'Missing theme contracts: ' + ', '.join(missing))
+        return CheckResult('Dashboard theme support', True, 'Light/dark toggle, saved preference, accessible state, and core dashboard surface styles are present.')
+    except Exception as exc:
+        return CheckResult('Dashboard theme support', False, f'{type(exc).__name__}: {exc}')
+
+
 def full_feature_regression_check() -> CheckResult:
     """Enforce the complete dashboard feature inventory after modular refactors."""
     try:
+        scheduler_service = ROOT_DIR / 'live_alert_scheduler_service.py'
+        if not scheduler_service.exists():
+            return CheckResult('Live alert scheduler regression', False, 'Dedicated live alert scheduler service is missing.')
+        scheduler_source = scheduler_service.read_text(encoding='utf-8')
+        if 'def run_live_alert_cycle(' not in scheduler_source or 'def run_live_alert_scheduler(' not in scheduler_source:
+            return CheckResult('Live alert scheduler regression', False, 'Live alert cycle and background scheduler entry points are required.')
+
         from flask import Flask
         from MSH100004 import login_bp
         from MSH100008 import create_dashboard_blueprint
@@ -309,11 +383,11 @@ def full_feature_regression_check() -> CheckResult:
         expected_routes = (
             '/', '/api/status', '/api/country', '/api/stocks',
             '/api/bse-category-details', '/api/nse-category-details',
-            '/api/stock-details', '/api/stock-history', '/api/stock-company-info',
+            '/api/stock-details', '/api/stock-history', '/api/stock-company-info', '/api/company-peer-comparison', '/api/earnings-announcement', '/api/dividend-dates', '/api/stock-splits', '/api/exchange-filings', '/api/upcoming-events',
             '/api/index-history', '/api/market-overview', '/api/trigger/<action>', '/api/feedback', '/api/us-exchange-category',
             '/api/canada-exchange-category', '/api/etfs',
-            '/api/watchlist-portfolio', '/api/watchlist',
-            '/api/portfolio/transactions', '/api/portfolio/transactions/<transaction_id>',
+            '/api/watchlist-portfolio', '/api/watchlist', '/api/instrument-activity', '/api/instrument-activity/favorites',
+            '/api/portfolio/transactions', '/api/portfolio/transactions/<transaction_id>', '/api/portfolio/performance-attribution', '/api/portfolio/performance-chart', '/api/company-watchlist-news',
             '/api/instrument-search', '/api/percentage-alerts', '/api/volume-alerts', '/api/breakout-alerts', '/api/year-high-low-alerts', '/api/rsi-alerts', '/api/custom-price-alerts', '/api/alert-preferences', '/api/service-health', '/api/market-breadth', '/api/market-volatility', '/api/market-movers', '/api/market-active-volume', '/api/market-status', '/api/sector-heatmap',
         )
         registered = {rule.rule for rule in app.url_map.iter_rules()}
@@ -322,9 +396,13 @@ def full_feature_regression_check() -> CheckResult:
             return CheckResult('Full feature route regression', False, 'Missing routes: ' + ', '.join(missing_routes))
 
         static_dir = ROOT_DIR / 'static'
+        required_stylesheets = ('dashboard.css', 'login.css')
+        missing_stylesheets = [name for name in required_stylesheets if not (static_dir / name).exists()]
+        if missing_stylesheets:
+            return CheckResult('Full browser feature regression', False, 'Missing static stylesheets: ' + ', '.join(missing_stylesheets))
         required_static = (
-            'dashboard-core.js', 'market-stock.js', 'stock-chart.js',
-            'portfolio.js', 'instrument-search.js', 'percentage_alerts.js', 'volume_alerts.js', 'breakout_alerts.js', 'year_high_low_alerts.js', 'rsi_alerts.js', 'custom_price_alerts.js',
+            'dashboard-core.js', 'dashboard-preferences.js', 'market-stock.js', 'stock-chart.js',
+            'theme.js', 'portfolio.js', 'instrument-search.js', 'instrument-activity.js', 'upcoming-events.js', 'service_health.js', 'percentage_alerts.js', 'volume_alerts.js', 'breakout_alerts.js', 'year_high_low_alerts.js', 'rsi_alerts.js', 'custom_price_alerts.js',
         )
         missing_static = [name for name in required_static if not (static_dir / name).exists()]
         if missing_static:
@@ -332,8 +410,8 @@ def full_feature_regression_check() -> CheckResult:
 
         dashboard_js = '\n'.join((static_dir / name).read_text(encoding='utf-8') for name in required_static)
         required_handlers = (
-            'refreshStatus', 'loadMarketOverview', 'setCountry', 'loadStocks', 'loadEtfs',
-            'onPrimaryStockChange', 'onEtfChange', 'onBseCategoryChange',
+            'refreshStatus', 'initDashboardPreferences', 'saveDashboardPreferences', 'loadMarketOverview', 'setCountry', 'loadStocks', 'loadEtfs',
+            'onPrimaryStockChange', 'onEtfChange', 'onBseCategoryChange', 'loadCompanyPeerComparison', 'loadEarningsAnnouncement', 'loadDividendDates', 'loadStockSplits', 'loadExchangeFilings', 'loadUpcomingEventsCalendar', 'renderUpcomingEventsCalendar',
             'onNseCategoryChange', 'onUsExchangeCategoryChange',
             'onCanadaExchangeCategoryChange', 'getSelectedSymbol', 'showStockChart', 'loadCompanyInfo',
             'scheduleInstrumentSearch', 'selectInstrument', 'togglePortfolioPanel',
@@ -344,6 +422,8 @@ def full_feature_regression_check() -> CheckResult:
             'toggleYearWeekAlertForm', 'saveYearWeekAlert', 'loadYearWeekAlerts', 'removeYearWeekAlert',
             'toggleRsiAlertForm', 'saveRsiAlert', 'loadRsiAlerts', 'removeRsiAlert',
             'toggleCustomPriceAlertForm', 'saveCustomPriceAlert', 'loadCustomPriceAlerts', 'removeCustomPriceAlert',
+            'renderRetryStatus', 'applyDashboardTheme',
+            'loadInstrumentActivity', 'toggleSelectedInstrumentFavorite', 'openFavoritePriceAlert', 'openInstrumentActivityItem', 'recordInstrumentView',
         )
         missing_handlers = [name for name in required_handlers if name not in dashboard_js]
         if missing_handlers:
@@ -363,7 +443,7 @@ def full_feature_regression_check() -> CheckResult:
         return CheckResult(
             'Full feature regression',
             True,
-            'Verified 20 route contracts, US/IN/CA browser flows, search, watchlist, portfolio, alerts, status, chart, company-info, and stale ETF-response protection.',
+            f'Verified {len(expected_routes)} route contracts, US/IN/CA browser flows, search, favorites, recent instruments, watchlist, portfolio, alerts, status, chart, corporate events, and stale-response protections.',
         )
     except Exception as exc:
         return CheckResult('Full feature regression', False, f'{type(exc).__name__}: {exc}')
@@ -390,6 +470,12 @@ def chart_browser_runtime_check() -> CheckResult:
             failures.append('Stock chart loaded status is not set after successful rendering.')
         if 'polyline' not in stock_chart or 'innerHTML' not in stock_chart:
             failures.append('Stock chart SVG rendering output is missing.')
+        if 'function bindChartHover(svg)' not in stock_chart or "pointermove', showChartHover" not in stock_chart:
+            failures.append('Interactive chart hover handling is missing.')
+        if 'chartPointIndexFromPointer(' not in stock_chart or 'chartHoverCrosshair' not in stock_chart:
+            failures.append('Chart hover crosshair and point selection are missing.')
+        if "value('o')" not in stock_chart or "value('h')" not in stock_chart or "value('l')" not in stock_chart or "value('c')" not in stock_chart or 'point.v' not in stock_chart:
+            failures.append('Chart hover OHLCV details are incomplete.')
 
         if "document.getElementById('stockSymbol')?.value" not in stock_chart:
             failures.append('Chart stale-response guard does not validate the stock dropdown.')
@@ -653,6 +739,8 @@ def default_pre_live_checks() -> list[Callable[[], CheckResult]]:
         country_registry_check,
         stock_etf_helper_check,
         module_size_check,
+        responsive_layout_check,
+        theme_support_check,
         chart_browser_runtime_check,
         country_dropdown_runtime_check,
         market_panel_fallback_check,

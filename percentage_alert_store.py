@@ -6,8 +6,10 @@ from pathlib import Path
 
 
 ROOT_DIR = Path(__file__).resolve().parent
-DATA_FILE = ROOT_DIR / 'MSH100009_watchlist_portfolio.json'
-DATA_LOCK = threading.Lock()
+LEGACY_DATA_FILE = ROOT_DIR / 'MSH100009_watchlist_portfolio.json'
+DATA_FILE = ROOT_DIR / 'MSH100009_percentage_alerts.json'
+DEFAULT_DATA_FILE = DATA_FILE
+DATA_LOCK = threading.RLock()
 VALID_COUNTRIES = {'US', 'IN', 'CA'}
 VALID_DIRECTIONS = {'gain', 'loss', 'both'}
 
@@ -35,13 +37,31 @@ def _empty_state():
 
 
 def _load_all():
-    if not DATA_FILE.exists():
-        return {}
-    try:
-        data = json.loads(DATA_FILE.read_text(encoding='utf-8'))
-        return data if isinstance(data, dict) else {}
-    except Exception:
-        return {}
+    with DATA_LOCK:
+        if DATA_FILE.exists():
+            try:
+                data = json.loads(DATA_FILE.read_text(encoding='utf-8'))
+                return data if isinstance(data, dict) else {}
+            except Exception:
+                return {}
+
+        # Keep tests and custom deployments isolated when they override DATA_FILE.
+        if DATA_FILE != DEFAULT_DATA_FILE or not LEGACY_DATA_FILE.exists():
+            return {}
+        try:
+            legacy = json.loads(LEGACY_DATA_FILE.read_text(encoding='utf-8'))
+        except Exception:
+            return {}
+        migrated = {}
+        if isinstance(legacy, dict):
+            for account, state in legacy.items():
+                if not isinstance(state, dict):
+                    continue
+                alerts = {key: state[key] for key in ('percentage_alerts', 'volume_alerts') if isinstance(state.get(key), list)}
+                if alerts:
+                    migrated[account] = alerts
+        _save_all(migrated)
+        return migrated
 
 
 def _save_all(data):

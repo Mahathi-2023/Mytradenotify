@@ -71,6 +71,13 @@ def send_alert_email(summary=None, receiver_email='umamaheshwar.chevuru@gmail.co
         server.starttls()
         server.login(sender_email, sender_password)
         server.sendmail(sender_email, recipients, msg.as_string())
+        try:
+            from alert_history_store import record_delivery
+            content = html if html else summary
+            for recipient in recipients:
+                record_delivery(recipient, subject, content)
+        except Exception as exc:
+            debug_log(f'Could not save alert history: {type(exc).__name__}: {exc}')
         debug_log(f"Alert email sent successfully to {recipients}")
         return True
     finally:

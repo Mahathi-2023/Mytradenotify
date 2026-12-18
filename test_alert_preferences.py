@@ -124,6 +124,30 @@ class AlertPreferencesTests(unittest.TestCase):
         self.assertTrue(success, message)
         self.assertFalse(preferences.once_per_alert_per_day_enabled(account))
 
+    def test_watchlist_alerts_are_opt_in_and_threshold_is_validated(self):
+        account = {'email': 'watchlist@example.com'}
+        self.assertFalse(preferences.get_alert_preferences(account)['watchlist_alerts_enabled'])
+        saved, message = preferences.save_alert_preferences(account, {
+            'enabled': True, 'timezone': 'UTC', 'quiet_start': '22:00', 'quiet_end': '07:00',
+            'frequency': 'instant', 'watchlist_alerts_enabled': True,
+            'watchlist_alert_threshold': 3.5,
+        })
+        self.assertTrue(saved, message)
+        result = preferences.get_alert_preferences(account)
+        self.assertTrue(result['watchlist_alerts_enabled'])
+        self.assertEqual(result['watchlist_alert_threshold'], 3.5)
+        self.assertFalse(preferences.save_alert_preferences(account, {
+            'timezone': 'UTC', 'watchlist_alert_threshold': 0,
+        })[0])
+        from pathlib import Path
+        root = Path(__file__).resolve().parent
+        template = (root / 'MSH100005.py').read_text(encoding='utf-8')
+        script = (root / 'static' / 'portfolio.js').read_text(encoding='utf-8')
+        self.assertIn('id="watchlistAlertsEnabled"', template)
+        self.assertIn('id="watchlistAlertThreshold"', template)
+        self.assertIn('watchlist_alerts_enabled:', script)
+        self.assertIn('watchlist_alert_threshold:', script)
+
 
 if __name__ == '__main__':
     unittest.main()

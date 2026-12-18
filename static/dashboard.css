@@ -70,8 +70,27 @@ body { margin:0; background:#f4f7fb; color:#172033; font-family:Arial,sans-serif
     .header-actions { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
     .header-buttons { display:flex; align-items:center; gap:8px; }
     .country-row { display:flex; align-items:center; gap:8px; }
+.dashboard-service-meta { margin-top:6px; font-size:14px; color:#334155; }
+.dashboard-strong-label { font-weight:700; }
+.country-select { padding:8px; border-radius:6px; }
+.feedback-title { font-weight:700; margin-bottom:8px; }
+.market-section-spacing { margin:10px 0; }
+.service-health-section { margin-top:16px; }
+.service-health-section summary { cursor:pointer; }
+.service-health-summary { margin:8px 0; }
+.service-health-errors { font-size:13px; }
     .stock-row { display:flex; align-items:center; justify-content:flex-start; gap:8px; margin:10px 0 8px; flex-wrap:wrap; }
     .stock-row select { padding:8px; border-radius:6px; width:180px; min-width:140px; max-width:100%; }
+    .instrument-activity-panel { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:6px 0 12px; padding:9px 10px; background:#fff; border:1px solid #d8e1ef; border-radius:8px; }
+    .instrument-activity-panel label { font-size:12px; font-weight:bold; }
+    .instrument-activity-panel select { min-width:170px; max-width:100%; padding:7px 8px; border:1px solid #cbd5e1; border-radius:6px; }
+    .instrument-favorite-button { background:#475569; padding:8px 10px; font-size:13px; min-height:40px; }
+    .instrument-activity-status { color:#64748b; font-size:12px; }
+    .instrument-activity-panel { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:6px 0 12px; padding:9px 10px; background:#fff; border:1px solid #d8e1ef; border-radius:8px; }
+    .instrument-activity-panel label { font-size:12px; font-weight:bold; }
+    .instrument-activity-panel select { min-width:170px; max-width:100%; padding:7px 8px; border:1px solid #cbd5e1; border-radius:6px; }
+    .instrument-favorite-button { background:#475569; padding:8px 10px; font-size:13px; min-height:40px; }
+    .instrument-activity-status { color:#64748b; font-size:12px; }
     .bse-row { display:flex; align-items:center; gap:8px; }
     .bse-row.hidden { display:none; }
     .stock-timing { margin-left:8px; grid-template-columns:1fr; }
@@ -147,6 +166,10 @@ body { margin:0; background:#f4f7fb; color:#172033; font-family:Arial,sans-serif
       font-size:14px;
     }
     .company-info.hidden { display:none; }
+    .company-compare-button { background:#2563eb; margin-top:10px; padding:8px 12px; font-size:13px; }
+    .upcoming-events-button { background:#2563eb; margin:10px 0; padding:8px 12px; font-size:13px; }
+    .upcoming-events-day { border-top:1px solid #e5e7eb; padding:6px 0; }
+    .upcoming-events-day ul { margin:4px 0; padding-left:22px; }
     .company-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:8px 14px; margin-top:8px; }
     .company-item { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .company-summary { grid-column:1 / -1; line-height:1.45; white-space:normal; }
@@ -250,6 +273,17 @@ body { margin:0; background:#f4f7fb; color:#172033; font-family:Arial,sans-serif
     .portfolio-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; align-items:end; margin:8px 0 12px; }
     .portfolio-form label { display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:bold; }
     .portfolio-form input,.portfolio-form select { box-sizing:border-box; width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:6px; }
+    .portfolio-performance-chart { margin-top:18px; padding:12px; border:1px solid var(--dashboard-border,#cbd5e1); border-radius:8px; }
+    .portfolio-performance-svg-wrap { width:100%; height:320px; overflow:hidden; }
+    .portfolio-performance-svg-wrap svg { width:100%; height:100%; }
+    .portfolio-performance-legend { display:flex; gap:16px; flex-wrap:wrap; font-size:12px; margin:8px 0; }
+    .portfolio-performance-legend span:first-child { color:#2563eb; }
+    .portfolio-performance-legend span:last-child { color:#f97316; }
+    .company-news-item { padding:10px 0; border-bottom:1px solid var(--dashboard-border,#cbd5e1); }
+    .company-news-item a { font-weight:600; color:var(--dashboard-link,#2563eb); text-decoration:none; }
+    .company-news-item a:hover { text-decoration:underline; }
+    .company-news-item p { margin:6px 0 0; font-size:13px; }
+    .company-news-meta { color:#64748b; font-size:11px; margin-bottom:4px; }
     .portfolio-save { background:#16836b; }
     .portfolio-remove { background:#dc2626; padding:6px 8px; font-size:12px; }
     .portfolio-section.hidden { display:none; }
@@ -266,6 +300,7 @@ body { margin:0; background:#f4f7fb; color:#172033; font-family:Arial,sans-serif
     .portfolio-search-box label { display:block; font-size:12px; font-weight:bold; margin-bottom:6px; }
     .portfolio-search-box input { box-sizing:border-box; width:100%; padding:9px 10px; border:1px solid #cbd5e1; border-radius:6px; }
     .portfolio-search-results { display:flex; flex-direction:column; gap:6px; max-height:220px; overflow:auto; margin-top:8px; }
+    .portfolio-search-empty { padding:8px; color:#64748b; }
     .portfolio-search-result { display:flex; align-items:center; justify-content:space-between; gap:8px; background:white; border:1px solid #e2e8f0; border-radius:6px; padding:7px 8px; }
     .portfolio-search-result-main { min-width:0; }
     .portfolio-search-result-name { font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -284,3 +319,155 @@ body { margin:0; background:#f4f7fb; color:#172033; font-family:Arial,sans-serif
     .market-breadth-bar { display:flex; height:10px; margin:8px 0; border-radius:5px; overflow:hidden; background:#e2e8f0; }
     .market-breadth-bar span { display:block; height:100%; }
     .market-breadth-counts { display:flex; justify-content:space-between; gap:12px; font-size:13px; font-weight:bold; }
+
+    .theme-toggle { background:#e2e8f0; color:#1e293b; padding:8px 12px; font-size:13px; }
+    .theme-toggle:hover { background:#cbd5e1; }
+
+    :root[data-theme="dark"] { color-scheme:dark; }
+    :root[data-theme="dark"] body { background:#0b1220; color:#e2e8f0; }
+    :root[data-theme="dark"] .card,
+    :root[data-theme="dark"] .stock-details,
+    :root[data-theme="dark"] .stock-chart,
+    :root[data-theme="dark"] .company-info,
+    :root[data-theme="dark"] .feedback-box,
+    :root[data-theme="dark"] .portfolio-panel,
+    :root[data-theme="dark"] .portfolio-search-result,
+    :root[data-theme="dark"] .market-index-card,
+    :root[data-theme="dark"] .market-status-card { background:#111827 !important; color:#e2e8f0; border-color:#334155 !important; }
+    :root[data-theme="dark"] .company-section,
+    :root[data-theme="dark"] .portfolio-summary-card,
+    :root[data-theme="dark"] .portfolio-empty,
+    :root[data-theme="dark"] .portfolio-search-box,
+    :root[data-theme="dark"] .portfolio-table th,
+    :root[data-theme="dark"] .stock-details th,
+    :root[data-theme="dark"] #stockRsiSvg,
+    :root[data-theme="dark"] .market-breadth-bar { background:#1e293b !important; color:#e2e8f0; border-color:#334155; }
+    :root[data-theme="dark"] .portfolio-tab { background:#334155; color:#e2e8f0; }
+    :root[data-theme="dark"] .portfolio-tab.active { background:#2563eb; color:#fff; }
+    :root[data-theme="dark"] .theme-toggle { background:#334155; color:#f8fafc; }
+    :root[data-theme="dark"] .theme-toggle:hover { background:#475569; }
+    :root[data-theme="dark"] .label,
+    :root[data-theme="dark"] .company-note,
+    :root[data-theme="dark"] .feedback-meta,
+    :root[data-theme="dark"] .portfolio-status,
+    :root[data-theme="dark"] .portfolio-search-result-symbol,
+    :root[data-theme="dark"] .market-overview-loading,
+    :root[data-theme="dark"] .market-index-name,
+    :root[data-theme="dark"] #stockChartStatus { color:#a8b3c5 !important; }
+    :root[data-theme="dark"] .company-section-title { color:#bfdbfe; }
+    :root[data-theme="dark"] .stock-change-positive,
+    :root[data-theme="dark"] .market-index-change-positive,
+    :root[data-theme="dark"] .portfolio-positive,
+    :root[data-theme="dark"] .running { color:#4ade80 !important; }
+    :root[data-theme="dark"] .stock-change-negative,
+    :root[data-theme="dark"] .market-index-change-negative,
+    :root[data-theme="dark"] .portfolio-negative { color:#f87171 !important; }
+    :root[data-theme="dark"] .stock-change-neutral { color:#a8b3c5 !important; }
+    :root[data-theme="dark"] .portfolio-table th,
+    :root[data-theme="dark"] .portfolio-table td,
+    :root[data-theme="dark"] .stock-details th,
+    :root[data-theme="dark"] .stock-details td,
+    :root[data-theme="dark"] #serviceHealthSection table th,
+    :root[data-theme="dark"] #serviceHealthSection table td { border-color:#334155 !important; }
+    :root[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+    :root[data-theme="dark"] select,
+    :root[data-theme="dark"] textarea { background:#0f172a !important; color:#e2e8f0 !important; border-color:#475569 !important; }
+    :root[data-theme="dark"] ::placeholder { color:#94a3b8; opacity:1; }
+    :root[data-theme="dark"] .portfolio-search-result-name,
+    :root[data-theme="dark"] .company-summary,
+    :root[data-theme="dark"] .company-item,
+    :root[data-theme="dark"] .value,
+    :root[data-theme="dark"] .account-name,
+    :root[data-theme="dark"] #serviceHealthSection,
+    :root[data-theme="dark"] details { color:#e2e8f0; }
+    :root[data-theme="dark"] .portfolio-table,
+    :root[data-theme="dark"] .stock-details table { background:#111827; color:#e2e8f0; }
+    :root[data-theme="dark"] [style*="background:#f8fafc"],
+    :root[data-theme="dark"] [style*="background:#eff6ff"] { background:#1e293b !important; color:#e2e8f0 !important; }
+    :root[data-theme="dark"] [style*="background:#fff"] { background:#111827 !important; }
+    :root[data-theme="dark"] [style*="color:#64748b"],
+    :root[data-theme="dark"] [style*="color:#475569"],
+    :root[data-theme="dark"] [style*="color:#334155"] { color:#a8b3c5 !important; }
+    :root[data-theme="dark"] [style*="color:#b45309"],
+    :root[data-theme="dark"] [style*="color:#a16207"] { color:#fbbf24 !important; }
+    :root[data-theme="dark"] [style*="color:#166534"],
+    :root[data-theme="dark"] [style*="color:#15803d"],
+    :root[data-theme="dark"] [style*="color:#16836b"] { color:#4ade80 !important; }
+    :root[data-theme="dark"] [style*="color:#b91c1c"],
+    :root[data-theme="dark"] [style*="color:#dc2626"] { color:#f87171 !important; }
+    :root[data-theme="dark"] .confidence-high { background:#14532d; color:#bbf7d0; border-color:#166534; }
+    :root[data-theme="dark"] .confidence-medium { background:#713f12; color:#fef08a; border-color:#854d0e; }
+    :root[data-theme="dark"] .confidence-low { background:#7f1d1d; color:#fecaca; border-color:#991b1b; }
+    :root[data-theme="dark"] .chart-hover-tooltip { background:#020617; color:#f8fafc; }
+    :root[data-theme="dark"] .service-meta { color:#a8b3c5 !important; }
+    :root[data-theme="dark"] .instrument-activity-panel { background:#111827; border-color:#334155; color:#e2e8f0; }
+    :root[data-theme="dark"] .instrument-activity-status { color:#a8b3c5; }
+
+    @media (max-width: 768px) {
+      *, *::before, *::after { box-sizing:border-box; }
+      main { box-sizing:border-box; width:100%; max-width:none; margin:0 auto; padding:14px; }
+      h1 { font-size:24px; line-height:1.2; margin:12px 0 18px; }
+      .header-bar { align-items:stretch; flex-direction:column; gap:14px; margin-bottom:14px; }
+      .account-name { font-size:16px; }
+      .header-actions { align-items:stretch; }
+      .country-row { flex-wrap:wrap; }
+      .country-row select { flex:1 1 170px; min-width:0; }
+      .header-buttons { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+      .header-buttons button { box-sizing:border-box; min-width:0; min-height:44px; padding:9px 10px; font-size:13px; }
+      .power-button { width:44px; height:44px; line-height:44px; }
+      .actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:14px 0; }
+      .actions button { min-width:0; min-height:44px; padding:9px 8px; font-size:13px; }
+      .actions button::before, .actions button::after { display:none; }
+      .stock-row { gap:7px; margin:10px 0; }
+      .stock-row > select { flex:1 1 135px; width:auto; min-width:0; }
+      .stock-row .bse-row { flex:1 1 100%; min-width:0; }
+      .stock-row .bse-row select { flex:1 1 0; min-width:0; }
+      .instrument-activity-panel { align-items:stretch; }
+      .instrument-activity-panel label { flex:1 1 100%; }
+      .instrument-activity-panel select { width:100%; min-width:0; }
+      .instrument-favorite-button { min-height:44px; }
+      .stock-timing { margin-left:0; }
+      .stock-timing .card { box-sizing:border-box; width:100%; min-width:0; flex-wrap:wrap; }
+      .stock-details, .stock-chart, .company-info { box-sizing:border-box; width:100%; max-width:none; padding:10px; }
+      .stock-details { overflow-x:auto; }
+      .stock-details table { min-width:520px; }
+      .stock-chart-header { align-items:flex-start; }
+      .stock-chart-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); width:100%; gap:8px; }
+      .stock-chart-controls > * { min-width:0; }
+      .stock-chart-controls select { box-sizing:border-box; max-width:100%; }
+      .stock-chart-plot { min-width:0; overflow:hidden; }
+      #stockChartSvg { width:100%; height:220px; }
+      #stockRsiSvg { height:150px; }
+      .chart-hover-tooltip { max-width:calc(100vw - 40px); white-space:normal; }
+      .company-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); }
+      .feedback-box { box-sizing:border-box; width:100%; padding:10px; }
+      .portfolio-panel { box-sizing:border-box; padding:9px; }
+      .portfolio-tabs { flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; padding-bottom:5px; }
+      .portfolio-tab { flex:0 0 auto; min-height:42px; white-space:nowrap; }
+      .portfolio-content, .portfolio-section { min-width:0; }
+      .portfolio-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .portfolio-summary-card { min-width:0; overflow-wrap:anywhere; }
+      .portfolio-table-wrap { max-width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+      .portfolio-table { width:max-content; min-width:100%; }
+      .portfolio-table th, .portfolio-table td { padding:7px 8px; }
+      .portfolio-form { grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); }
+      .portfolio-search-grid { grid-template-columns:minmax(0,1fr); }
+      .portfolio-search-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .portfolio-search-filters label, .portfolio-search-filters select { min-width:0; }
+      #serviceHealthSection { max-width:100%; overflow-x:auto; }
+      #serviceHealthSection table { min-width:560px; }
+      button, input, select, textarea { max-width:100%; }
+    }
+
+    @media (max-width: 420px) {
+      main { padding:10px; }
+      h1 { font-size:21px; }
+      .market-overview { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+      .market-index-card { min-width:0; padding:9px; overflow-wrap:anywhere; }
+      .market-index-price { font-size:16px; }
+      .market-breadth-counts { gap:6px; font-size:11px; }
+      .portfolio-summary { gap:6px; }
+      .portfolio-summary-card { padding:8px; font-size:12px; }
+      .portfolio-search-filters { grid-template-columns:minmax(0,1fr); }
+      .stock-chart-controls { grid-template-columns:minmax(0,1fr); }
+    }

@@ -6,23 +6,24 @@ DASHBOARD_TEMPLATE = r'''
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Trade Notify</title>
+  <script src="/static/theme.js"></script>
   <link rel="stylesheet" href="/static/dashboard.css">
 </head>
 <body>
-  <main>
+  <main data-account-preference-key="{{ account_preferences_key|default('default') }}">
     <h1>My Trade Notify Production Dashboard</h1>
     <div class="header-bar">
       <div>
         <div class="account-name">{{ account_name }}</div>
-        <div style="margin-top:6px;font-size:14px;color:#334155">
+        <div class="service-meta dashboard-service-meta">
           <div><strong>Service:</strong> <span id="serviceStatus">Loading...</span></div>
           <div><strong>Started At:</strong> <span id="startedAt">Loading...</span></div>
         </div>
       </div>
       <div class="header-actions">
         <div class="country-row">
-          <label for="country" style="font-weight:bold">Country:</label>
-          <select id="country" onchange="setCountry(this.value)" style="padding:8px;border-radius:6px">
+          <label for="country" class="dashboard-strong-label">Country:</label>
+          <select id="country" onchange="setCountry(this.value)" class="country-select">
             {% for country in country_options %}
             <option value="{{ country.code }}"{% if selected_country == country.code or (not selected_country and country.code == 'US') %} selected{% endif %}>{{ country.name }}</option>
             {% endfor %}
@@ -31,6 +32,7 @@ DASHBOARD_TEMPLATE = r'''
         <div class="header-buttons">
           <button type="button" class="portfolio-toggle" data-help="Manage your watchlist and portfolio." onclick="togglePortfolioPanel(this)">Watchlist &amp; Portfolio</button>
           <button class="feedback-toggle" data-help="Share feedback with admin by email." onclick="toggleFeedbackPanel(this)">Feedback</button>
+          <button type="button" class="theme-toggle" id="themeToggleButton" aria-label="Switch to dark theme" aria-pressed="false">Dark theme</button>
           <button type="button" class="power-button" data-help="Logoff" aria-label="Logoff" onclick="window.location.href='/logout'">⏻</button>
         </div>
       </div>
@@ -47,7 +49,7 @@ DASHBOARD_TEMPLATE = r'''
       <div id="actionResult"></div>
     </div>
     <div id="feedbackBox" class="feedback-box hidden">
-      <div style="font-weight:700; margin-bottom:8px">Share Feedback</div>
+      <div class="feedback-title">Share Feedback</div>
       <textarea id="feedbackText" placeholder="Write your feedback here..." oninput="updateFeedbackState()"></textarea>
       <div class="feedback-actions">
         <div class="feedback-meta" id="feedbackMeta">Type your feedback to enable Send.</div>
@@ -55,45 +57,58 @@ DASHBOARD_TEMPLATE = r'''
       </div>
     </div>
     <div class="stock-row">
-      <label for="stockSymbol" style="font-weight:bold">Stocks:</label>
+      <label for="stockSymbol" class="dashboard-strong-label">Stocks:</label>
       <select id="stockSymbol" onchange="onPrimaryStockChange()"></select>
       <div id="stockActiveTooltip" class="chart-hover-tooltip hidden"></div>
-      <label for="etfSymbol" style="font-weight:bold">ETFs:</label>
+      <label for="etfSymbol" class="dashboard-strong-label">ETFs:</label>
       <select id="etfSymbol" onchange="onEtfChange()"><option value="">Select ETF</option></select>
       <div id="etfActiveTooltip" class="chart-hover-tooltip hidden"></div>
       <div id="bseRow" class="bse-row hidden">
-        <label for="bseCategory" style="font-weight:bold">BSE:</label>
+        <label for="bseCategory" class="dashboard-strong-label">BSE:</label>
         <select id="bseCategory" onchange="onBseCategoryChange()"></select>
       </div>
       <div id="nseRow" class="bse-row hidden">
-        <label for="nseCategory" style="font-weight:bold">NSE:</label>
+        <label for="nseCategory" class="dashboard-strong-label">NSE:</label>
         <select id="nseCategory" onchange="onNseCategoryChange()"></select>
       </div>
       <div id="nasdaqRow" class="bse-row hidden">
-        <label for="nasdaqCategory" style="font-weight:bold">NASDAQ:</label>
+        <label for="nasdaqCategory" class="dashboard-strong-label">NASDAQ:</label>
         <select id="nasdaqCategory" onchange="onUsExchangeCategoryChange('NASDAQ')"></select>
       </div>
       <div id="nyseRow" class="bse-row hidden">
-        <label for="nyseCategory" style="font-weight:bold">NYSE:</label>
+        <label for="nyseCategory" class="dashboard-strong-label">NYSE:</label>
         <select id="nyseCategory" onchange="onUsExchangeCategoryChange('NYSE')"></select>
       </div>
       <div id="nyseAmericanRow" class="bse-row hidden">
-        <label for="nyseAmericanCategory" style="font-weight:bold">NYSE American:</label>
+        <label for="nyseAmericanCategory" class="dashboard-strong-label">NYSE American:</label>
         <select id="nyseAmericanCategory" onchange="onUsExchangeCategoryChange('NYSE American')"></select>
       </div>
       <div id="tsxRow" class="bse-row hidden">
-        <label for="tsxCategory" style="font-weight:bold">TSX:</label>
+        <label for="tsxCategory" class="dashboard-strong-label">TSX:</label>
         <select id="tsxCategory" onchange="onCanadaExchangeCategoryChange('TSX')"></select>
       </div>
       <div id="tsxVentureRow" class="bse-row hidden">
-        <label for="tsxVentureCategory" style="font-weight:bold">TSX Venture:</label>
+        <label for="tsxVentureCategory" class="dashboard-strong-label">TSX Venture:</label>
         <select id="tsxVentureCategory" onchange="onCanadaExchangeCategoryChange('TSX Venture')"></select>
       </div>
       <div id="cseRow" class="bse-row hidden">
-        <label for="cseCategory" style="font-weight:bold">CSE:</label>
+        <label for="cseCategory" class="dashboard-strong-label">CSE:</label>
         <select id="cseCategory" onchange="onCanadaExchangeCategoryChange('CSE')"></select>
       </div>
     </div>
+    <section class="instrument-activity-panel" id="instrumentActivityPanel" aria-label="Favorites and recently viewed instruments">
+      <button type="button" class="instrument-favorite-button" id="instrumentFavoriteButton" disabled onclick="toggleSelectedInstrumentFavorite()">☆ Add favorite</button>
+      <button type="button" class="instrument-favorite-alert-button" id="favoritePriceAlertButton" disabled onclick="openFavoritePriceAlert()">Set price alert</button>
+      <label for="instrumentFavoritesSelect">Favorites</label>
+      <select id="instrumentFavoritesSelect" onchange="openInstrumentActivityItem(this)">
+        <option value="">No favorites for this country</option>
+      </select>
+      <label for="recentInstrumentsSelect">Recently viewed</label>
+      <select id="recentInstrumentsSelect" onchange="openInstrumentActivityItem(this)">
+        <option value="">No recent instruments for this country</option>
+      </select>
+      <span class="instrument-activity-status" id="instrumentActivityStatus" aria-live="polite"></span>
+    </section>
     <div id="stockDetails" class="stock-details hidden"></div>
     <div id="stockChartBox" class="stock-chart hidden">
       <div class="stock-chart-header">
@@ -149,6 +164,17 @@ DASHBOARD_TEMPLATE = r'''
     <div id="companyInfoBox" class="company-info hidden">
       <div class="title" id="companyInfoTitle">Company Info</div>
       <div class="company-grid" id="companyInfoGrid"></div>
+      <div id="etfFundInfo" class="hidden"></div>
+      <button type="button" class="company-compare-button" id="companyCompareButton" onclick="loadCompanyPeerComparison()">Compare industry peers</button>
+      <div id="companyPeerComparison" class="hidden"></div>
+      <button type="button" class="company-compare-button" id="earningsAnnouncementButton" onclick="loadEarningsAnnouncement()">Load earnings announcement</button>
+      <div id="earningsAnnouncementInfo" class="hidden"></div>
+      <button type="button" class="company-compare-button" id="dividendDatesButton" onclick="loadDividendDates()">Load dividend dates</button>
+      <div id="dividendDatesInfo" class="hidden"></div>
+      <button type="button" class="company-compare-button" id="stockSplitsButton" onclick="loadStockSplits()">Load stock-split history</button>
+      <div id="stockSplitsInfo" class="hidden"></div>
+      <button type="button" class="company-compare-button" id="exchangeFilingsButton" onclick="loadExchangeFilings()">Load exchange filings</button>
+      <div id="exchangeFilingsInfo" class="hidden"></div>
     </div>
     <div class="portfolio-panel hidden" id="portfolioPanel">
       <div class="portfolio-tabs">
@@ -281,6 +307,26 @@ DASHBOARD_TEMPLATE = r'''
               </thead>
               <tbody></tbody>
             </table>
+          </div>
+          <div class="portfolio-toolbar">
+            <button type="button" class="portfolio-save" onclick="loadPerformanceAttribution()">Load Performance Attribution</button>
+          </div>
+          <div class="portfolio-status" id="performanceAttributionStatus"></div>
+          <div class="portfolio-summary" id="performanceAttributionSummary"></div>
+          <div id="performanceAttributionPanels" class="hidden"></div>
+          <div class="portfolio-performance-chart">
+            <h3>Portfolio Performance</h3>
+            <div class="company-note">Compare cash-flow-adjusted portfolio returns with a dividend-aware country benchmark in your chosen base currency.</div>
+            <div class="portfolio-toolbar">
+              <label>Range<select id="portfolioPerformancePeriod"><option value="1mo">1 Month</option><option value="3mo">3 Months</option><option value="6mo">6 Months</option><option value="1y">1 Year</option><option value="5y">5 Years</option></select></label>
+              <label>Benchmark Country<select id="portfolioPerformanceCountry"><option value="US">US · S&amp;P 500</option><option value="IN">India · NIFTY 50</option><option value="CA">Canada · S&amp;P/TSX Composite</option></select></label>
+              <label>Base Currency<select id="portfolioPerformanceBaseCurrency"><option value="USD">USD</option><option value="CAD">CAD</option><option value="INR">INR</option></select></label>
+              <button type="button" class="portfolio-save" onclick="loadPortfolioPerformanceChart()">Load Performance Chart</button>
+            </div>
+            <div class="portfolio-status" id="portfolioPerformanceStatus"></div>
+            <div class="portfolio-performance-legend"><span>Portfolio value change</span><span>Benchmark price change</span></div>
+            <div class="portfolio-performance-svg-wrap hidden" id="portfolioPerformanceChartWrap"><svg id="portfolioPerformanceChart" viewBox="0 0 800 320" role="img" aria-label="Portfolio and benchmark performance chart" preserveAspectRatio="none"></svg></div>
+            <div class="company-note" id="portfolioPerformanceMethod"></div>
           </div>
         </div>
         <div class="portfolio-section hidden" id="alertsSection">
@@ -546,6 +592,14 @@ DASHBOARD_TEMPLATE = r'''
                 <option value="false">Disabled</option>
               </select>
             </label>
+            <label>Watchlist Move Alerts
+              <select id="watchlistAlertsEnabled">
+                <option value="false">Disabled</option>
+                <option value="true">Enabled</option>
+              </select>
+            </label>
+            <label>Watchlist Move Threshold (%)<input id="watchlistAlertThreshold" type="number" min="0.1" max="100" step="0.1" value="5" required></label>
+            <div class="company-note">Sends at most one email per watchlist instrument per market day after its daily move crosses this threshold. Quiet hours and your email limits still apply.</div>
             <label>Timezone
               <select id="emailPreferencesTimezone">
                 <option value="America/New_York">America/New_York</option>
@@ -571,48 +625,104 @@ DASHBOARD_TEMPLATE = r'''
                 <option value="daily">Daily</option>
               </select>
             </label>
+            <label>Daily Portfolio Digest
+              <select id="dailyDigestEnabled">
+                <option value="false">Disabled</option>
+                <option value="true">Enabled</option>
+              </select>
+            </label>
+            <label>Digest Delivery Time<input id="dailyDigestTime" type="time" value="08:00" required></label>
+            <label>Digest Watchlist Instruments (select 5–10)
+              <select id="dailyDigestInstruments" multiple size="6" onchange="updateDigestSelectionCount()"></select>
+            </label>
+            <div class="company-note" id="dailyDigestSelectionCount">Choose 5–10 instruments from your watchlists across the US, Canada, and India. Delivery time uses the timezone selected above.</div>
+            <label>Weekly Portfolio Summary
+              <select id="weeklySummaryEnabled">
+                <option value="false">Disabled</option>
+                <option value="true">Enabled</option>
+              </select>
+            </label>
+            <label>Monthly Portfolio Summary
+              <select id="monthlySummaryEnabled">
+                <option value="false">Disabled</option>
+                <option value="true">Enabled</option>
+              </select>
+            </label>
+            <div class="company-note">Weekly summaries cover the previous Monday–Sunday and are sent on Monday. Monthly summaries cover the previous calendar month and are sent on the first. Both use the delivery time above.</div>
             <button type="submit" class="portfolio-save">Save Email Preferences</button>
           </form>
           <div class="portfolio-status" id="emailPreferencesStatus"></div>
+          <div class="portfolio-toolbar">
+            <button type="button" class="portfolio-save" onclick="loadAlertHistory()">View Alert &amp; Notification History</button>
+          </div>
+          <div class="portfolio-table-wrap hidden" id="alertHistoryPanel">
+            <table class="portfolio-table" id="alertHistoryTable">
+              <thead><tr><th>Sent</th><th>Type</th><th>Subject</th><th>Preview</th><th>Status</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </div>
     <div id="marketOverview" class="market-overview">
       <div class="market-overview-loading">Loading index movements...</div>
     </div>
-    <div id="marketStatus" style="margin:10px 0">
+    <section id="upcomingEventsPanel" class="market-index-card market-section-spacing">
+      <h3>Upcoming Corporate Events</h3>
+      <div class="company-note">Earnings and dividend dates for this country's watchlist and open portfolio holdings, over the next 90 days.</div>
+      <button type="button" id="upcomingEventsButton" class="upcoming-events-button" onclick="loadUpcomingEventsCalendar()">Load events calendar</button>
+      <div id="upcomingEventsCalendar" class="hidden"></div>
+    </section>
+    <section id="companyWatchlistNewsPanel" class="market-index-card market-section-spacing">
+      <h3>Company &amp; Watchlist News</h3>
+      <div class="company-note">Recent headlines for instruments in your watchlists and open holdings.</div>
+      <div class="portfolio-toolbar">
+        <label>Country<select id="companyNewsCountry" onchange="resetCompanyNewsFiltersAndLoad()"><option value="ALL">All countries</option><option value="US">US</option><option value="IN">India</option><option value="CA">Canada</option></select></label>
+        <label>Instrument<select id="companyNewsSymbol" onchange="loadCompanyWatchlistNews()"><option value="">Loading instruments…</option></select></label>
+        <label>Sector<select id="companyNewsSector" onchange="loadCompanyWatchlistNews()"><option value="">Loading sectors…</option></select></label>
+        <button type="button" class="portfolio-save" onclick="loadCompanyWatchlistNews()">Load News</button>
+      </div>
+      <div class="portfolio-status" id="companyWatchlistNewsStatus"></div>
+      <div id="companyWatchlistNewsFeed"></div>
+    </section>
+    <div id="marketStatus" class="market-section-spacing">
       <div class="market-overview-loading">Loading market status...</div>
     </div>
-    <div id="marketBreadth" class="market-index-card" style="margin:10px 0">
+    <div id="marketBreadth" class="market-index-card market-section-spacing">
       <div class="market-overview-loading">Loading advances and declines...</div>
     </div>
-    <div id="marketVolatility" class="market-index-card" style="margin:10px 0">
+    <div id="marketVolatility" class="market-index-card market-section-spacing">
       <div class="market-overview-loading">Loading market volatility...</div>
     </div>
-    <div id="marketMovers" class="market-index-card" style="margin:10px 0">
+    <div id="marketMovers" class="market-index-card market-section-spacing">
       <div class="market-overview-loading">Loading top gainers and losers...</div>
     </div>
-    <div id="marketActiveVolume" class="market-index-card" style="margin:10px 0">
+    <div id="marketActiveVolume" class="market-index-card market-section-spacing">
       <div class="market-overview-loading">Loading active-volume rankings...</div>
     </div>
-    <div id="sectorHeatmap" class="market-index-card" style="margin:10px 0">
+    <div id="sectorHeatmap" class="market-index-card market-section-spacing">
       <div class="market-overview-loading">Loading sector heatmap...</div>
     </div>
-    <details id="serviceHealthSection" style="margin-top:16px">
-      <summary style="cursor:pointer;font-weight:bold">Service Health</summary>
-      <div id="serviceHealthSummary" style="margin:8px 0">Loading...</div>
+    <details id="serviceHealthSection" class="service-health-section">
+      <summary class="dashboard-strong-label">Service Health</summary>
+      <div id="serviceHealthSummary" class="service-health-summary">Loading...</div>
       <div id="serviceHealthWarnings"></div>
       <h4>Schedulers</h4>
       <table><tbody id="serviceHealthSchedulers"></tbody></table>
+      <h4>Retry status</h4>
+      <table><thead><tr><th>Job</th><th>State</th><th>Attempts</th><th>Last attempt</th><th>Next retry</th><th>Last error</th></tr></thead><tbody id="serviceHealthRetries"></tbody></table>
       <h4>Data freshness</h4>
       <table><thead><tr><th>Type</th><th>Country</th><th>Last updated</th><th>State</th></tr></thead><tbody id="serviceHealthFreshness"></tbody></table>
       <h4>Recent errors</h4>
-      <div id="serviceHealthErrors" style="font-size:13px"></div>
+      <div id="serviceHealthErrors" class="service-health-errors"></div>
     </details>
   </main>
   <script src="/static/dashboard-core.js"></script>
+  <script src="/static/dashboard-preferences.js"></script>
   <script src="/static/market-stock.js"></script>
+  <script src="/static/instrument-activity.js"></script>
   <script src="/static/stock-chart.js"></script>
+  <script src="/static/upcoming-events.js"></script>
   <script src="/static/portfolio.js"></script>
   <script src="/static/instrument-search.js"></script>
   <script src="/static/percentage_alerts.js"></script>

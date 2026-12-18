@@ -43,4 +43,5 @@ function setCountry(country){
   if(typeof loadSectorHeatmap==='function')loadSectorHeatmap(country);
   loadStocks(country);
   loadEtfs(country);
+  if(typeof loadInstrumentActivity==='function')loadInstrumentActivity(country);
 }

@@ -3,6 +3,8 @@
 import threading
 from datetime import datetime
 
+import hashlib
+
 from flask import jsonify, render_template_string, request
 
 from MSH100004 import current_account
@@ -19,7 +21,8 @@ def register_admin_routes(bp, login_required, service_status):
     def dashboard():
         account = current_account()
         account_name = f"User: {account.get('first_name','')} {account.get('last_name','')}".strip() if account else ''
-        return render_template_string(DASHBOARD_TEMPLATE, account_role=account.get('role') if account else 'user', account_name=account_name, selected_country=service_status.get('selected_country') or 'US', country_options=[{'code': config.code, 'name': config.name} for config in COUNTRIES.values()])
+        account_preferences_key = hashlib.sha256(str((account or {}).get('email') or 'default').strip().lower().encode('utf-8')).hexdigest()[:20]
+        return render_template_string(DASHBOARD_TEMPLATE, account_role=account.get('role') if account else 'user', account_name=account_name, account_preferences_key=account_preferences_key, selected_country=service_status.get('selected_country') or 'US', country_options=[{'code': config.code, 'name': config.name} for config in COUNTRIES.values()])
 
     @bp.route('/api/status')
     @login_required

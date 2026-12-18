@@ -3,7 +3,7 @@
 import logging
 import threading
 from collections import deque
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent
@@ -34,6 +34,12 @@ SCHEDULER_THREADS = (
 DATA_STALE_AFTER_HOURS = 48
 LIVE_CHECK_STALE_AFTER_MINUTES = 20
 MAX_RECENT_ERRORS = 25
+RETRY_JOBS = (
+    ('personalized_digests', 'Personalized daily digest', 60),
+    ('periodic_summaries', 'Weekly/monthly portfolio summaries', 60),
+    ('daily_reports', 'Daily report scheduler', 60),
+    ('live_alerts', 'Live alert scheduler', 300),
+)
 
 _recent_errors = deque(maxlen=MAX_RECENT_ERRORS)
 _errors_lock = threading.Lock()
@@ -70,6 +76,50 @@ def _parse_iso(value):
         return datetime.fromisoformat(value) if value else None
     except (TypeError, ValueError):
         return None
+
+
+def _job_iso(value):
+    return value.isoformat(timespec='seconds')
+
+
+def record_job_attempt(service_status, job_key, now=None):
+    """Record a scheduler pass before it starts doing work."""
+    now = now or datetime.now()
+    jobs = service_status.setdefault('job_status', {})
+    entry = jobs.setdefault(job_key, {'attempt_count': 0, 'consecutive_failures': 0})
+    entry.update({
+        'state': 'running',
+        'attempt_count': int(entry.get('attempt_count') or 0) + 1,
+        'last_attempt': _job_iso(now),
+        'next_retry_at': None,
+    })
+
+
+def record_job_success(service_status, job_key, now=None):
+    now = now or datetime.now()
+    jobs = service_status.setdefault('job_status', {})
+    entry = jobs.setdefault(job_key, {'attempt_count': 0, 'consecutive_failures': 0})
+    entry.update({
+        'state': 'completed',
+        'last_success': _job_iso(now),
+        'consecutive_failures': 0,
+        'next_retry_at': None,
+        'last_error': None,
+    })
+
+
+def record_job_failure(service_status, job_key, error, retry_seconds, now=None):
+    now = now or datetime.now()
+    jobs = service_status.setdefault('job_status', {})
+    entry = jobs.setdefault(job_key, {'attempt_count': 0, 'consecutive_failures': 0})
+    entry['consecutive_failures'] = int(entry.get('consecutive_failures') or 0) + 1
+    entry.update({
+        'state': 'retry scheduled',
+        'last_failure': _job_iso(now),
+        'next_retry_at': _job_iso(now + timedelta(seconds=retry_seconds)),
+        'retry_after_seconds': retry_seconds,
+        'last_error': f'{type(error).__name__}: {error}'[:300],
+    })
 
 
 def build_data_freshness(now=None, root_dir=ROOT_DIR):
@@ -123,6 +173,24 @@ def build_health_snapshot(service_status, now=None, active_thread_names=None, ro
     with _errors_lock:
         errors = list(_recent_errors)
 
+    recorded_jobs = service_status.get('job_status', {})
+    retry_jobs = []
+    for job_key, label, retry_seconds in RETRY_JOBS:
+        entry = recorded_jobs.get(job_key, {})
+        retry_jobs.append({
+            'key': job_key,
+            'label': label,
+            'state': entry.get('state', 'waiting for first run'),
+            'attempt_count': int(entry.get('attempt_count') or 0),
+            'consecutive_failures': int(entry.get('consecutive_failures') or 0),
+            'last_attempt': entry.get('last_attempt'),
+            'last_success': entry.get('last_success'),
+            'last_failure': entry.get('last_failure'),
+            'next_retry_at': entry.get('next_retry_at'),
+            'retry_after_seconds': entry.get('retry_after_seconds', retry_seconds),
+            'last_error': entry.get('last_error'),
+        })
+
     return {
         'status': 'degraded' if warnings else 'healthy',
         'checked_at': now.isoformat(timespec='seconds'),
@@ -132,6 +200,7 @@ def build_health_snapshot(service_status, now=None, active_thread_names=None, ro
         'last_live_alert_check_age_seconds': live_check_age,
         'last_error': service_status.get('last_error'),
         'schedulers': schedulers,
+        'retry_jobs': retry_jobs,
         'data_freshness': freshness,
         'recent_errors': errors,
         'warnings': warnings,

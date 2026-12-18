@@ -1,4 +1,10 @@
 import unittest
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from flask import Blueprint, Flask
 
 import instrument_search_routes as search
 
@@ -49,6 +55,47 @@ class InstrumentSearchTests(unittest.TestCase):
         self.assertEqual([row['symbol'] for row in volume], ['B', 'C', 'A'])
         self.assertEqual([row['symbol'] for row in volatility], ['B', 'A', 'C'])
         self.assertEqual([row['symbol'] for row in performance], ['B', 'C', 'A'])
+
+    def test_empty_query_exchange_filters_return_records_for_all_countries(self):
+        countries = {
+            'US': ('NASDAQ', 'AAA'),
+            'IN': ('NSE', 'BBB'),
+            'CA': ('TSX', 'CCC'),
+        }
+        fake_symbols = SimpleNamespace(
+            PATH=Path(tempfile.gettempdir()),
+            _read_stock_symbols=lambda country: [countries[country][1]],
+            _read_etf_symbols=lambda _country: [],
+            USMarket=SimpleNamespace(read_us_universe=lambda: [
+                {'symbol': 'AAA', 'name': 'Alpha Analytics', 'exchange': 'NASDAQ', 'instrument_type': 'Stock'},
+            ]),
+            IndiaUniverse=SimpleNamespace(read_universe_records=lambda _exchange: [
+                {'symbol': 'BBB', 'name': 'Bharat Bank', 'category': 'Finance'},
+            ]),
+            CanadaUniverse=SimpleNamespace(read_canada_universe=lambda: [
+                {'symbol': 'CCC', 'name': 'Canadian Copper', 'exchange': 'TSX', 'instrument_type': 'Stock'},
+            ]),
+        )
+        app = Flask('instrument-search-smoke')
+        app.config['TESTING'] = True
+        blueprint = Blueprint('search_test', __name__)
+        search.register_instrument_search_routes(blueprint, lambda view: view, {'selected_country': 'US'})
+        app.register_blueprint(blueprint)
+
+        with patch.object(search, 'symbols', fake_symbols):
+            client = app.test_client()
+            for country, (exchange, expected_symbol) in countries.items():
+                response = client.get(f'/api/instrument-search?country={country}&instrument_type=Stock&exchange={exchange}')
+                data = response.get_json()
+                self.assertTrue(data['success'])
+                self.assertEqual([record['symbol'] for record in data['records']], [expected_symbol])
+
+    def test_empty_search_only_clears_when_no_filters_are_active(self):
+        root = Path(__file__).resolve().parent
+        script = (root / 'static' / 'instrument-search.js').read_text(encoding='utf-8')
+        self.assertIn('function hasActiveInstrumentSearchFilters()', script)
+        self.assertIn('if (!query && !hasActiveInstrumentSearchFilters())', script)
+        self.assertIn('No instruments match these filters.', script)
 
 
 if __name__ == '__main__':

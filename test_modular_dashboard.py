@@ -23,8 +23,19 @@ class ModularDashboardTests(unittest.TestCase):
         self.assertIn('src="/static/instrument-search.js"', template)
         self.assertNotIn('<style>', template)
         self.assertNotIn('<script>', template)
+        self.assertNotIn(' style=', template)
+        self.assertIn('class="country-select"', template)
+        self.assertIn('.country-select {', css)
         self.assertIn('function clearEtfSelection()', javascript)
         self.assertGreater(len(css), 100)
+
+    def test_login_page_styles_are_external(self):
+        root = Path(__file__).resolve().parent
+        template = (root / 'MSH100004.py').read_text(encoding='utf-8')
+        stylesheet = root / 'static' / 'login.css'
+        self.assertIn('href="/static/login.css"', template)
+        self.assertNotIn('<style>', template)
+        self.assertTrue(stylesheet.exists())
 
     def test_split_blueprint_is_registerable(self):
         root = Path(__file__).resolve().parent

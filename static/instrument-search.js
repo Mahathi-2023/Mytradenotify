@@ -1,6 +1,12 @@
 let instrumentSearchTimers = {};
 let instrumentSearchSequences = {};
 
+function hasActiveInstrumentSearchFilters() {
+  return ['instrumentExchangeFilter', 'instrumentSectorFilter', 'instrumentMarketCapFilter', 'instrumentMovementFilter']
+    .some(id => Boolean(document.getElementById(id)?.value)) ||
+    (document.getElementById('instrumentSortFilter')?.value || 'relevance') !== 'relevance';
+}
+
 async function searchInstruments(type, query, limit = 50) {
   const country = document.getElementById('country')?.value || 'US';
   const exchange = document.getElementById('instrumentExchangeFilter')?.value || '';
@@ -23,7 +29,7 @@ function scheduleInstrumentSearch(type) {
   const results = document.getElementById(resultsId);
   if (!input || !results) return;
   const query = input.value.trim();
-  if (!query) { instrumentSearchSequences[type] = (instrumentSearchSequences[type] || 0) + 1; results.innerHTML = ''; return; }
+  if (!query && !hasActiveInstrumentSearchFilters()) { instrumentSearchSequences[type] = (instrumentSearchSequences[type] || 0) + 1; results.innerHTML = ''; return; }
   if (instrumentSearchTimers[type]) clearTimeout(instrumentSearchTimers[type]);
   const searchSequence = Date.now();
   instrumentSearchSequences[type] = searchSequence;
@@ -33,7 +39,7 @@ function scheduleInstrumentSearch(type) {
     if (sequence !== instrumentSearchSequences[type] || input.value.trim() !== query) return;
     const records = Array.isArray(data.results) ? data.results : (Array.isArray(data.records) ? data.records : []);
     if (!data.success || !records.length) {
-      results.innerHTML = '<div style="padding:8px;color:#64748b">No relevant matches found.</div>';
+      results.innerHTML = `<div class="portfolio-search-empty">${query ? 'No relevant matches found.' : 'No instruments match these filters.'}</div>`;
       return;
     }
     results.innerHTML = records.map(item => {

@@ -30,6 +30,7 @@ def _fetch_chart(symbol, period1=None, period2=None, range_value=None, interval=
                 continue
             timestamps = result.get('timestamp') or []
             quote = ((result.get('indicators', {}).get('quote') or [None])[0] or {})
+            adjusted_closes = ((result.get('indicators', {}).get('adjclose') or [None])[0] or {}).get('adjclose') or []
             opens = quote.get('open') or []
             highs = quote.get('high') or []
             lows = quote.get('low') or []
@@ -51,6 +52,7 @@ def _fetch_chart(symbol, period1=None, period2=None, range_value=None, interval=
                     'high': float(highs[index]),
                     'low': float(lows[index]),
                     'close': float(closes[index]),
+                    'adjusted_close': float(adjusted_closes[index]) if index < len(adjusted_closes) and adjusted_closes[index] is not None else None,
                     'volume': float(volume),
                 })
             if rows:

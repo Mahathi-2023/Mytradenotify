@@ -51,6 +51,18 @@ class MarketChartServiceTests(unittest.TestCase):
         self.assertIn("chartType === 'candlestick'", source)
         self.assertIn('<rect', source)
 
+    def test_chart_hover_shows_bar_values_and_crosshair(self):
+        root = Path(__file__).resolve().parent
+        template = (root / 'MSH100005.py').read_text(encoding='utf-8')
+        source = (root / 'static' / 'stock-chart.js').read_text(encoding='utf-8')
+        self.assertIn('id="chartHoverTooltip"', template)
+        self.assertIn('function chartPointIndexFromPointer(', source)
+        self.assertIn("svg.addEventListener('pointermove', showChartHover)", source)
+        self.assertIn('id="chartHoverCrosshair"', source)
+        self.assertIn("point.t || ''", source)
+        for field in ("value('o')", "value('h')", "value('l')", "value('c')", "point.v"):
+            self.assertIn(field, source)
+
     def test_chart_range_selector_contains_required_ranges(self):
         root = Path(__file__).resolve().parent
         template = (root / 'MSH100005.py').read_text(encoding='utf-8')

@@ -5,6 +5,8 @@ from flask import jsonify, request
 from MSH100004 import current_account
 from dashboard_countries import normalize_country
 import MSH100009 as WatchlistPortfolio
+from performance_attribution_service import build_performance_attribution
+from portfolio_performance_service import build_portfolio_performance
 
 
 def register_watchlist_portfolio_routes(bp, login_required, service_status):
@@ -17,6 +19,28 @@ def register_watchlist_portfolio_routes(bp, login_required, service_status):
             return jsonify({'success': True, 'country': country, **WatchlistPortfolio.build_summary(account, country)})
         except Exception as exc:
             return jsonify({'success': False, 'message': f'Unable to load watchlist and portfolio: {type(exc).__name__}'}), 500
+
+    @bp.route('/api/portfolio/performance-attribution')
+    @login_required
+    def portfolio_performance_attribution():
+        try:
+            return jsonify(build_performance_attribution(WatchlistPortfolio.get_state(current_account())))
+        except Exception as exc:
+            return jsonify({'success': False, 'message': f'Unable to calculate portfolio attribution: {type(exc).__name__}'}), 500
+
+    @bp.route('/api/portfolio/performance-chart')
+    @login_required
+    def portfolio_performance_chart():
+        try:
+            result = build_portfolio_performance(
+                WatchlistPortfolio.get_state(current_account()).get('transactions', []),
+                period=request.args.get('period', '1mo'),
+                benchmark_country=request.args.get('country', 'US'),
+                base_currency=request.args.get('base_currency', 'USD'),
+            )
+            return jsonify(result), 200 if result.get('success') else 503
+        except Exception as exc:
+            return jsonify({'success': False, 'message': f'Unable to load portfolio performance: {type(exc).__name__}'}), 500
 
     @bp.route('/api/watchlist', methods=['POST', 'DELETE'])
     @login_required

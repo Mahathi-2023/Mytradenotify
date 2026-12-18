@@ -1,0 +1,338 @@
+2026-12-12 16:38:44 [INFO] US ETF universe update completed: ETFs=100
+2026-12-12 16:39:36 [ERROR] US ETF universe update failed; preserving ETF_US.txt: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 61, in update_etf_file
+    updated = _atomic_write(ETF_FILE, symbols)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 51, in _atomic_write
+    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live ETFs found; at least 10 are required.')
+RuntimeError: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+2026-12-12 16:48:25 [INFO] US ETF universe update completed: ETFs=100
+2026-12-12 16:56:01 [INFO] US ETF universe update completed: ETFs=100
+2026-12-12 17:01:09 [INFO] US ETF universe update completed: ETFs=100
+2026-12-12 17:04:07 [ERROR] US ETF universe update failed; preserving ETF_US.txt: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 67, in update_etf_file
+    updated = _atomic_write(ETF_FILE, symbols)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 57, in _atomic_write
+    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live ETFs found; at least 10 are required.')
+RuntimeError: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+2026-12-12 17:12:41 [ERROR] US ETF universe update failed; preserving ETF_US.txt: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 67, in update_etf_file
+    updated = _atomic_write(ETF_FILE, symbols)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 57, in _atomic_write
+    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live ETFs found; at least 10 are required.')
+RuntimeError: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+2026-12-12 17:18:42 [INFO] US ETF universe update completed: ETFs=100
+2026-12-12 17:22:55 [INFO] US ETF universe update completed: ETFs=100
+2026-12-12 22:07:46 [INFO] US ETF universe update completed: ETFs=100
+2026-12-12 22:14:09 [INFO] US ETF universe update completed: ETFs=100
+2026-12-12 22:21:17 [INFO] US ETF universe update completed: ETFs=100
+2026-12-12 22:28:43 [INFO] US ETF universe update completed: ETFs=100
+2026-12-12 23:00:09 [INFO] US ETF universe update completed: ETFs=100
+2026-12-12 23:08:23 [INFO] US ETF universe update completed: ETFs=100
+2026-12-12 23:09:45 [INFO] US ETF universe update completed: ETFs=100
+2026-12-12 23:11:34 [ERROR] US ETF universe update failed; preserving ETF_US.txt: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 67, in update_etf_file
+    updated = _atomic_write(ETF_FILE, symbols)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 57, in _atomic_write
+    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live ETFs found; at least 10 are required.')
+RuntimeError: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+2026-12-12 23:19:33 [INFO] US ETF universe update completed: ETFs=100
+2026-12-12 23:24:58 [INFO] US ETF universe update completed: ETFs=100
+2026-12-12 23:33:32 [INFO] US ETF universe update completed: ETFs=100
+2026-12-12 23:35:00 [ERROR] US ETF universe update failed; preserving ETF_US.txt: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 67, in update_etf_file
+    updated = _atomic_write(ETF_FILE, symbols)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 57, in _atomic_write
+    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live ETFs found; at least 10 are required.')
+RuntimeError: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+2026-12-13 18:04:37 [INFO] US ETF universe update completed: ETFs=100
+2026-12-13 18:31:39 [INFO] US ETF universe update completed: ETFs=100
+2026-12-13 18:48:46 [INFO] US ETF universe update completed: ETFs=100
+2026-12-13 18:54:47 [INFO] US ETF universe update completed: ETFs=100
+2026-12-13 19:01:58 [INFO] US ETF universe update completed: ETFs=100
+2026-12-13 19:12:02 [INFO] US ETF universe update completed: ETFs=100
+2026-12-13 19:15:24 [ERROR] US ETF universe update failed; preserving ETF_US.txt: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 67, in update_etf_file
+    updated = _atomic_write(ETF_FILE, symbols)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 57, in _atomic_write
+    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live ETFs found; at least 10 are required.')
+RuntimeError: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+2026-12-13 19:23:20 [INFO] US ETF universe update completed: ETFs=100
+2026-12-13 19:25:07 [ERROR] US ETF universe update failed; preserving ETF_US.txt: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 67, in update_etf_file
+    updated = _atomic_write(ETF_FILE, symbols)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 57, in _atomic_write
+    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live ETFs found; at least 10 are required.')
+RuntimeError: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+2026-12-13 19:28:29 [ERROR] US ETF universe update failed; preserving ETF_US.txt: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 67, in update_etf_file
+    updated = _atomic_write(ETF_FILE, symbols)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 57, in _atomic_write
+    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live ETFs found; at least 10 are required.')
+RuntimeError: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+2026-12-13 19:29:20 [ERROR] US ETF universe update failed; preserving ETF_US.txt: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 67, in update_etf_file
+    updated = _atomic_write(ETF_FILE, symbols)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 57, in _atomic_write
+    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live ETFs found; at least 10 are required.')
+RuntimeError: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+2026-12-13 19:43:48 [INFO] US ETF universe update completed: ETFs=100
+2026-12-13 19:52:36 [INFO] US ETF universe update completed: ETFs=100
+2026-12-13 19:53:29 [ERROR] US ETF universe update failed; preserving ETF_US.txt: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 67, in update_etf_file
+    updated = _atomic_write(ETF_FILE, symbols)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 57, in _atomic_write
+    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live ETFs found; at least 10 are required.')
+RuntimeError: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+2026-12-13 19:59:54 [INFO] US ETF universe update completed: ETFs=96
+2026-12-13 20:03:17 [ERROR] US ETF universe update failed; preserving ETF_US.txt: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 67, in update_etf_file
+    updated = _atomic_write(ETF_FILE, symbols)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 57, in _atomic_write
+    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live ETFs found; at least 10 are required.')
+RuntimeError: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+2026-12-13 20:18:08 [INFO] US ETF universe update completed: ETFs=100
+2026-12-13 20:28:37 [INFO] US ETF universe update completed: ETFs=100
+2026-12-13 20:42:52 [INFO] US ETF universe update completed: ETFs=100
+2026-12-13 20:50:53 [INFO] US ETF universe update completed: ETFs=100
+2026-12-13 20:58:41 [INFO] US ETF universe update completed: ETFs=100
+2026-12-13 20:59:28 [ERROR] US ETF universe update failed; preserving ETF_US.txt: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 67, in update_etf_file
+    updated = _atomic_write(ETF_FILE, symbols)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 57, in _atomic_write
+    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live ETFs found; at least 10 are required.')
+RuntimeError: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+2026-12-14 22:00:46 [INFO] US ETF universe update completed: ETFs=100
+2026-12-14 22:20:44 [ERROR] US ETF universe update failed; preserving ETF_US.txt: cannot schedule new futures after interpreter shutdown
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 66, in update_etf_file
+    symbols = _fetch_us_most_active_etfs(limit)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 48, in _fetch_us_most_active_etfs
+    ranked = [item for item in executor.map(fetch_volume, candidates) if item[1] > 0]
+                               ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/concurrent/futures/_base.py", line 651, in map
+    fs = [self.submit(fn, *args) for args in zipped_iterables]
+          ~~~~~~~~~~~^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/concurrent/futures/thread.py", line 207, in submit
+    raise RuntimeError('cannot schedule new futures after '
+                       'interpreter shutdown')
+RuntimeError: cannot schedule new futures after interpreter shutdown
+2026-12-14 22:21:29 [INFO] US ETF universe update completed: ETFs=100
+2026-12-14 22:31:34 [INFO] US ETF universe update completed: ETFs=100
+2026-12-14 22:37:51 [INFO] US ETF universe update completed: ETFs=100
+2026-12-14 22:42:17 [INFO] US ETF universe update completed: ETFs=100
+2026-12-14 22:50:40 [INFO] US ETF universe update completed: ETFs=100
+2026-12-14 22:56:00 [INFO] US ETF universe update completed: ETFs=100
+2026-12-14 23:00:52 [INFO] US ETF universe update completed: ETFs=100
+2026-12-14 23:04:17 [ERROR] US ETF universe update failed; preserving ETF_US.txt: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 67, in update_etf_file
+    updated = _atomic_write(ETF_FILE, symbols)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 57, in _atomic_write
+    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live ETFs found; at least 10 are required.')
+RuntimeError: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+2026-12-14 23:07:50 [ERROR] US ETF universe update failed; preserving ETF_US.txt: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 67, in update_etf_file
+    updated = _atomic_write(ETF_FILE, symbols)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 57, in _atomic_write
+    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live ETFs found; at least 10 are required.')
+RuntimeError: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+2026-12-14 23:13:37 [INFO] US ETF universe update completed: ETFs=100
+2026-12-14 23:18:28 [INFO] US ETF universe update completed: ETFs=100
+2026-12-14 23:24:26 [INFO] US ETF universe update completed: ETFs=100
+2026-12-14 23:46:04 [INFO] US ETF universe update completed: ETFs=100
+2026-12-14 23:52:07 [INFO] US ETF universe update completed: ETFs=100
+2026-12-15 09:19:51 [INFO] US ETF universe update completed: ETFs=100
+2026-12-15 09:27:17 [INFO] US ETF universe update completed: ETFs=100
+2026-12-15 09:39:28 [ERROR] US ETF universe update failed; preserving ETF_US.txt: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 67, in update_etf_file
+    updated = _atomic_write(ETF_FILE, symbols)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 57, in _atomic_write
+    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live ETFs found; at least 10 are required.')
+RuntimeError: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+2026-12-15 09:42:33 [ERROR] US ETF universe update failed; preserving ETF_US.txt: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 67, in update_etf_file
+    updated = _atomic_write(ETF_FILE, symbols)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 57, in _atomic_write
+    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live ETFs found; at least 10 are required.')
+RuntimeError: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+2026-12-15 09:47:10 [INFO] US ETF universe update completed: ETFs=100
+2026-12-15 09:51:06 [ERROR] US ETF universe update failed; preserving ETF_US.txt: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 67, in update_etf_file
+    updated = _atomic_write(ETF_FILE, symbols)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 57, in _atomic_write
+    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live ETFs found; at least 10 are required.')
+RuntimeError: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+2026-12-15 09:54:14 [ERROR] US ETF universe update failed; preserving ETF_US.txt: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 67, in update_etf_file
+    updated = _atomic_write(ETF_FILE, symbols)
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 57, in _atomic_write
+    raise RuntimeError(f'Refusing to replace {path.name}: only {len(cleaned)} live ETFs found; at least 10 are required.')
+RuntimeError: Refusing to replace ETF_US.txt: only 0 live ETFs found; at least 10 are required.
+2026-12-15 10:01:18 [INFO] US ETF universe update completed: ETFs=100
+2026-12-15 10:25:01 [ERROR] US ETF universe update failed; preserving ETF_US.txt: [Errno 24] Too many open files: '/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/ETF_US.txt.tmp'
+Traceback (most recent call last):
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 67, in update_etf_file
+  File "/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/M2000010.py", line 59, in _atomic_write
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py", line 1008, in write_text
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/pathlib/__init__.py", line 970, in open
+OSError: [Errno 24] Too many open files: '/Users/vinaychevuru/Documents/GitHub/Mytradenotify/US/ETF_US.txt.tmp'
+2026-12-15 10:33:33 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-15 10:33:40 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-15 10:34:05 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-15 10:35:00 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-15 10:35:00 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-15 10:38:54 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-15 10:39:20 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-15 10:39:20 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 16:07:01 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 16:07:24 [INFO] US ETF universe update completed: ETFs=100
+2026-12-17 16:36:49 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 16:36:54 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 16:37:07 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 16:38:27 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 16:39:33 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 16:41:44 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 16:42:06 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 16:44:41 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 16:46:34 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 16:48:23 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 16:49:04 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 16:51:56 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 16:56:24 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 16:57:13 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 16:57:24 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 16:59:04 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 17:02:58 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 17:04:57 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 17:08:03 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 17:08:54 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 17:10:38 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 17:11:58 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 17:14:04 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 17:21:05 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 17:24:26 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 17:29:37 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 17:30:07 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 17:31:07 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 17:33:36 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 17:36:31 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 17:42:30 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 17:43:21 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 17:48:45 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 17:52:29 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 17:57:51 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:00:16 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:02:02 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:06:13 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:08:54 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:08:54 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:08:58 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:08:58 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:13:07 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:20:10 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:20:49 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:21:14 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:21:33 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:21:33 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:21:36 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:21:36 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:25:02 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:26:27 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:26:38 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:26:38 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:26:40 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:26:40 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:30:22 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:32:12 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:32:30 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:32:31 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:32:34 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:32:34 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:37:00 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:37:18 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:40:44 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:41:01 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:42:21 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:45:02 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:45:36 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:45:47 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:45:48 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:45:50 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:45:50 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:48:15 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:48:32 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:48:32 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:48:34 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:48:35 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:51:10 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:54:26 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:54:44 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:54:58 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:54:58 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:55:02 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:55:02 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:56:07 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:58:15 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:58:29 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:58:44 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:58:45 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:58:47 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 18:58:48 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:00:09 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:02:16 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:02:33 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:04:25 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:06:21 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:06:43 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:07:31 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:08:13 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:10:17 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:10:32 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:12:09 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:15:45 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:16:00 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:16:16 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:16:16 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:16:18 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:16:19 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:17:55 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:18:36 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:19:50 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:20:11 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:22:09 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:23:35 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:25:30 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:28:18 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:34:27 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:52:11 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 19:52:30 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 20:00:38 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 20:04:56 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 20:08:32 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 20:11:54 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 20:12:24 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 20:13:17 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 20:15:45 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 20:15:45 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 20:17:41 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 20:17:57 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 20:18:07 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 20:18:07 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
+2026-12-17 20:20:43 [INFO] US ETF update skipped: ETF_US.txt was already updated today.
